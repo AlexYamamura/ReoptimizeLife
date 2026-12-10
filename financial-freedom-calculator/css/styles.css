@@ -14,11 +14,11 @@
   --ff-radius: var(--radius);
 }
 
-.section--calculator {
+.section--financial-freedom-calculator {
   padding: clamp(3rem, 6vw, 5rem) 0;
 }
 
-.section--calculator .container {
+.section--financial-freedom-calculator .container {
   padding: 1rem 0;
 }
 
