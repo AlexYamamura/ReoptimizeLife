@@ -1,0 +1,363 @@
+/* ==========================================================================
+   Cardsemble — Financial Freedom Calculator Styles
+   Client-only calculator page. Mirrors the mobile app calculator feature.
+   ========================================================================== */
+
+:root {
+  --ff-primary: var(--csm-primary);
+  --ff-surface: var(--csm-surface);
+  --ff-line: var(--csm-line);
+  --ff-ink: var(--csm-charcoal);
+  --ff-ink-soft: var(--csm-ink-soft);
+  --ff-error: var(--csm-error);
+  --ff-success: #1a7e4d;
+  --ff-radius: var(--radius);
+}
+
+.section--calculator {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.section--calculator .container {
+  padding: 1rem 0;
+}
+
+/* Single-column layout: inputs full width, results panel underneath. */
+.ff-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ff-section {
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ff-section h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+  color: var(--ff-primary);
+}
+
+.ff-sub {
+  font-size: 0.92rem;
+  color: var(--ff-ink-soft);
+  margin: 0 0 0.5rem;
+}
+
+.ff-hint {
+  font-size: 0.86rem;
+  color: var(--ff-ink-soft);
+  margin: 0 0 0.75rem;
+}
+
+.ff-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ff-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ff-ink);
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.ff-field label .ff-suffix {
+  font-weight: 400;
+  color: var(--ff-ink-soft);
+  font-size: 0.85rem;
+}
+
+.ff-field input,
+.ff-field select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border: 1px solid var(--ff-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ff-ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ff-field select {
+  text-align: left;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c625c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 12px;
+}
+
+.ff-field input::placeholder {
+  color: #a8b2a8;
+  text-align: left;
+}
+
+.ff-field input:focus {
+  outline: none;
+  border-color: var(--ff-primary);
+  box-shadow: 0 0 0 4px rgba(36, 74, 58, 0.12);
+}
+
+.ff-field input.ff-invalid {
+  border-color: var(--ff-error);
+}
+
+.ff-field select.ff-invalid {
+  border-color: var(--ff-error);
+}
+
+.ff-field input.ff-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(176, 0, 32, 0.12);
+}
+
+.ff-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.ff-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.ff-total-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: var(--csm-cream);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius);
+  margin-top: 0.5rem;
+}
+
+.ff-total-label {
+  font-weight: 600;
+  color: var(--ff-ink);
+}
+
+.ff-total-value {
+  font-weight: 700;
+  color: var(--ff-primary);
+  font-size: 1.05rem;
+}
+
+.ff-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.ff-actions .btn {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.ff-errors {
+  background: rgba(176, 0, 32, 0.08);
+  border: 1px solid var(--ff-error);
+  border-radius: var(--ff-radius);
+  padding: 1rem;
+  color: var(--ff-error);
+}
+
+.ff-errors ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--ff-error);
+  font-size: 0.92rem;
+}
+
+/* ---------- Results panel (full width, underneath inputs) ---------- */
+
+.ff-results {
+  margin-top: 2rem;
+}
+
+.ff-results-card {
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius);
+  padding: 1.5rem;
+}
+
+.ff-results-card h3 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  color: var(--ff-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ff-result-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ff-primary);
+  margin: 0 0 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.ff-result-group {
+  margin-bottom: 1.5rem;
+}
+
+.ff-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--ff-line);
+  font-size: 0.95rem;
+}
+
+.ff-result-row:last-child {
+  border-bottom: 0;
+}
+
+.ff-result-label {
+  color: var(--ff-ink-soft);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ff-result-value {
+  font-weight: 700;
+  color: var(--ff-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ff-row-bold .ff-result-label {
+  font-weight: 600;
+  color: var(--ff-ink);
+}
+
+.ff-row-bold .ff-result-value {
+  color: var(--ff-primary);
+}
+
+.ff-row-highlight .ff-result-value {
+  color: var(--ff-primary);
+}
+
+.ff-divider {
+  border: 0;
+  border-top: 1px solid var(--ff-line);
+  margin: 1rem 0;
+}
+
+/* Chart panel: full width timeline */
+.ff-chart-panel {
+  position: relative;
+  height: 400px;
+  background: #fff;
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius);
+  padding: 1rem;
+  overflow: visible;
+}
+
+.ff-chart-panel svg {
+  max-height: 340px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ff-chart-panel svg rect:hover {
+  filter: brightness(1.3);
+  stroke: #292d29;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.ff-section-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ff-primary);
+  margin-bottom: 0.5rem;
+}
+
+.ff-verdict {
+  background: var(--csm-cream);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius);
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.ff-verdict p {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.ff-verdict p:empty {
+  display: none;
+}
+
+.ff-model-note {
+  font-size: 0.82rem;
+  color: var(--ff-ink-soft);
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .ff-grid-2,
+  .ff-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .ff-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .ff-chart-panel {
+    height: 340px;
+  }
+
+  .ff-chart-panel svg {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ff-section {
+    padding: 1.1rem;
+  }
+
+  .ff-field input,
+  .ff-field select {
+    font-size: 16px; /* prevents zoom on iOS */
+  }
+
+  .ff-chart-panel {
+    height: 300px;
+  }
+}
