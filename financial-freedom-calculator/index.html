@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
-  <link rel="stylesheet" href="/financial-freedom-calculator/css/styles.css">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
   <meta property="og:title" content="Financial Freedom Calculator — Reoptimize Life">
   <meta property="og:description" content="See whether your income and investable assets can sustain your current expenses, now and at retirement. Client-only calculator; no backend call, no data leaves your browser.">
   <meta property="og:type" content="website">
@@ -33,21 +33,21 @@
 <body>
   <header class="site-header" id="siteHeader" role="banner">
     <div class="container">
-      <a href="/" class="brand" aria-label="Reoptimize Life home">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
         <span class="brand-mark" aria-hidden="true">R</span>
         <span class="brand-name">Reoptimize Life</span>
       </a>
       <nav class="site-nav" role="navigation" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/financial-freedom-calculator/" aria-current="page">Financial Freedom Calculator</a>
+        <a href="../index.html">Home</a>
+        <a href="index.html" aria-current="page">Financial Freedom Calculator</a>
       </nav>
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
     </div>
     <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
-      <a href="/">Home</a>
-      <a href="/financial-freedom-calculator/" aria-current="page">Financial Freedom Calculator</a>
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="page">Financial Freedom Calculator</a>
     </nav>
   </header>
 
@@ -420,7 +420,7 @@
   <footer class="site-footer" role="contentinfo">
     <div class="container">
       <div style="min-width: 220px;">
-        <a href="/" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
           <span class="brand-mark" aria-hidden="true">R</span>
           <span class="brand-name">Reoptimize Life</span>
         </a>
@@ -456,6 +456,6 @@
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
   </script>
-  <script src="/financial-freedom-calculator/js/app.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
