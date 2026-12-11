@@ -30,8 +30,8 @@
 }
 
 .ff-section {
-  background: var(--ff-surface);
-  border: 1px solid var(--ff-line);
+  background: var(--csm-primary-light);
+  border: 2px solid var(--csm-primary);
   border-radius: var(--ff-radius);
   padding: 1.5rem;
   display: flex;
@@ -43,6 +43,11 @@
   font-size: 1.25rem;
   margin: 0 0 0.25rem;
   color: var(--ff-primary);
+}
+
+.ff-section:hover {
+  border-color: var(--csm-accent);
+  box-shadow: 0 8px 24px -8px rgba(23, 43, 58, 0.10);
 }
 
 .ff-sub {
@@ -143,7 +148,7 @@
   align-items: center;
   padding: 0.85rem 1rem;
   background: var(--csm-cream);
-  border: 1px solid var(--ff-line);
+  border: 2px solid var(--csm-primary);
   border-radius: var(--ff-radius);
   margin-top: 0.5rem;
 }
@@ -193,8 +198,8 @@
 }
 
 .ff-results-card {
-  background: var(--ff-surface);
-  border: 1px solid var(--ff-line);
+  background: var(--csm-primary-light);
+  border: 2px solid var(--csm-primary);
   border-radius: var(--ff-radius);
   padding: 1.5rem;
 }
@@ -272,8 +277,8 @@
 .ff-chart-panel {
   position: relative;
   height: 400px;
-  background: #fff;
-  border: 1px solid var(--ff-line);
+  background: var(--csm-primary-light);
+  border: 2px solid var(--csm-primary);
   border-radius: var(--ff-radius);
   padding: 1rem;
   overflow: visible;
@@ -304,7 +309,7 @@
 
 .ff-verdict {
   background: var(--csm-cream);
-  border: 1px solid var(--ff-line);
+  border: 2px solid var(--csm-primary);
   border-radius: var(--ff-radius);
   padding: 1rem;
   margin: 1rem 0;
