@@ -163,7 +163,7 @@
 
 .ff-total-value {
   font-weight: 700;
-  color: var(--ff-primary);
+  color: var(--ff-error);
   font-size: 1.05rem;
 }
 

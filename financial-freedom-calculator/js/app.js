@@ -28,6 +28,7 @@
     { key: 'state', label: 'State', type: 'select', default: 'CA' },
     { key: 'currentAge', label: 'Current age', max: null, suffix: '', default: 30 },
     { key: 'retirementAge', label: 'Retirement age', min: 18, max: 75, suffix: '', default: 65 },
+    { key: 'applyEarlyWithdrawalPenalties', label: 'Apply early-withdrawal penalties (10% before age 59.5)', type: 'checkbox', default: false },
     { key: 'inflationPct', label: 'Inflation %', max: 100, suffix: '%', default: 3 },
     { key: 'ssMonthlyBenefit', label: 'Social Security / Pension Monthly benefit', max: null, suffix: '$', default: 0 },
     { key: 'ssClaimAge', label: 'Social Security claiming age', min: 62, max: 70, suffix: '', default: 67 },
@@ -74,6 +75,10 @@
     SD: 0.00, TN: 0.00, TX: 0.00, UT: 0.0465, VT: 0.075, VA: 0.054, WA: 0.00, WV: 0.05,
     WI: 0.053, WY: 0.00, DC: 0.085,
   };
+
+  // ---- Early-withdrawal penalty constants ----
+  const EARLY_WITHDRAWAL_AGE = 59.5;
+  const EARLY_WITHDRAWAL_PENALTY_RATE = 0.10;
 
   // ---- DOM refs ----
   const $ = (id) => document.getElementById(id);
@@ -330,6 +335,7 @@
     const pensionAnnual = i.pensionMonthly * 12.0;
     const retirementAnnual = i.retirementMonthlyIncome * 12.0;
     const RMD_DIVISOR = 25;
+    const applyEarlyPenalty = i.applyEarlyWithdrawalPenalties === true;
 
     // Income for a given number of years elapsed since current age.
     // Flat by default; when "adjust income for inflation" is on it compounds like expenses.
@@ -345,7 +351,9 @@
 
     let b = i.brokerageAmount;
     let t = i.traditionalAmount;
-    let r = i.rothAmount;
+    let rPrincipal = i.rothAmount;
+    let rEarnings = 0;
+    let r = rPrincipal + rEarnings;
     const timeline = [];
     let depletedAge = null;
 
@@ -355,20 +363,32 @@
     // cannot cover the shortfall. Uses progressive 2026 federal brackets:
     // Brokerage and Traditional withdrawals are taxable (grossed up so after-tax
     // proceeds cover the shortfall); Roth is tax-free.
-    const drawDeficit = (balB, balT, balR, deficit, baseOrdinaryIncome, filingStatus, state, age, rmdAge, rmdAmount) => {
-      let b = balB, t = balT, r = balR;
+    const drawDeficit = (balB, balT, balRPrincipal, balREarnings, deficit, baseOrdinaryIncome, filingStatus, state, age, rmdAge, rmdAmount, applyEarlyPenalty) => {
+      let b = balB, t = balT, rp = balRPrincipal, re = balREarnings;
+      const r = rp + re;
       let remaining = deficit;
       let drawTax = 0;          // federal + state tax caused by withdrawals
       let withdrawalsGross = 0;
+      let drawPenalty = 0;      // 10% early-withdrawal penalty (Traditional + Roth earnings only)
+
+      const isEarly = applyEarlyPenalty === true && age < EARLY_WITHDRAWAL_AGE;
 
       if (b <= 0 && t <= 0 && r <= 0) {
-        return { b: 0, t: 0, r: 0, drawTax: 0, withdrawalsGross: 0, unresolvedShortfall: deficit, depleted: true };
+        return { b: 0, t: 0, rPrincipal: 0, rEarnings: 0, drawTax: 0, withdrawalsGross: 0, drawPenalty: 0, unresolvedShortfall: deficit, depleted: true };
       }
 
       const std = FED_STANDARD_DEDUCTION_2026[filingStatus] || FED_STANDARD_DEDUCTION_2026.mfj;
       const taxBase = computeFederalTax(Math.max(0, baseOrdinaryIncome - std), filingStatus);
       const stateTaxBase = computeStateTax(baseOrdinaryIncome, filingStatus, state);
       const preRmdT = t + rmdAmount; // Traditional balance before this year's RMD was taken
+
+      // Penalty applies to the gross taxable/non-qualified distribution:
+      // 10% on Traditional withdrawals + 10% on Roth earnings withdrawals (before age 59.5).
+      // Roth principal (contributions) is penalty-free at any age.
+      const penaltyOn = (tradAmount, rothEarningsAmount) => {
+        if (!isEarly) return 0;
+        return EARLY_WITHDRAWAL_PENALTY_RATE * (tradAmount + rothEarningsAmount);
+      };
 
       // Helper: incremental federal + state tax on a given amount of taxable withdrawal.
       // Roth withdrawals are tax-free, so only Brokerage + Traditional slices are taxable.
@@ -382,17 +402,22 @@
 
       if (age < rmdAge) {
         // Before RMD: pro-rata, balance-weighted across ALL THREE buckets
-        // (Brokerage + Traditional + Roth). Roth is tax-free; Brokerage and Traditional
-        // are taxable. Solve for the fraction f of the combined balance whose after-tax
-        // net proceeds (federal + state) cover the deficit.
+        // (Brokerage + Traditional + Roth principal + Roth earnings).
+        // Roth principal withdrawals are penalty-free; Roth earnings withdrawals before 59.5
+        // incur the 10% penalty. Traditional withdrawals before 59.5 incur the 10% penalty.
+        // Solve for the fraction f of the combined balance whose after-tax, after-penalty
+        // net proceeds cover the deficit.
         if ((b + t + r) > 0 && remaining > 0) {
           const netAt = (f) => {
             const fromB = b * f;
             const fromT = t * f;
             const fromR = r * f;
+            const fromRp = Math.min(fromR, rp);
+            const fromRe = Math.max(0, fromR - fromRp);
             const taxableGross = fromB + fromT;
             const incTax = incrementalTaxOn(taxableGross);
-            return (fromB + fromT + fromR) - incTax;
+            const pen = penaltyOn(fromT, fromRe);
+            return fromB + fromT + fromR - incTax - pen;
           };
           let lo = 0, hi = 1;
           for (let iter = 0; iter < 60; iter++) {
@@ -403,19 +428,26 @@
           const fromB = b * f;
           const fromT = t * f;
           const fromR = r * f;
+          const fromRp = Math.min(fromR, rp);
+          const fromRe = Math.max(0, fromR - fromRp);
           const taxableGross = fromB + fromT;
           const taxOnDraw = incrementalTaxOn(taxableGross);
+          const pen = penaltyOn(fromT, fromRe);
           b -= fromB;
           t -= fromT;
-          r -= fromR;
+          rp -= fromRp;
+          re -= fromRe;
 
           withdrawalsGross += fromB + fromT + fromR;
           drawTax += taxOnDraw;
-          remaining = Math.max(0, remaining - (fromB + fromT + fromR - taxOnDraw));
+          drawPenalty += pen;
+          remaining = Math.max(0, remaining - (fromB + fromT + fromR - taxOnDraw - pen));
         }
       } else {
         // At/after RMD: RMD was already taken from Traditional (t is post-RMD).
         // Compare RMD to Traditional's pro-rata share of the total account need.
+        // Note: age >= rmdAge >= 70 > 59.5, so isEarly is always false here and no
+        // early-withdrawal penalty applies in the RMD branch.
         const totalNeed = rmdAmount + remaining;
         const totalBalPreRmd = b + preRmdT + r;
         if (totalBalPreRmd > 0 && remaining > 0) {
@@ -431,9 +463,12 @@
                 const fromB = b * f;
                 const fromT2 = t * f;
                 const fromR = r * f;
+                const fromRp = Math.min(fromR, rp);
+                const fromRe = Math.max(0, fromR - fromRp);
                 const taxableGross = fromB + fromT2 + fromT;
                 const incTax = incrementalTaxOn(taxableGross);
-                return fromT + (fromB + fromT2 + fromR) - incTax;
+                const pen = penaltyOn(fromT2 + fromT, fromRe);
+                return fromT + (fromB + fromT2 + fromR) - incTax - pen;
               };
               let lo = 0, hi = 1;
               for (let iter = 0; iter < 60; iter++) {
@@ -444,14 +479,19 @@
               const fromB = b * f;
               const fromT2 = t * f;
               const fromR = r * f;
+              const fromRp = Math.min(fromR, rp);
+              const fromRe = Math.max(0, fromR - fromRp);
               const taxableGross = fromB + fromT2 + fromT;
               const taxOnDraw = incrementalTaxOn(taxableGross);
+              const pen = penaltyOn(fromT2 + fromT, fromRe);
               b -= fromB;
               t -= fromT2;
-              r -= fromR;
+              rp -= fromRp;
+              re -= fromRe;
               withdrawalsGross += fromB + fromT2 + fromR;
               drawTax += taxOnDraw;
-              const netFromAll = fromT + fromB + fromT2 + fromR - taxOnDraw;
+              drawPenalty += pen;
+              const netFromAll = fromT + fromB + fromT2 + fromR - taxOnDraw - pen;
               remaining = Math.max(0, remaining - netFromAll);
             }
           } else {
@@ -463,9 +503,12 @@
                 const netAt = (f) => {
                   const fromB = b * f;
                   const fromR = r * f;
+                  const fromRp = Math.min(fromR, rp);
+                  const fromRe = Math.max(0, fromR - fromRp);
                   const taxableGross = fromB;
                   const incTax = incrementalTaxOn(taxableGross);
-                  return (fromB + fromR) - incTax;
+                  const pen = penaltyOn(0, fromRe);
+                  return (fromB + fromR) - incTax - pen;
                 };
                 let lo = 0, hi = 1;
                 for (let iter = 0; iter < 60; iter++) {
@@ -475,13 +518,18 @@
                 const f = hi;
                 const fromB = b * f;
                 const fromR = r * f;
+                const fromRp = Math.min(fromR, rp);
+                const fromRe = Math.max(0, fromR - fromRp);
                 const taxableGross = fromB;
                 const taxOnDraw = incrementalTaxOn(taxableGross);
+                const pen = penaltyOn(0, fromRe);
                 b -= fromB;
-                r -= fromR;
+                rp -= fromRp;
+                re -= fromRe;
                 withdrawalsGross += fromB + fromR;
                 drawTax += taxOnDraw;
-                remaining = Math.max(0, remaining - (fromB + fromR - taxOnDraw));
+                drawPenalty += pen;
+                remaining = Math.max(0, remaining - (fromB + fromR - taxOnDraw - pen));
               }
               // If Brokerage + Roth couldn't cover the full deficit and Traditional
               // still has money, draw from Traditional for the rest.
@@ -489,7 +537,8 @@
                 const netAt = (f) => {
                   const fromT = t * f;
                   const incTax = incrementalTaxOn(fromT);
-                  return fromT - incTax;
+                  const pen = penaltyOn(fromT, 0);
+                  return fromT - incTax - pen;
                 };
                 let lo = 0, hi = 1;
                 for (let iter = 0; iter < 60; iter++) {
@@ -499,10 +548,12 @@
                 const f = hi;
                 const fromT = t * f;
                 const taxOnDraw = incrementalTaxOn(fromT);
+                const pen = penaltyOn(fromT, 0);
                 t -= fromT;
                 withdrawalsGross += fromT;
                 drawTax += taxOnDraw;
-                remaining = Math.max(0, remaining - (fromT - taxOnDraw));
+                drawPenalty += pen;
+                remaining = Math.max(0, remaining - (fromT - taxOnDraw - pen));
               }
             }
           }
@@ -511,12 +562,13 @@
 
       if (b < 1e-9) b = 0;
       if (t < 1e-9) t = 0;
-      if (r < 1e-9) r = 0;
+      if (rp < 1e-9) rp = 0;
+      if (re < 1e-9) re = 0;
       // Depleted only when ALL accounts are exhausted, not when a single year's
       // draw falls short of the deficit. Draw what's available, record the
       // shortfall, and continue to the next year.
-      const depleted = (b + t + r) <= 0;
-      return { b, t, r, drawTax, withdrawalsGross, unresolvedShortfall: Math.max(0, remaining), depleted };
+      const depleted = (b + t + rp + re) <= 0;
+      return { b, t, rPrincipal: rp, rEarnings: re, drawTax, withdrawalsGross, drawPenalty, unresolvedShortfall: Math.max(0, remaining), depleted };
     };
 
     // Row 0: snapshot at current age (no growth, contribution, or RMD yet; years elapsed = 0)
@@ -542,7 +594,7 @@
     timeline.push({
       age: startAge, brokerage: b, traditional: t, roth: r, total: b + t + r,
       availableIncome: availableIncome0, expenses: baseAnnualExpenses,
-      rmd: 0, tax: tax0, withdrawalsGross: 0, unresolvedShortfall: 0, depletedAge: null,
+      rmd: 0, tax: tax0, withdrawalsGross: 0, drawPenalty: 0, unresolvedShortfall: 0, depletedAge: null,
     });
 
     for (let age = startAge + 1; age <= endAge; age++) {
@@ -552,7 +604,10 @@
       // 1. Growth
       b = Math.max(0, b * (1.0 + bg));
       t = Math.max(0, t * (1.0 + tg));
-      r = Math.max(0, r * (1.0 + rg));
+      // Roth growth accrues to earnings (principal stays intact).
+      const rothGrowth = Math.max(0, r * rg);
+      rEarnings += rothGrowth;
+      r = rPrincipal + rEarnings;
 
       // 2. Contributions (while working, each to its own account, total capped at that year's income)
       let effBrokerage = 0, effTraditional = 0, effRoth = 0, spendableContribution = 0;
@@ -565,7 +620,9 @@
         spendableContribution = effBrokerage + effRoth;
         b += effBrokerage;
         t += effTraditional;
-        r += effRoth;
+        // Roth contributions add to principal (penalty-free basis).
+        rPrincipal += effRoth;
+        r = rPrincipal + rEarnings;
       }
 
       // 3. RMD (mandatory, taken first, taxed as ordinary income)
@@ -602,6 +659,7 @@
       let unresolvedShortfall = 0;
       let drawTax = 0;
       let withdrawalsGross = 0;
+      let drawPenalty = 0;
       const net = availableIncomeAnnual - expensesAnnual;
 
       let depleted = false;
@@ -610,12 +668,15 @@
         b += net;
       } else {
         // Deficit: draw from buckets per rules above.
-        const drawn = drawDeficit(b, t, r, -net, totalOrdinaryGross, i.filingStatus, i.state, age, rmdAge, rmd);
+        const drawn = drawDeficit(b, t, rPrincipal, rEarnings, -net, totalOrdinaryGross, i.filingStatus, i.state, age, rmdAge, rmd, applyEarlyPenalty);
         b = drawn.b;
         t = drawn.t;
-        r = drawn.r;
+        rPrincipal = drawn.rPrincipal;
+        rEarnings = drawn.rEarnings;
+        r = rPrincipal + rEarnings;
         drawTax = drawn.drawTax;
         withdrawalsGross = drawn.withdrawalsGross;
+        drawPenalty = drawn.drawPenalty;
         unresolvedShortfall = drawn.unresolvedShortfall;
         depleted = drawn.depleted;
       }
@@ -623,7 +684,7 @@
       timeline.push({
         age, brokerage: b, traditional: t, roth: r, total: b + t + r,
         availableIncome: availableIncomeAnnual, expenses: expensesAnnual,
-        rmd, tax: totalTax + drawTax, withdrawalsGross, unresolvedShortfall,
+        rmd, tax: totalTax + drawTax, withdrawalsGross, drawPenalty, unresolvedShortfall,
         depletedAge: depleted ? age : null,
       });
       if (depleted || b + t + r === 0) { depletedAge = age; break; }
@@ -697,13 +758,17 @@
       const showBrokerage = !hiddenAccounts.has('brokerage');
       const showTraditional = !hiddenAccounts.has('traditional');
       const showRoth = !hiddenAccounts.has('roth');
+      const showIncome = !hiddenAccounts.has('availableAnnualIncome');
+      const showExpense = !hiddenAccounts.has('annualExpenses');
       let maxVal = 0;
       for (const d of timeline) {
         let total = 0;
         if (showBrokerage) total += d.brokerage;
         if (showTraditional) total += d.traditional;
         if (showRoth) total += d.roth;
-        maxVal = Math.max(maxVal, total, d.availableIncome, d.expenses);
+        maxVal = Math.max(maxVal, total);
+        if (showIncome) maxVal = Math.max(maxVal, d.availableIncome);
+        if (showExpense) maxVal = Math.max(maxVal, d.expenses);
       }
       const yMaxVal = maxVal > 0 ? maxVal : 100000;
       const startAge = inputs.currentAge;
@@ -829,7 +894,7 @@
           rect.setAttribute('fill', stackValues[s].color);
           rect.style.cursor = 'pointer';
           const title = document.createElementNS(svgNS, 'title');
-          title.textContent = 'Age ' + d.age + '\nBrokerage: $' + Math.round(d.brokerage).toLocaleString() + '\nTraditional: $' + Math.round(d.traditional).toLocaleString() + '\nRoth: $' + Math.round(d.roth).toLocaleString() + '\nTotal: $' + Math.round(d.total).toLocaleString() + '\nAvailable income: $' + Math.round(d.availableIncome).toLocaleString() + '\nExpenses: $' + Math.round(d.expenses).toLocaleString() + (d.rmd > 0 ? '\nRMD: $' + Math.round(d.rmd).toLocaleString() : '') + (d.withdrawalsGross > 0 ? '\nDrawdown: $' + Math.round(d.withdrawalsGross).toLocaleString() : '') + (d.tax > 0 ? '\nTax: $' + Math.round(d.tax).toLocaleString() : '');
+          title.textContent = 'Age ' + d.age + '\nBrokerage: $' + Math.round(d.brokerage).toLocaleString() + '\nTraditional: $' + Math.round(d.traditional).toLocaleString() + '\nRoth: $' + Math.round(d.roth).toLocaleString() + '\nTotal: $' + Math.round(d.total).toLocaleString() + '\nAvailable income: $' + Math.round(d.availableIncome).toLocaleString() + '\nExpenses: $' + Math.round(d.expenses).toLocaleString() + (d.rmd > 0 ? '\nRMD: $' + Math.round(d.rmd).toLocaleString() : '') + (d.withdrawalsGross > 0 ? '\nDrawdown: $' + Math.round(d.withdrawalsGross).toLocaleString() : '') + (d.drawPenalty > 0 ? '\nEarly-withdrawal penalty: $' + Math.round(d.drawPenalty).toLocaleString() : '') + (d.tax > 0 ? '\nTax: $' + Math.round(d.tax).toLocaleString() : '');
           rect.appendChild(title);
           barGroup.appendChild(rect);
           stackY -= barH;
@@ -851,38 +916,46 @@
       incomeLine.setAttribute('fill', 'none');
       incomeLine.setAttribute('stroke', cIncome);
       incomeLine.setAttribute('stroke-width', '2');
-      zoomGroup.appendChild(incomeLine);
       const expenseLine = document.createElementNS(svgNS, 'polyline');
       expenseLine.setAttribute('points', linePointsExpense.join(' '));
       expenseLine.setAttribute('fill', 'none');
       expenseLine.setAttribute('stroke', cExpense);
       expenseLine.setAttribute('stroke-width', '2');
       expenseLine.setAttribute('stroke-dasharray', '6,4');
-      zoomGroup.appendChild(expenseLine);
-      for (let idx = 0; idx < nPoints; idx++) {
-        const d = timeline[idx];
-        const x = margin.left + barPadding + (idx / Math.max(1, nPoints - 1)) * (chartW - barPadding * 2);
-        const yIncome = margin.top + chartH - (d.availableIncome / yMax) * chartH;
-        const dot = document.createElementNS(svgNS, 'circle');
-        dot.setAttribute('cx', x);
-        dot.setAttribute('cy', yIncome);
-        dot.setAttribute('r', '4');
-        dot.setAttribute('fill', cIncome);
-        dot.setAttribute('opacity', '0.6');
-        const t = document.createElementNS(svgNS, 'title');
-        t.textContent = 'Age ' + d.age + '\nAvailable annual income: $' + Math.round(d.availableIncome).toLocaleString();
-        dot.appendChild(t);
-        zoomGroup.appendChild(dot);
-        const dot2 = document.createElementNS(svgNS, 'circle');
-        dot2.setAttribute('cx', x);
-        dot2.setAttribute('cy', margin.top + chartH - (d.expenses / yMax) * chartH);
-        dot2.setAttribute('r', '4');
-        dot2.setAttribute('fill', cExpense);
-        dot2.setAttribute('opacity', '0.6');
-        const t2 = document.createElementNS(svgNS, 'title');
-        t2.textContent = 'Age ' + d.age + '\nAnnual expenses: $' + Math.round(d.expenses).toLocaleString();
-        dot2.appendChild(t2);
-        zoomGroup.appendChild(dot2);
+      if (showIncome) {
+        zoomGroup.appendChild(incomeLine);
+        for (let idx = 0; idx < nPoints; idx++) {
+          const d = timeline[idx];
+          const x = margin.left + barPadding + (idx / Math.max(1, nPoints - 1)) * (chartW - barPadding * 2);
+          const yIncome = margin.top + chartH - (d.availableIncome / yMax) * chartH;
+          const dot = document.createElementNS(svgNS, 'circle');
+          dot.setAttribute('cx', x);
+          dot.setAttribute('cy', yIncome);
+          dot.setAttribute('r', '4');
+          dot.setAttribute('fill', cIncome);
+          dot.setAttribute('opacity', '0.6');
+          const t = document.createElementNS(svgNS, 'title');
+          t.textContent = 'Age ' + d.age + '\nAvailable annual income: $' + Math.round(d.availableIncome).toLocaleString();
+          dot.appendChild(t);
+          zoomGroup.appendChild(dot);
+        }
+      }
+      if (showExpense) {
+        zoomGroup.appendChild(expenseLine);
+        for (let idx = 0; idx < nPoints; idx++) {
+          const d = timeline[idx];
+          const x = margin.left + barPadding + (idx / Math.max(1, nPoints - 1)) * (chartW - barPadding * 2);
+          const dot2 = document.createElementNS(svgNS, 'circle');
+          dot2.setAttribute('cx', x);
+          dot2.setAttribute('cy', margin.top + chartH - (d.expenses / yMax) * chartH);
+          dot2.setAttribute('r', '4');
+          dot2.setAttribute('fill', cExpense);
+          dot2.setAttribute('opacity', '0.6');
+          const t2 = document.createElementNS(svgNS, 'title');
+          t2.textContent = 'Age ' + d.age + '\nAnnual expenses: $' + Math.round(d.expenses).toLocaleString();
+          dot2.appendChild(t2);
+          zoomGroup.appendChild(dot2);
+        }
       }
       container.innerHTML = '';
       container.appendChild(svg);
@@ -892,8 +965,8 @@
         { label: 'Brokerage', color: cBrokerage, key: 'brokerage' },
         { label: 'Traditional', color: cTraditional, key: 'traditional' },
         { label: 'Roth', color: cRoth, key: 'roth' },
-        { label: 'Available annual income', color: cIncome, line: true },
-        { label: 'Annual expenses', color: cExpense, line: true, dash: true },
+        { label: 'Available annual income', color: cIncome, line: true, key: 'availableAnnualIncome' },
+        { label: 'Annual expenses', color: cExpense, line: true, dash: true, key: 'annualExpenses' },
       ];
       for (const item of legendItems) {
         const itemDiv = document.createElement('div');

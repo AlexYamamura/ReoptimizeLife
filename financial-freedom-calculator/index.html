@@ -253,6 +253,11 @@
                 <label>Retirement age <span class="ff-suffix">(18–75)</span></label>
                 <input type="number" name="retirementAge" min="18" max="75" step="1" style="width:100%; padding:0.6rem 0.75rem; font-size:0.98rem; font-family:inherit; border:1px solid var(--ff-line); border-radius:8px; background:#fff; color:var(--ff-ink);">
               </div>
+              <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:0.5rem; padding-top:1.5rem;">
+                <input type="checkbox" name="applyEarlyWithdrawalPenalties" value="true" id="applyEarlyWithdrawalPenalties" data-key="applyEarlyWithdrawalPenalties" style="width:auto; margin:0; padding:0; border:none; background:none;">
+                <label for="applyEarlyWithdrawalPenalties" style="margin:0; font-weight:inherit; font-size:0.92rem;">Apply early-withdrawal penalties (10% before age 59.5)</label>
+              </div>
+              <p class="ff-hint" style="margin-top:0.25rem; grid-column: 1 / -1;">When enabled, Traditional withdrawals and Roth earnings withdrawn before age 59.5 incur a 10% early-withdrawal penalty. Roth principal (contributions) is withdrawn first and is penalty-free at any age. RMD age (70+) is never subject to this penalty. When unchecked, the model assumes no early-withdrawal penalties — a simplification.</p>
               <div class="ff-field">
                 <label>Inflation %</label>
                 <input type="text" inputmode="numeric" pattern="[0-9,]*" name="inflationPct" min="0" max="100" placeholder="3" data-key="inflationPct">
@@ -281,7 +286,7 @@
                 <input type="number" name="rmdAge" min="70" max="100" step="1" style="width:100%; padding:0.6rem 0.75rem; font-size:0.98rem; font-family:inherit; border:1px solid var(--ff-line); border-radius:8px; background:#fff; color:var(--ff-ink);">
               </div>
             </div>
-            <p class="ff-hint" style="margin-top:0.25rem;">Required Minimum Distributions (RMDs) from Traditional accounts begin at your RMD age and are taken first each year, taxed as ordinary income. The model uses a 25-year distribution period. Before RMD age, any annual shortfall is covered by drawing pro-rata (balance-weighted) across Brokerage, Traditional, and Roth. At/after RMD age, the RMD counts toward Traditional's pro-rata share: if the RMD is less than Traditional's fair share, Traditional is topped up and the remainder is drawn pro-rata from all three buckets; if the RMD equals or exceeds Traditional's fair share, only Brokerage and Roth cover the rest. Brokerage and Traditional withdrawals are grossed up for combined federal + state tax; Roth is tax-free.</p>
+            <p class="ff-hint" style="margin-top:0.25rem;">Required Minimum Distributions (RMDs) from Traditional accounts begin at your RMD age and are taken first each year, taxed as ordinary income. The model uses a 25-year distribution period. Before RMD age, any annual shortfall is covered by drawing pro-rata (balance-weighted) across Brokerage, Traditional, and Roth — meaning Traditional withdrawals can begin at your selected retirement age (or earlier in deficit years) with no early-withdrawal penalties modeled by default. At/after RMD age, the RMD counts toward Traditional's pro-rata share: if the RMD is less than Traditional's fair share, Traditional is topped up and the remainder is drawn pro-rata from all three buckets; if the RMD equals or exceeds Traditional's fair share, only Brokerage and Roth cover the rest. Brokerage and Traditional withdrawals are grossed up for combined federal + state tax; Roth is tax-free.</p>
           </div>
 
           <div class="ff-actions">
@@ -405,11 +410,14 @@
               Traditional, and Roth before RMDs; after RMDs, RMD counts toward Traditional's pro-rata share.
               Brokerage and Traditional withdrawals (including during deficit years) are grossed up for
               combined federal + state tax so after-tax proceeds cover the shortfall, while Roth is tax-free.
-              If accounts are exhausted, the remaining shortfall is shown and the timeline stops. W2/extra are
-              entered post-tax; Traditional, brokerage, Social Security, and pension withdrawals are taxed at
-              your tax rate; Roth is tax-free. State tax is an approximate flat rate applied to taxable income
-              alongside federal. Withdrawal rate is used only for the sustainable-income estimate. All figures
-              are local estimates, not financial advice.
+              Roth principal (contributions) is withdrawn before Roth earnings and is penalty-free at any age;
+              Roth earnings and Traditional withdrawals before age 59.5 incur a 10% early-withdrawal penalty
+              only when the “Apply early-withdrawal penalties” option is enabled. RMD age (70+) is never
+              subject to this penalty. If accounts are exhausted, the remaining shortfall is shown and the
+              timeline stops. W2/extra are entered post-tax; Traditional, brokerage, Social Security, and
+              pension withdrawals are taxed at your tax rate; Roth is tax-free. State tax is an approximate
+              flat rate applied to taxable income alongside federal. Withdrawal rate is used only for the
+              sustainable-income estimate. All figures are local estimates, not financial advice.
             </p>
           </div>
         </div>

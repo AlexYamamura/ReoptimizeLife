@@ -39,6 +39,7 @@
   --csm-background: var(--rl-background);
   --csm-line: var(--rl-line);
   --csm-muted: var(--rl-muted);
+  --csm-error: #b00020;
 
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 
