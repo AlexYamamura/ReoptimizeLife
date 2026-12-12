@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Traditional to Roth IRA conversion ladder — access retirement money before age 59.5 without the 10% early-withdrawal penalty. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#244a3a">
+  <title>Traditional → Roth IRA Conversion Ladder — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/roth-conversion-ladder/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Traditional → Roth IRA Conversion Ladder — Reoptimize Life">
+  <meta property="og:description" content="Convert Traditional pretax retirement dollars to a Roth IRA to access them before age 59.5 without the 10% early-withdrawal penalty. Client-only; no data leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/roth-conversion-ladder/">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+        <a href="index.html" aria-current="page">Roth Conversion Ladder</a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="index.html" aria-current="page">Roth Conversion Ladder</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--roth-conversion-ladder" aria-labelledby="roth-conversion-ladder-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Roth Conversion Ladder</span>
+          <h2 id="roth-conversion-ladder-title">Access retirement money early — without the 10% penalty</h2>
+          <p class="rcl-intro" style="color:var(--rl-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto; line-height:1.7;">
+            A Traditional → Roth IRA conversion ladder lets you move pretax retirement dollars into a Roth IRA so you can withdraw them before age 59.5 without the 10% early-withdrawal penalty. Each conversion is taxed as ordinary income in the year you convert it, and you must wait five tax years per conversion bucket before pulling that converted principal out penalty-free. By converting a planned amount each year, you build a rolling ladder of penalty-free access — bridging the gap between early retirement and age 59.5. All figures are local estimates, not tax or financial advice; nothing is sent to a server, and your inputs stay in your browser.
+          </p>
+        </header>
+
+        <form id="rcl-form" class="rcl-form">
+          <div class="rcl-section">
+            <h3>1. Your income &amp; tax situation</h3>
+            <div class="rcl-grid-3">
+              <div class="rcl-field">
+                <label>Current annual income <span class="rcl-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="currentIncome" min="0" placeholder="0" data-key="currentIncome">
+              </div>
+              <div class="rcl-field">
+                <label>Traditional 401(k) contribution <span class="rcl-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="k401kContribution" min="0" placeholder="0" data-key="k401kContribution">
+                <p class="rcl-hint">Reduces taxable income / MAGI</p>
+              </div>
+              <div class="rcl-field">
+                <label>Tax filing status</label>
+                <select name="filingStatus" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rcl-line); border-radius:10px; background:#fff; color:var(--rcl-ink); text-align:left;">
+                  <option value="single">Single</option>
+                  <option value="mfj">Married Filing Jointly</option>
+                </select>
+              </div>
+              <div class="rcl-field">
+                <label>State</label>
+                <select name="state" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rcl-line); border-radius:10px; background:#fff; color:var(--rcl-ink); text-align:left;">
+                  <option value="CA">California</option>
+                  <option value="TX">Texas</option>
+                  <option value="FL">Florida</option>
+                  <option value="NY">New York</option>
+                  <option value="WA">Washington</option>
+                  <option value="IL">Illinois</option>
+                  <option value="GA">Georgia</option>
+                  <option value="NC">North Carolina</option>
+                  <option value="AZ">Arizona</option>
+                  <option value="CO">Colorado</option>
+                </select>
+              </div>
+              <div class="rcl-field">
+                <label>Traditional 401(k)/IRA balance <span class="rcl-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalBalance" min="0" placeholder="0" data-key="traditionalBalance">
+              </div>
+              <div class="rcl-field">
+                <label>Years to ladder <span class="rcl-suffix">yr</span></label>
+                <input type="number" name="ladderYears" min="1" max="30" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rcl-line); border-radius:10px; background:#fff; color:var(--rcl-ink);">
+              </div>
+            </div>
+          </div>
+
+          <div class="rcl-actions">
+            <button type="button" id="rcl-calc-btn" class="btn btn--primary btn--lg">Build ladder</button>
+            <button type="button" id="rcl-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="rcl-errors" class="rcl-errors" hidden>
+            <p style="color:var(--rl-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="rcl-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <div id="rcl-results" class="rcl-results" hidden>
+          <div class="rcl-results-card">
+            <h3>Tax bracket &amp; conversion room</h3>
+            <div class="rcl-stat-grid">
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Taxable income (after 401k)</span>
+                <span class="rcl-stat-value" id="rcl-res-taxableIncome">$0</span>
+              </div>
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Current federal bracket</span>
+                <span class="rcl-stat-value" id="rcl-res-currentBracket">—</span>
+              </div>
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Room left in bracket</span>
+                <span class="rcl-stat-value" id="rcl-res-bracketRoom">$0</span>
+              </div>
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Next bracket starts at</span>
+                <span class="rcl-stat-value" id="rcl-res-nextBracket">$0</span>
+              </div>
+            </div>
+
+            <div class="rcl-bracket-chart" style="margin-top:1rem;">
+              <div class="rcl-bracket-legend">
+                <span style="display:inline-block;width:12px;height:12px;background:var(--rcl-accent);border-radius:2px;margin-right:6px;"></span>
+                <span style="font-size:0.85rem;color:var(--rl-ink-soft);">Your taxable income</span>
+              </div>
+              <div class="rcl-bracket-bars" id="rclBracketBars"></div>
+              <p class="rcl-hint" style="margin-top:0.5rem;">Each colored band is a federal tax bracket. The shaded band shows how much conversion room you have before your marginal rate steps up. Converting within that room keeps you in your current bracket.</p>
+            </div>
+
+            <div class="rcl-note-card" style="margin-top:1rem;">
+              <strong>How the conversion room works.</strong> Your taxable income (current income minus traditional 401(k) contribution and standard deduction) determines your current federal bracket. The <em>room left in bracket</em> is how much you can convert at your current marginal rate before spilling into the next, higher bracket. A Roth conversion is added on top of your taxable income as ordinary income, so every dollar converted reduces the room available in your current bracket dollar-for-dollar.
+            </div>
+          </div>
+
+          <div class="rcl-results-card">
+            <h3>Conversion ladder schedule</h3>
+            <div class="rcl-stat-grid" style="grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Planned annual conversion</span>
+                <span class="rcl-stat-value" id="rcl-res-annualConversion">$0</span>
+              </div>
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Est. tax per conversion (fed + state)</span>
+                <span class="rcl-stat-value" id="rcl-res-taxPerConversion">$0</span>
+              </div>
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Effective rate on conversion</span>
+                <span class="rcl-stat-value" id="rcl-res-effectiveRate">0%</span>
+              </div>
+              <div class="rcl-stat">
+                <span class="rcl-stat-label">Years until first penalty-free</span>
+                <span class="rcl-stat-value" id="rcl-res-firstPenaltyFree">—</span>
+              </div>
+            </div>
+
+            <div id="rclLadderTable" style="width:100%; overflow-x:auto; margin-top:1rem;"></div>
+
+            <p class="rcl-model-note">
+              Model: taxable income = current annual income − traditional 401(k) contribution − 2026 federal standard deduction. Federal tax uses 2026 progressive brackets (IRS Rev. Proc. 2025-32); state tax is an approximate flat rate. Each annual conversion is added on top of taxable income as ordinary income and taxed at your incremental marginal rate(s). Converted principal becomes penalty-free after five tax years from that conversion. Roth growth is not modeled. All figures are local estimates, not tax or financial advice.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Traditional → Roth IRA Conversion Ladder. Plan penalty-free early access to Traditional retirement dollars. All figures are local estimates, not tax or financial advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="index.html" aria-current="page">Roth Conversion Ladder</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
