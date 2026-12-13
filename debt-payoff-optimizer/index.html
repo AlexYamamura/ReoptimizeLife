@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Debt Payoff Optimizer — Plan the fastest, cheapest way to pay off multiple debts. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#1b5e42">
+  <title>Debt Payoff Optimizer — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/debt-payoff-optimizer/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Debt Payoff Optimizer — Reoptimize Life">
+  <meta property="og:description" content="Compare debt avalanche, snowball, custom, and equal repayment strategies to find your fastest path to debt-free. Client-only calculator; no backend call, no data leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/debt-payoff-optimizer/">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+        <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+        <a href="index.html" aria-current="page">Debt Payoff Optimizer</a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+      <a href="index.html" aria-current="page">Debt Payoff Optimizer</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--debt-payoff-optimizer" aria-labelledby="debt-payoff-optimizer-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Debt Payoff Optimizer</span>
+          <h2 id="debt-payoff-optimizer-title">Pay off debt faster — and pay less interest</h2>
+          <p class="dpo-intro" style="color:var(--rl-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto; line-height:1.7;">
+            Enter your debts, your monthly payment budget, and choose a repayment strategy. See your debt-free date, total interest, and a side-by-side comparison of avalanche vs. snowball vs. custom vs. equal allocation. All figures are local estimates, not financial advice. Nothing is sent to a server; your inputs stay in your browser.
+          </p>
+        </header>
+
+        <form id="dpo-form" class="dpo-form">
+          <!-- Section 1: Your debts -->
+          <div class="dpo-section">
+            <h3>1. Your debts</h3>
+            <p class="dpo-hint">Add each debt you want to include. You can remove any debt at any time. The priority column applies when you select the Custom repayment priority strategy (1 = paid first).</p>
+            <div class="dpo-debts-table-wrap">
+              <table class="dpo-table">
+                <thead>
+                  <tr>
+                    <th style="width:26%;">Debt name</th>
+                    <th class="dpo-numeric" style="width:19%;">Outstanding balance <span class="dpo-suffix">$</span></th>
+                    <th class="dpo-numeric" style="width:15%;">Interest rate <span class="dpo-suffix">%</span></th>
+                    <th class="dpo-numeric" style="width:19%;">Minimum monthly payment <span class="dpo-suffix">$</span></th>
+                    <th class="dpo-numeric dpo-col-priority" style="width:11%;">Priority <span class="dpo-suffix">#</span></th>
+                    <th style="width:10%;"></th>
+                  </tr>
+                </thead>
+                <tbody id="dpo-debts-body"></tbody>
+              </table>
+            </div>
+            <p style="margin:0.5rem 0 0;">
+              <button type="button" id="dpo-add-debt" class="btn btn--ghost btn--lg" style="padding:0.55rem 1rem; font-size:0.95rem;">+ Add debt</button>
+            </p>
+          </div>
+
+          <!-- Section 2: Monthly payment budget -->
+          <div class="dpo-section">
+            <h3>2. Monthly payment budget</h3>
+            <div class="dpo-grid-3">
+              <div class="dpo-field">
+                <label>Total monthly debt payment budget <span class="dpo-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="monthlyBudget" min="0" placeholder="0" data-key="monthlyBudget">
+                <p class="dpo-hint">Total dollars available each month toward all debts. Minimums are paid first; the rest goes to your strategy's priority debt. If left blank, defaults to the sum of your minimum payments.</p>
+              </div>
+              <div class="dpo-field">
+                <label>Additional monthly payments <span class="dpo-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="additionalMonthly" min="0" placeholder="0" data-key="additionalMonthly">
+                <p class="dpo-hint">Extra recurring amount added to your budget each month.</p>
+              </div>
+              <div class="dpo-field">
+                <label>One-time lump-sum payment <span class="dpo-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="lumpSum" min="0" placeholder="0" data-key="lumpSum">
+                <p class="dpo-hint">Applied once, before Month 1 interest accrues, and allocated across debts by your strategy.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Repayment strategy -->
+          <div class="dpo-section">
+            <h3>3. Repayment strategy</h3>
+            <div class="dpo-field">
+              <label>Preferred repayment strategy</label>
+              <select name="strategy" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--dpo-line); border-radius:10px; background:#fff; color:var(--dpo-ink); text-align:left;">
+                <option value="avalanche">Debt Avalanche — highest interest rate first</option>
+                <option value="snowball">Debt Snowball — smallest balance first</option>
+                <option value="custom">Custom repayment priority</option>
+                <option value="equal">Equal allocation of additional payments</option>
+              </select>
+            </div>
+            <p class="dpo-hint" id="dpo-strategy-hint">Avalanche minimizes total interest. Snowball builds momentum with quick wins.</p>
+          </div>
+
+          <div class="dpo-actions">
+            <button type="button" id="dpo-calc-btn" class="btn btn--primary btn--lg">Calculate payoff plan</button>
+            <button type="button" id="dpo-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="dpo-errors" class="dpo-errors" hidden>
+            <p style="color:var(--dpo-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="dpo-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <!-- Results panel -->
+        <div id="dpo-results" class="dpo-results" hidden>
+          <div class="dpo-results-card">
+            <h3>Results</h3>
+
+            <!-- Strategy selector within results -->
+            <div class="dpo-strategy-selector" style="margin-bottom:1rem;">
+              <span class="dpo-section-label">View results for:</span>
+              <div class="dpo-strategy-tabs" role="tablist">
+                <button class="dpo-tab dpo-tab--active" type="button" role="tab" data-strategy="avalanche">Debt Avalanche</button>
+                <button class="dpo-tab" type="button" role="tab" data-strategy="snowball">Debt Snowball</button>
+                <button class="dpo-tab" type="button" role="tab" data-strategy="custom">Custom Priority</button>
+                <button class="dpo-tab" type="button" role="tab" data-strategy="equal">Equal Allocation</button>
+              </div>
+            </div>
+
+            <!-- Stat cards -->
+            <div class="dpo-stat-grid" style="grid-template-columns: repeat(4, 1fr); gap:1rem; margin-bottom:1.5rem;">
+              <div class="dpo-stat">
+                <span class="dpo-stat-label">Debt-free date</span>
+                <span class="dpo-stat-value" id="dpo-res-debtFreeDate">—</span>
+              </div>
+              <div class="dpo-stat">
+                <span class="dpo-stat-label">Months to debt freedom</span>
+                <span class="dpo-stat-value" id="dpo-res-months">—</span>
+              </div>
+              <div class="dpo-stat">
+                <span class="dpo-stat-label">Total interest paid</span>
+                <span class="dpo-stat-value" id="dpo-res-totalInterest">$0</span>
+              </div>
+              <div class="dpo-stat">
+                <span class="dpo-stat-label">Total amount paid</span>
+                <span class="dpo-stat-value" id="dpo-res-totalPaid">$0</span>
+              </div>
+              <div class="dpo-stat" style="grid-column: span 4;">
+                <span class="dpo-stat-label" style="display:block;margin-bottom:0.25rem;">Interest saved vs. minimum-payments-only plan</span>
+                <span class="dpo-stat-value" id="dpo-res-interestSaved" style="font-size:1.1rem;">$0</span>
+              </div>
+            </div>
+
+            <!-- Strategy comparison -->
+            <div class="dpo-result-group" style="margin-bottom:1.5rem;">
+              <h4 class="dpo-result-section-title">Strategy comparison</h4>
+              <div id="dpoComparisonTable" style="width:100%; overflow-x:auto;"></div>
+              <p class="dpo-hint" style="margin-top:0.5rem;">Interest saved is measured against the minimum-payments-only plan (budget = sum of minimums, no additional payments or lump sum).</p>
+            </div>
+
+            <!-- Per-debt breakdown -->
+            <div class="dpo-result-group" style="margin-bottom:1.5rem;">
+              <h4 class="dpo-result-section-title">Per-debt breakdown (selected strategy)</h4>
+              <div id="dpoDebtBreakdownTable" style="width:100%; overflow-x:auto;"></div>
+            </div>
+
+            <!-- Monthly payment breakdown -->
+            <div class="dpo-result-group" style="margin-bottom:1.5rem;">
+              <h4 class="dpo-result-section-title">Monthly payment breakdown</h4>
+              <div id="dpoMonthlyTableWrap" style="width:100%; overflow-x:auto; max-height:520px; overflow-y:auto; border:1px solid var(--dpo-line); border-radius:8px;"></div>
+            </div>
+
+            <!-- Chart -->
+            <div class="dpo-result-group" style="margin-bottom:1rem;">
+              <h4 class="dpo-result-section-title">Remaining debt over time</h4>
+              <div class="dpo-chart-panel">
+                <div id="dpoChartDebt" style="width:100%;"></div>
+              </div>
+            </div>
+
+            <p class="dpo-model-note">
+              Model: monthly interest = balance × annual rate ÷ 12. Each month, minimums are paid on every active debt, then the remaining budget is applied to principal per your strategy. When a debt is paid off, its minimum payment rolls into the pool for remaining debts. The one-time lump sum is applied before Month 1 interest. All figures are local estimates, not financial advice.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Debt Payoff Optimizer. Compare repayment strategies and find your fastest path to debt-free. All figures are local estimates, not financial advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+          <li><a href="index.html" aria-current="page">Debt Payoff Optimizer</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
