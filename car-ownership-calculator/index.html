@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Car Ownership & Transportation Cost Calculator — Compare buying new, buying used, leasing, keeping an existing vehicle, and public transit alternatives. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#172B3A">
+  <title>Car Ownership & Transportation Cost Calculator — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/car-ownership-calculator/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Car Ownership & Transportation Cost Calculator — Reoptimize Life">
+  <meta property="og:description" content="Determine the true cost of vehicle ownership and compare buying new, buying used, leasing, keeping an existing vehicle, and public transit alternatives. Client-only calculator; no backend call, no data leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/car-ownership-calculator/">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+        <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+        <a href="index.html" aria-current="page">Car Ownership Calculator</a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+      <a href="index.html" aria-current="page">Car Ownership Calculator</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--car-ownership-calculator" aria-labelledby="car-ownership-calculator-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Car Ownership &amp; Transportation Cost Calculator</span>
+          <h2 id="car-ownership-calculator-title">What does your vehicle really cost?</h2>
+          <p style="color:var(--car-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto; line-height:1.7;">
+            Compare buying new, buying used, leasing, keeping your existing vehicle, and public transit / rideshare alternatives. See depreciation, financing interest, cost per mile, and opportunity cost side by side. All figures are local estimates, not financial advice. Nothing is sent to a server; your inputs stay in your browser.
+          </p>
+        </header>
+
+        <form id="car-form" class="car-form">
+          <!-- Section 1: Vehicle & Financing -->
+          <div class="car-section">
+            <h3>1. Vehicle &amp; Financing</h3>
+            <div class="car-grid-3">
+              <div class="car-field">
+                <label>New vehicle purchase price <span class="car-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="purchasePrice" min="0" placeholder="0" data-key="purchasePrice">
+              </div>
+              <div class="car-field">
+                <label>Used vehicle purchase price <span class="car-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="usedPurchasePrice" min="0" placeholder="0" data-key="usedPurchasePrice">
+              </div>
+              <div class="car-field">
+                <label>Down payment <span class="car-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="downPayment" min="0" placeholder="0" data-key="downPayment">
+              </div>
+              <div class="car-field">
+                <label>Loan interest rate <span class="car-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="loanInterestRate" min="0" max="50" placeholder="6.5" data-key="loanInterestRate">
+              </div>
+              <div class="car-field">
+                <label>Loan term <span class="car-suffix">yr</span></label>
+                <input type="number" name="loanTermYears" min="1" max="10" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--car-line); border-radius:10px; background:#fff; color:var(--car-ink);">
+              </div>
+              <div class="car-field">
+                <label>Expected resale value (current value if keeping existing) <span class="car-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="expectedResaleValue" min="0" placeholder="0" data-key="expectedResaleValue">
+              </div>
+              <div class="car-field">
+                <label>Annual mileage <span class="car-suffix">mi</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="annualMileage" min="0" placeholder="12000" data-key="annualMileage">
+              </div>
+              <div class="car-field">
+                <label>Expected depreciation <span class="car-suffix">% / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="expectedDepreciationPct" min="0" max="80" placeholder="15" data-key="expectedDepreciationPct">
+              </div>
+              <div class="car-field">
+                <label>Monthly lease payment <span class="car-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="leaseMonthlyPayment" min="0" placeholder="0" data-key="leaseMonthlyPayment">
+              </div>
+              <div class="car-field">
+                <label>Lease term <span class="car-suffix">yr</span></label>
+                <input type="number" name="leaseTermYears" min="1" max="5" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--car-line); border-radius:10px; background:#fff; color:var(--car-ink);">
+              </div>
+              <div class="car-field">
+                <label>Lease drive-off / down payment <span class="car-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="leaseDownPayment" min="0" placeholder="0" data-key="leaseDownPayment">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Annual Ownership Costs -->
+          <div class="car-section">
+            <h3>2. Annual Ownership Costs</h3>
+            <p class="car-hint">Enter what you expect to spend each year to own and operate the vehicle.</p>
+            <div class="car-grid-2">
+              <div class="car-field">
+                <label>Insurance <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="insuranceAnnual" min="0" placeholder="0" data-key="insuranceAnnual">
+              </div>
+              <div class="car-field">
+                <label>Fuel or electricity <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="fuelAnnual" min="0" placeholder="0" data-key="fuelAnnual">
+              </div>
+              <div class="car-field">
+                <label>Maintenance <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="maintenanceAnnual" min="0" placeholder="0" data-key="maintenanceAnnual">
+              </div>
+              <div class="car-field">
+                <label>Repairs <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="repairsAnnual" min="0" placeholder="0" data-key="repairsAnnual">
+              </div>
+              <div class="car-field">
+                <label>Registration <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="registrationAnnual" min="0" placeholder="0" data-key="registrationAnnual">
+              </div>
+              <div class="car-field">
+                <label>Taxes <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="taxesAnnual" min="0" placeholder="0" data-key="taxesAnnual">
+              </div>
+              <div class="car-field">
+                <label>Parking <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="parkingAnnual" min="0" placeholder="0" data-key="parkingAnnual">
+              </div>
+              <div class="car-field">
+                <label>Tolls <span class="car-suffix">$ / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="tollsAnnual" min="0" placeholder="0" data-key="tollsAnnual">
+              </div>
+            </div>
+            <div class="car-total-line" id="car-operating-total-line">
+              <span class="car-total-label">Annual operating expenses</span>
+              <span class="car-total-value" id="car-operating-total-value">$0 / yr</span>
+              <span style="font-size:0.85rem; color:var(--car-ink-soft);">(~$0 / mo)</span>
+            </div>
+          </div>
+
+          <!-- Section 3: Alternative Transportation -->
+          <div class="car-section">
+            <h3>3. Alternative Transportation (Monthly)</h3>
+            <p class="car-hint">Enter what you would spend each month on transit, rideshare, rentals, and other transportation if you did not own a vehicle.</p>
+            <div class="car-grid-2">
+              <div class="car-field">
+                <label>Public transit <span class="car-suffix">$ / mo</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="publicTransitMonthly" min="0" placeholder="0" data-key="publicTransitMonthly">
+              </div>
+              <div class="car-field">
+                <label>Rideshare <span class="car-suffix">$ / mo</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rideshareMonthly" min="0" placeholder="0" data-key="rideshareMonthly">
+              </div>
+              <div class="car-field">
+                <label>Vehicle rentals <span class="car-suffix">$ / mo</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rentalsMonthly" min="0" placeholder="0" data-key="rentalsMonthly">
+              </div>
+              <div class="car-field">
+                <label>Other transportation <span class="car-suffix">$ / mo</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherAltMonthly" min="0" placeholder="0" data-key="otherAltMonthly">
+              </div>
+            </div>
+            <div class="car-total-line" id="car-alt-total-line">
+              <span class="car-total-label">Alternative transportation</span>
+              <span class="car-total-value" id="car-alt-total-value">$0 / mo</span>
+              <span style="font-size:0.85rem; color:var(--car-ink-soft);">(~$0 / yr)</span>
+            </div>
+          </div>
+
+          <!-- Section 4: Investment Assumptions -->
+          <div class="car-section">
+            <h3>4. Investment Assumptions</h3>
+            <div class="car-grid-2">
+              <div class="car-field">
+                <label>Expected investment return <span class="car-suffix">% / yr</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="investmentReturnPct" min="0" max="50" placeholder="7" data-key="investmentReturnPct">
+                <p class="car-hint">Return on capital not spent purchasing a vehicle (e.g. investing the down payment and monthly payment difference).</p>
+              </div>
+              <div class="car-field" style="grid-column: 1 / -1; display:flex; align-items:center; gap:0.5rem; padding-top:1.5rem;">
+                <input type="checkbox" name="includeOpportunityCost" value="true" id="includeOpportunityCost" style="width:auto; margin:0; padding:0; border:none; background:none;">
+                <label for="includeOpportunityCost" style="margin:0; font-weight:inherit; font-size:0.92rem;">Include opportunity cost of capital in total cost comparison</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="car-actions">
+            <button type="button" id="car-calc-btn" class="btn btn--primary btn--lg">Calculate</button>
+            <button type="button" id="car-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="car-errors" class="car-errors" hidden>
+            <p style="color:var(--car-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="car-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <!-- Results -->
+        <div id="car-results" class="car-results" hidden>
+          <div class="car-results-card">
+            <h3>Results</h3>
+
+            <div class="car-verdict" id="car-verdict">
+              <p id="car-verdict-text" style="margin:0; font-weight:600;"></p>
+            </div>
+
+            <div class="car-stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+              <div class="car-stat">
+                <span class="car-stat-label">Annual operating expenses</span>
+                <span class="car-stat-value" id="car-res-annualOperating">$0</span>
+              </div>
+              <div class="car-stat">
+                <span class="car-stat-label">Alternative transportation / yr</span>
+                <span class="car-stat-value" id="car-res-altAnnual">$0</span>
+              </div>
+              <div class="car-stat">
+                <span class="car-stat-label">New vehicle monthly payment</span>
+                <span class="car-stat-value" id="car-res-monthlyPaymentNew">$0</span>
+              </div>
+              <div class="car-stat">
+                <span class="car-stat-label">Used vehicle monthly payment</span>
+                <span class="car-stat-value" id="car-res-monthlyPaymentUsed">$0</span>
+              </div>
+              <div class="car-stat">
+                <span class="car-stat-label">Best 5-year scenario</span>
+                <span class="car-stat-value" id="car-res-best5YrScenario">—</span>
+              </div>
+              <div class="car-stat">
+                <span class="car-stat-label">Break-even vs. alternative</span>
+                <span class="car-stat-value" id="car-res-breakEvenSummary">—</span>
+              </div>
+            </div>
+
+            <!-- 5-Scenario Comparison Table -->
+            <div class="car-result-group" style="margin-top: 1.5rem;">
+              <h4 class="car-result-section-title">Scenario comparison</h4>
+              <p class="car-hint" style="margin-bottom:0.75rem;">Net cost over each horizon. Lower is better. Break-even shows years until the alternative becomes cheaper than owning.</p>
+              <div style="overflow-x:auto;">
+                <table class="car-table">
+                  <thead>
+                    <tr>
+                      <th style="width:22%;">Scenario</th>
+                      <th class="car-numeric" style="width:14%;">Monthly cost (5-Yr)</th>
+                      <th class="car-numeric" style="width:14%;">Annual cost (5-Yr)</th>
+                      <th class="car-numeric" style="width:12%;">3-Yr total</th>
+                      <th class="car-numeric" style="width:12%;">5-Yr total</th>
+                      <th class="car-numeric" style="width:12%;">10-Yr total</th>
+                      <th class="car-numeric" style="width:12%;">Cost / mile (5-Yr)</th>
+                      <th class="car-numeric" style="width:14%;">Opp. cost FV (5-Yr)</th>
+                      <th class="car-numeric" style="width:12%;">Break-even (yrs)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="carComparisonTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Cash Flow vs Economic Cost Breakdown -->
+            <div class="car-result-group" style="margin-top: 1.5rem;">
+              <h4 class="car-result-section-title">Cost breakdown by horizon</h4>
+              <p class="car-hint" style="margin-bottom:0.75rem;">Cash flow costs are actual money out of pocket. Economic costs add depreciation (value consumed) and show what your money could have earned if invested instead.</p>
+              <div class="car-tabs" style="display:flex; gap:0.5rem; margin-bottom:0.75rem; border-bottom:1px solid var(--car-line); padding-bottom:0.5rem;">
+                <button class="car-tab car-tab--active" data-horizon="3">3 Years</button>
+                <button class="car-tab" data-horizon="5">5 Years</button>
+                <button class="car-tab" data-horizon="10">10 Years</button>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="car-table">
+                  <thead>
+                    <tr>
+                      <th style="width:20%;">Cost component</th>
+                      <th class="car-numeric" style="width:16%;">Buy New</th>
+                      <th class="car-numeric" style="width:16%;">Buy Used</th>
+                      <th class="car-numeric" style="width:16%;">Lease</th>
+                      <th class="car-numeric" style="width:16%;">Keep Existing</th>
+                      <th class="car-numeric" style="width:16%;">Alternative</th>
+                    </tr>
+                  </thead>
+                  <tbody id="carBreakdownTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Visual Comparison Chart -->
+            <div class="car-result-group" style="margin-top: 1.5rem;">
+              <h4 class="car-result-section-title">5-Year cost comparison (chart)</h4>
+              <div class="car-chart-panel">
+                <div id="carComparisonChart" style="width:100%; height:300px;"></div>
+              </div>
+            </div>
+
+            <p class="car-model-note">
+              Model: Loan amortization uses standard monthly compounding; geometric depreciation applies the expected annual depreciation rate to the purchase price (new/used) or current value (existing vehicle). Lease cost extends linearly beyond the lease term assuming consecutive leases at identical terms. Opportunity cost compounds the down payment and monthly cash-flow difference monthly at the expected investment return. Existing vehicle operating costs include a 50% uplift on maintenance and repairs to reflect higher aging-vehicle upkeep. All figures are local estimates, not financial advice.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Car Ownership &amp; Transportation Cost Calculator. Compare the true cost of owning versus alternatives. All figures are local estimates, not financial advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+          <li><a href="index.html" aria-current="page">Car Ownership Calculator</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
