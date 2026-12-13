@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Childcare & Working Parent Calculator — See the real financial impact of childcare, dual incomes, and staying home. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#244a3a">
+  <title>Childcare & Working Parent Calculator — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/childcare-calculator/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Childcare & Working Parent Calculator — Reoptimize Life">
+  <meta property="og:description" content="Compare dual-income, stay-home, part-time, and nanny scenarios. See break-even childcare costs, net take-home by scenario, and long-term wealth impact. All figures are local estimates, not financial advice.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/childcare-calculator/">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+  <!-- Google Tag Manager -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TV25DFJ7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <!-- End Google Tag Manager -->
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+        <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+        <a href="index.html" aria-current="page">Childcare Calculator</a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+      <a href="index.html" aria-current="page">Childcare Calculator</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--childcare-calculator" aria-labelledby="childcare-calculator-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Childcare &amp; Working Parent Calculator</span>
+          <h2 id="childcare-calculator-title">What does working really cost after childcare?</h2>
+          <p style="color:var(--cc-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto;">
+            Compare daycare, nanny, stay-home, part-time, and alternative care scenarios side by side.
+            See break-even childcare costs, net take-home by scenario, and long-term wealth impact.
+            All figures are local estimates, not financial advice. Nothing is sent to a server; your inputs stay in your browser.
+          </p>
+        </header>
+
+        <!-- Inputs form -->
+        <form id="cc-form" class="cc-form">
+          <div class="cc-section">
+            <h3>1. Household Income &amp; Taxes</h3>
+            <div class="cc-grid-3">
+              <div class="cc-field">
+                <label>Parent A annual salary <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="parentASalary" min="0" placeholder="0" data-key="parentASalary">
+              </div>
+              <div class="cc-field">
+                <label>Parent A annual bonus <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="parentABonus" min="0" placeholder="0" data-key="parentABonus">
+              </div>
+              <div class="cc-field">
+                <label>Parent B annual salary <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="parentBSalary" min="0" placeholder="0" data-key="parentBSalary">
+              </div>
+              <div class="cc-field">
+                <label>Parent B annual bonus <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="parentBBonus" min="0" placeholder="0" data-key="parentBBonus">
+              </div>
+              <div class="cc-field">
+                <label>Tax filing status</label>
+                <select name="filingStatus" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--cc-line); border-radius:10px; background:#fff; color:var(--cc-ink); text-align:left;">
+                  <option value="mfj">Married Filing Jointly</option>
+                  <option value="single">Single</option>
+                  <option value="hoh">Head of Household</option>
+                </select>
+              </div>
+              <div class="cc-field">
+                <label>State of residence</label>
+                <select name="state" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--cc-line); border-radius:10px; background:#fff; color:var(--cc-ink); text-align:left;">
+                  <option value="CA">California</option>
+                  <option value="TX">Texas</option>
+                  <option value="FL">Florida</option>
+                  <option value="NY">New York</option>
+                  <option value="WA">Washington</option>
+                  <option value="IL">Illinois</option>
+                  <option value="GA">Georgia</option>
+                  <option value="NC">North Carolina</option>
+                  <option value="AZ">Arizona</option>
+                  <option value="CO">Colorado</option>
+                </select>
+              </div>
+              <div class="cc-field">
+                <label>Parent stepping back / going part-time</label>
+                <select name="adjustingParent" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--cc-line); border-radius:10px; background:#fff; color:var(--cc-ink); text-align:left;">
+                  <option value="parentB">Parent B</option>
+                  <option value="parentA">Parent A</option>
+                </select>
+              </div>
+            </div>
+            <p class="cc-hint">Enter pre-tax salary and bonus. Parent A is treated as the primary earner who keeps working full-time; Parent B is the parent whose employment is compared against staying home or part-time work.</p>
+          </div>
+
+          <div class="cc-section">
+            <h3>2. Employment Expenses &amp; Retirement</h3>
+            <div class="cc-grid-3">
+              <div class="cc-field">
+                <label>Parent A monthly commuting cost <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="commutingMonthlyA" min="0" placeholder="0" data-key="commutingMonthlyA">
+              </div>
+              <div class="cc-field">
+                <label>Parent B monthly commuting cost <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="commutingMonthlyB" min="0" placeholder="0" data-key="commutingMonthlyB">
+              </div>
+              <div class="cc-field">
+                <label>Parent A monthly other work expenses <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="workExpensesMonthlyA" min="0" placeholder="0" data-key="workExpensesMonthlyA">
+              </div>
+              <div class="cc-field">
+                <label>Parent B monthly other work expenses <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="workExpensesMonthlyB" min="0" placeholder="0" data-key="workExpensesMonthlyB">
+              </div>
+              <div class="cc-field">
+                <label>Monthly health insurance increase if single-income <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="healthcareDiffMonthly" min="0" placeholder="0" data-key="healthcareDiffMonthly">
+              </div>
+              <div class="cc-field">
+                <label>Parent A 401(k) contribution % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="retirementPctA" min="0" max="100" placeholder="6" data-key="retirementPctA" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Parent A employer match % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="employerMatchPctA" min="0" max="100" placeholder="4" data-key="employerMatchPctA" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Parent B 401(k) contribution % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="retirementPctB" min="0" max="100" placeholder="6" data-key="retirementPctB" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Parent B employer match % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="employerMatchPctB" min="0" max="100" placeholder="4" data-key="employerMatchPctB" data-decimal="true">
+              </div>
+            </div>
+            <p class="cc-hint">Commuting and other work expenses apply only to parents who are employed. Employer match is added to household retirement savings but does not reduce take-home pay.</p>
+          </div>
+
+          <div class="cc-section">
+            <h3>3. Childcare Setup</h3>
+            <div class="cc-grid-3">
+              <div class="cc-field">
+                <label>Number of children requiring care</label>
+                <input type="number" name="numChildren" min="1" max="10" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--cc-line); border-radius:10px; background:#fff; color:var(--cc-ink);">
+              </div>
+              <div class="cc-field">
+                <label>Monthly daycare cost per child <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="daycareMonthlyPerChild" min="0" placeholder="0" data-key="daycareMonthlyPerChild">
+              </div>
+              <div class="cc-field">
+                <label>Monthly nanny cost (total household) <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="nannyMonthlyTotal" min="0" placeholder="0" data-key="nannyMonthlyTotal">
+              </div>
+              <div class="cc-field">
+                <label>Monthly alternative care cost (total) <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="altChildcareMonthlyTotal" min="0" placeholder="0" data-key="altChildcareMonthlyTotal">
+              </div>
+              <div class="cc-field">
+                <label>Other monthly childcare expenses <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherChildcareMonthly" min="0" placeholder="0" data-key="otherChildcareMonthly">
+              </div>
+              <div class="cc-field">
+                <label>Expected annual childcare cost increase % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="childcareInflationPct" min="0" max="50" placeholder="4" data-key="childcareInflationPct" data-decimal="true">
+              </div>
+            </div>
+            <p class="cc-hint">Daycare costs scale per child; nanny and alternative care costs are entered as a household total. Other expenses include supplies, backup care, camps, and activities.</p>
+          </div>
+
+          <div class="cc-section">
+            <h3>4. Long-Term Assumptions</h3>
+            <div class="cc-grid-3">
+              <div class="cc-field">
+                <label>Part-time work schedule % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="partTimePct" min="10" max="95" placeholder="50" data-key="partTimePct" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Part-time childcare cost (% of full-time) <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="partTimeChildcareFactorPct" min="0" max="100" placeholder="60" data-key="partTimeChildcareFactorPct" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Expected duration of childcare (yr) <span class="cc-suffix">yr</span></label>
+                <input type="number" name="childcareYears" min="1" max="18" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--cc-line); border-radius:10px; background:#fff; color:var(--cc-ink);">
+              </div>
+              <div class="cc-field">
+                <label>Long-term wealth projection horizon (yr) <span class="cc-suffix">yr</span></label>
+                <input type="number" name="projectionYears" min="1" max="40" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--cc-line); border-radius:10px; background:#fff; color:var(--cc-ink);">
+              </div>
+              <div class="cc-field">
+                <label>Expected annual salary growth % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="salaryGrowthPct" min="0" max="30" placeholder="3.5" data-key="salaryGrowthPct" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Re-entry wage reduction after time away % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="careerPenaltyPct" min="0" max="50" placeholder="10" data-key="careerPenaltyPct" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Expected annual investment return % <span class="cc-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="investmentReturnPct" min="0" max="20" placeholder="7" data-key="investmentReturnPct" data-decimal="true">
+              </div>
+              <div class="cc-field">
+                <label>Other monthly household living expenses <span class="cc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="householdBaseExpensesMonthly" min="0" placeholder="0" data-key="householdBaseExpensesMonthly">
+              </div>
+            </div>
+            <p class="cc-hint">Childcare years: both scenarios run full-time while childcare is needed; after the duration ends, a stay-at-home parent may return to work (with a possible re-entry wage penalty). Projection horizon includes post-childcare years.</p>
+          </div>
+
+          <div class="cc-actions">
+            <button type="button" id="cc-calc-btn" class="btn btn--primary btn--lg">Calculate</button>
+            <button type="button" id="cc-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="cc-errors" class="cc-errors" hidden>
+            <p style="color:var(--cc-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="cc-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <!-- Results: short-term scenario comparison -->
+        <div id="cc-results" class="cc-results" hidden>
+          <div class="cc-results-card">
+
+            <!-- Executive summary + break-even -->
+            <div class="cc-result-group">
+              <h4 class="cc-result-section-title">Break-even &amp; Second-Parent Impact (Year 1)</h4>
+              <div class="cc-stat-grid">
+                <div class="cc-stat cc-stat-highlight">
+                  <span class="cc-stat-label">Second-parent net contribution (daycare vs stay-home)</span>
+                  <span class="cc-stat-value" id="cc-res-netContributionDaycare">$0</span>
+                </div>
+                <div class="cc-stat cc-stat-highlight">
+                  <span class="cc-stat-label">Break-even annual childcare cost</span>
+                  <span class="cc-stat-value" id="cc-res-breakevenAnnual">$0</span>
+                </div>
+                <div class="cc-stat cc-stat-highlight">
+                  <span class="cc-stat-label">Break-even monthly childcare cost</span>
+                  <span class="cc-stat-value" id="cc-res-breakevenMonthly">$0</span>
+                </div>
+                <div class="cc-stat cc-stat-highlight">
+                  <span class="cc-stat-label">Min. gross income to make employment worthwhile</span>
+                  <span class="cc-stat-value" id="cc-res-minIncome">$0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cc-verdict" id="cc-verdict">
+              <p id="cc-verdict-text" style="margin:0; font-weight:600;"></p>
+            </div>
+
+            <hr class="cc-divider">
+
+            <!-- Scenario comparison table -->
+            <div class="cc-result-group">
+              <h4 class="cc-result-section-title">Scenario Comparison — Short-Term Cash Flow (Year 1)</h4>
+              <div style="overflow-x:auto; margin-bottom:0.75rem;">
+                <table class="cc-table">
+                  <thead>
+                    <tr>
+                      <th style="text-align:left; width:26%;">Scenario</th>
+                      <th class="cc-numeric" style="width:13%;">Gross income</th>
+                      <th class="cc-numeric" style="width:11%;">Retirement contributions</th>
+                      <th class="cc-numeric" style="width:12%;">Taxes (Fed+State+FICA)</th>
+                      <th class="cc-numeric" style="width:10%;">Tax credits</th>
+                      <th class="cc-numeric" style="width:13%;">Childcare costs</th>
+                      <th class="cc-numeric" style="width:11%;">Work &amp; health costs</th>
+                      <th class="cc-numeric cc-stat-highlight-cell" style="width:14%;">Net household take-home</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cc-scenario-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <hr class="cc-divider">
+
+            <!-- Net take-home bar chart -->
+            <div class="cc-result-group">
+              <h4 class="cc-result-section-title">Net Household Take-Home by Scenario</h4>
+              <div class="cc-chart-panel">
+                <div id="ccChartTakeHome" style="width:100%;"></div>
+              </div>
+            </div>
+
+            <hr class="cc-divider">
+
+            <!-- Long-term wealth -->
+            <div class="cc-result-group">
+              <h4 class="cc-result-section-title">Long-Term Wealth &amp; Career Impact (projection horizon)</h4>
+              <div class="cc-stat-grid">
+                <div class="cc-stat">
+                  <span class="cc-stat-label">Cumulative lost earnings vs full-time dual income</span>
+                  <span class="cc-stat-value" id="cc-res-lostEarnings">$0</span>
+                </div>
+                <div class="cc-stat">
+                  <span class="cc-stat-label">Cumulative retirement contribution difference</span>
+                  <span class="cc-stat-value" id="cc-res-retirementDiff">$0</span>
+                </div>
+                <div class="cc-stat cc-stat-highlight">
+                  <span class="cc-stat-label">Projected household wealth at horizon</span>
+                  <span class="cc-stat-value" id="cc-res-projectedWealth">$0</span>
+                </div>
+              </div>
+              <div class="cc-chart-panel" style="margin-top:1rem;">
+                <div id="ccChartWealth" style="width:100%;"></div>
+              </div>
+            </div>
+
+            <p class="cc-model-note">
+              Model: 2026 federal tax brackets and standard deduction (IRS Rev. Proc. 2025-32), applied progressively. State tax is an approximate flat rate. FICA: 6.2% Social Security (up to $184,500 wage base per earner) + 1.45% Medicare on all wages + 0.9% Additional Medicare above $200,000 (single) / $250,000 (MFJ). Child and Dependent Care Credit: up to 35% of qualifying expenses (capped at $3,000 for one child, $6,000 for two+), phased down by AGI; non-refundable. Child Tax Credit: $2,200 per child, phased out above $200,000 (single) / $400,000 (MFJ). 401(k) contributions capped at the 2026 IRS elective deferral limit ($24,500). Long-term projection compounds salary, childcare costs, retirement savings, and taxable savings at your assumed rates; career gap includes re-entry wage penalty applied when the stay-home parent returns after childcare years. All figures are local estimates, not financial advice.
+            </p>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Childcare &amp; Working Parent Calculator. Compare daycare, nanny, stay-home, part-time, and alternative care scenarios. All figures are local estimates, not financial advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+          <li><a href="index.html" aria-current="page">Childcare Calculator</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
