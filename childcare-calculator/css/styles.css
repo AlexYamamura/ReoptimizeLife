@@ -1,0 +1,384 @@
+/* ==========================================================================
+   Reoptimize Life — Childcare & Working Parent Calculator Styles
+   Client-only calculator page. Mirrors the mobile app calculator feature.
+   ========================================================================== */
+
+:root {
+  --cc-primary: var(--rl-primary);
+  --cc-primary-dark: var(--rl-primary-dark);
+  --cc-primary-light: var(--rl-primary-light);
+  --cc-accent: var(--rl-accent);
+  --cc-accent-light: var(--rl-accent-light);
+  --cc-ink: var(--rl-ink);
+  --cc-ink-soft: var(--rl-ink-soft);
+  --cc-surface: var(--rl-surface);
+  --cc-surface-hover: var(--rl-surface-hover);
+  --cc-background: var(--rl-background);
+  --cc-line: var(--rl-line);
+  --cc-muted: var(--rl-muted);
+  --cc-error: #b00020;
+  --cc-success: #1a7e4d;
+  --cc-radius: var(--radius);
+}
+
+.section--childcare-calculator {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.section--childcare-calculator .container {
+  padding: 1rem 0;
+}
+
+.cc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cc-section {
+  background: var(--cc-primary-light);
+  border: 1px solid var(--cc-line);
+  border-radius: var(--cc-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cc-section h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+  color: var(--cc-primary);
+}
+
+.cc-section:hover {
+  border-color: var(--cc-accent);
+  box-shadow: 0 6px 20px -6px rgba(23, 43, 58, 0.12);
+}
+
+.cc-sub {
+  font-size: 0.92rem;
+  color: var(--cc-ink-soft);
+  margin: 0 0 0.5rem;
+}
+
+.cc-hint {
+  font-size: 0.86rem;
+  color: var(--cc-ink-soft);
+  margin: 0 0 0.75rem;
+}
+
+.cc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cc-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--cc-ink);
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.cc-field label .cc-suffix {
+  font-weight: 400;
+  color: var(--cc-ink-soft);
+  font-size: 0.85rem;
+}
+
+.cc-field input,
+.cc-field select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border: 1px solid var(--cc-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cc-ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cc-field select {
+  text-align: left;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c625c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 12px;
+}
+
+.cc-field input::placeholder {
+  color: #a8b2a8;
+  text-align: left;
+}
+
+.cc-field input:focus {
+  outline: none;
+  border-color: var(--cc-primary);
+  box-shadow: 0 0 0 4px rgba(36, 74, 58, 0.12);
+}
+
+.cc-field input.cc-invalid {
+  border-color: var(--cc-error);
+}
+
+.cc-field select.cc-invalid {
+  border-color: var(--cc-error);
+}
+
+.cc-field input.cc-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(176, 0, 32, 0.12);
+}
+
+.cc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.cc-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.cc-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.cc-actions .btn {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.cc-errors {
+  background: rgba(176, 0, 32, 0.08);
+  border: 1px solid var(--cc-error);
+  border-radius: var(--cc-radius);
+  padding: 1rem;
+  color: var(--cc-error);
+}
+
+.cc-errors ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--cc-error);
+  font-size: 0.92rem;
+}
+
+/* ---------- Results panel ---------- */
+
+.cc-results {
+  margin-top: 2rem;
+}
+
+.cc-results-card {
+  background: var(--cc-primary-light);
+  border: 1px solid var(--cc-line);
+  border-radius: var(--cc-radius);
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+}
+
+.cc-results-card h3 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  color: var(--cc-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cc-result-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cc-primary);
+  margin: 0 0 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.cc-result-group {
+  margin-bottom: 1.5rem;
+}
+
+.cc-divider {
+  border: 0;
+  border-top: 1px solid var(--cc-line);
+  margin: 1rem 0;
+}
+
+/* Stat grid */
+
+.cc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cc-stat {
+  background: var(--cc-surface);
+  border: 1px solid var(--cc-line);
+  border-radius: var(--cc-radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cc-stat-highlight {
+  border-color: var(--cc-primary);
+  background: var(--cc-primary-light);
+}
+
+.cc-stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cc-ink-soft);
+  line-height: 1.3;
+}
+
+.cc-stat-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cc-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-stat-highlight-cell {
+  font-weight: 700;
+  color: var(--cc-primary);
+}
+
+/* Verdict box */
+
+.cc-verdict {
+  background: var(--cc-primary-light);
+  border: 2px solid var(--cc-primary);
+  border-radius: var(--cc-radius);
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.cc-verdict p {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+/* Table */
+
+.cc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.cc-table th {
+  text-align: left;
+  padding: 0.75rem 0.5rem;
+  font-weight: 600;
+  color: var(--cc-ink);
+  border-bottom: 2px solid var(--cc-line);
+  white-space: nowrap;
+}
+
+.cc-table td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--cc-line);
+  color: var(--cc-ink);
+  white-space: nowrap;
+}
+
+.cc-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.cc-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chart panel */
+
+.cc-chart-panel {
+  position: relative;
+  height: 260px;
+  background: var(--cc-primary-light);
+  border: 1px solid var(--cc-line);
+  border-radius: var(--cc-radius);
+  padding: 1rem;
+  overflow: visible;
+  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+}
+
+.cc-chart-panel svg {
+  max-height: 220px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cc-model-note {
+  font-size: 0.82rem;
+  color: var(--cc-ink-soft);
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .cc-grid-2,
+  .cc-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .cc-chart-panel {
+    height: 240px;
+  }
+
+  .cc-chart-panel svg {
+    max-height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cc-section {
+    padding: 1.1rem;
+  }
+
+  .cc-field input,
+  .cc-field select {
+    font-size: 16px; /* prevents zoom on iOS */
+  }
+
+  .cc-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-chart-panel {
+    height: 220px;
+  }
+}
