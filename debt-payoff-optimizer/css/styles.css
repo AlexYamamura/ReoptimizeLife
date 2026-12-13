@@ -1,0 +1,525 @@
+/* ==========================================================================
+   Reoptimize Life — Debt Payoff Optimizer Styles
+   Client-only calculator page. Mirrors the Financial Freedom Calculator page.
+   ========================================================================== */
+
+:root {
+  --dpo-primary: var(--rl-primary);
+  --dpo-primary-dark: var(--rl-primary-dark);
+  --dpo-primary-light: var(--rl-primary-light);
+  --dpo-accent: var(--rl-accent);
+  --dpo-accent-light: var(--rl-accent-light);
+  --dpo-ink: var(--rl-ink);
+  --dpo-ink-soft: var(--rl-ink-soft);
+  --dpo-surface: var(--rl-surface);
+  --dpo-surface-hover: var(--rl-surface-hover);
+  --dpo-background: var(--rl-background);
+  --dpo-line: var(--rl-line);
+  --dpo-muted: var(--rl-muted);
+  --dpo-error: var(--csm-error, #b00020);
+  --dpo-success: #1a7e4d;
+  --dpo-radius: var(--radius);
+}
+
+.section--debt-payoff-optimizer {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.section--debt-payoff-optimizer .container {
+  padding: 1rem 0;
+}
+
+/* ---------- Form ---------- */
+
+.dpo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dpo-section {
+  background: var(--rl-primary-light);
+  border: 1px solid var(--rl-line);
+  border-radius: var(--dpo-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dpo-section h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+  color: var(--dpo-primary);
+}
+
+.dpo-section:hover {
+  border-color: var(--rl-accent);
+  box-shadow: 0 6px 20px -6px rgba(23, 43, 58, 0.12);
+}
+
+.dpo-sub {
+  font-size: 0.92rem;
+  color: var(--dpo-ink-soft);
+  margin: 0 0 0.5rem;
+}
+
+.dpo-hint {
+  font-size: 0.86rem;
+  color: var(--dpo-ink-soft);
+  margin: 0 0 0.75rem;
+}
+
+.dpo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dpo-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--dpo-ink);
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.dpo-field label .dpo-suffix {
+  font-weight: 400;
+  color: var(--dpo-ink-soft);
+  font-size: 0.85rem;
+}
+
+.dpo-field input,
+.dpo-field select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border: 1px solid var(--dpo-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--dpo-ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dpo-field select {
+  text-align: left;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c625c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 12px;
+}
+
+.dpo-field input::placeholder {
+  color: #a8b2a8;
+  text-align: left;
+}
+
+.dpo-field input:focus {
+  outline: none;
+  border-color: var(--dpo-primary);
+  box-shadow: 0 0 0 4px rgba(23, 43, 58, 0.12);
+}
+
+.dpo-field input.dpo-invalid {
+  border-color: var(--dpo-error);
+}
+
+.dpo-field select.dpo-invalid {
+  border-color: var(--dpo-error);
+}
+
+.dpo-field input.dpo-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(176, 0, 32, 0.12);
+}
+
+/* Debt row invalid highlight */
+.dpo-debt-row .dpo-invalid {
+  border-color: var(--dpo-error);
+}
+
+/* ---------- Grids ---------- */
+
+.dpo-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.dpo-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.dpo-actions .btn {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+/* ---------- Errors ---------- */
+
+.dpo-errors {
+  background: rgba(176, 0, 32, 0.08);
+  border: 1px solid var(--dpo-error);
+  border-radius: var(--dpo-radius);
+  padding: 1rem;
+  color: var(--dpo-error);
+}
+
+.dpo-errors ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--dpo-error);
+  font-size: 0.92rem;
+}
+
+/* ---------- Debts table ---------- */
+
+.dpo-debts-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 0.25rem;
+}
+
+.dpo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.dpo-table th,
+.dpo-table td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--dpo-line);
+}
+
+.dpo-table th {
+  font-weight: 700;
+  color: var(--dpo-ink-soft);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--rl-surface-hover);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.dpo-table td {
+  background: #fff;
+}
+
+.dpo-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dpo-numeric {
+  text-align: right;
+}
+
+.dpo-debt-row {
+  display: table-row;
+}
+
+.dpo-debt-cell {
+  display: table-cell;
+}
+
+.dpo-field-inline input {
+  width: 100%;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.6rem;
+  text-align: right;
+}
+
+.dpo-remove-btn {
+  background: transparent;
+  border: 1px solid var(--dpo-error);
+  color: var(--dpo-error);
+  border-radius: 6px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.dpo-remove-btn:hover {
+  background: var(--dpo-error);
+  color: #ffffff;
+}
+
+/* Priority column visibility */
+.dpo-col-priority,
+.dpo-table td.dpo-cell-priority {
+  display: none;
+}
+
+.dpo-body--show-priority .dpo-col-priority,
+.dpo-body--show-priority .dpo-table td.dpo-cell-priority {
+  display: table-cell;
+}
+
+/* ---------- Results ---------- */
+
+.dpo-results {
+  margin-top: 2rem;
+}
+
+.dpo-results-card {
+  background: var(--rl-primary-light);
+  border: 1px solid var(--rl-line);
+  border-radius: var(--dpo-radius);
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+}
+
+.dpo-results-card h3 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  color: var(--dpo-primary);
+}
+
+.dpo-result-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dpo-primary);
+  margin: 0 0 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.dpo-result-group {
+  margin-bottom: 1.5rem;
+}
+
+.dpo-strategy-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dpo-section-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dpo-primary);
+  margin: 0;
+}
+
+.dpo-strategy-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.dpo-tab {
+  background: #fff;
+  border: 1px solid var(--dpo-line);
+  color: var(--dpo-ink-soft);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.dpo-tab:hover {
+  border-color: var(--dpo-primary);
+  color: var(--dpo-primary);
+}
+
+.dpo-tab--active {
+  background: var(--dpo-primary);
+  color: #ffffff;
+  border-color: var(--dpo-primary);
+}
+
+/* ---------- Stat cards ---------- */
+
+.dpo-stat-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.dpo-stat {
+  background: var(--rl-surface);
+  border: 1px solid var(--dpo-line);
+  border-radius: var(--dpo-radius);
+  padding: 1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dpo-stat-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dpo-ink-soft);
+  margin: 0;
+}
+
+.dpo-stat-value {
+  font-weight: 800;
+  color: var(--dpo-ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Result tables ---------- */
+
+.dpo-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dpo-results-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.dpo-results-card th,
+.dpo-results-card td {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--dpo-line);
+}
+
+.dpo-results-card th {
+  font-weight: 700;
+  color: var(--dpo-ink-soft);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--rl-surface-hover);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.dpo-results-card td {
+  background: #fff;
+}
+
+.dpo-results-card tr:last-child td {
+  border-bottom: 0;
+}
+
+.dpo-results-card .dpo-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dpo-results-card .dpo-cell-bold {
+  font-weight: 700;
+  color: var(--dpo-ink);
+}
+
+.dpo-results-card .dpo-cell-good {
+  color: var(--dpo-success);
+}
+
+.dpo-results-card .dpo-cell-muted {
+  color: var(--dpo-ink-soft);
+}
+
+/* ---------- Monthly breakdown table (scrollable) ---------- */
+
+#dpoMonthlyTableWrap table {
+  min-width: 620px;
+}
+
+/* ---------- Chart panel ---------- */
+
+.dpo-chart-panel {
+  position: relative;
+  height: 360px;
+  background: var(--rl-surface);
+  border: 1px solid var(--dpo-line);
+  border-radius: var(--dpo-radius);
+  padding: 1rem;
+  overflow: visible;
+  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+}
+
+.dpo-chart-panel svg {
+  max-height: 300px;
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+}
+
+.dpo-chart-panel svg rect:hover {
+  filter: brightness(1.25);
+  cursor: pointer;
+}
+
+/* ---------- Model note ---------- */
+
+.dpo-model-note {
+  font-size: 0.82rem;
+  color: var(--dpo-ink-soft);
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .dpo-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .dpo-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dpo-stat-grid .dpo-stat:nth-child(5) {
+    grid-column: span 2;
+  }
+
+  .dpo-chart-panel {
+    height: 300px;
+  }
+
+  .dpo-chart-panel svg {
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dpo-section {
+    padding: 1.1rem;
+  }
+
+  .dpo-field input,
+  .dpo-field select {
+    font-size: 16px; /* prevents zoom on iOS */
+  }
+
+  .dpo-chart-panel {
+    height: 260px;
+  }
+}
