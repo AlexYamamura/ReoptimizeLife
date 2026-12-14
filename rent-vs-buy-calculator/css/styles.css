@@ -4,23 +4,32 @@
    ========================================================================== */
 
 :root {
-  /* Rent vs. Buy subdomain palette — warm terracotta/ochre, distinct from the
-     slate/teal homepage palette (--rl-*). Kept local so other calculators are
-     untouched. Contrast checked against white text and warm neutrals. */
-  --rva-primary: #8C3B2E;
-  --rva-primary-dark: #6E2C22;
-  --rva-primary-light: #FBF0EC;
-  --rva-accent: #B7791F;
-  --rva-accent-ink: #8A5A14;
-  --rva-surface: #FFFDFC;
-  --rva-line: #EADFD9;
-  --rva-ink: #3A2620;
-  --rva-ink-soft: #6F5A52;
-  --rva-chart-buy: #8C3B2E;
-  --rva-chart-rent: #A0641A;
-  --rva-success: #237A4B;
-  --rva-error: #A3261F;
+  /* Rent vs. Buy subdomain palette — dark warm clay, distinct from the light
+     slate/teal homepage (--rl-*). Darker than the clay round, softer than the
+     brick round: muted dark clay panels with sharp warm off-white text. */
+  --rva-page-bg: #261E19;
+  --rva-primary: #8A5A3E;
+  --rva-primary-dark: #6E452E;
+  --rva-primary-light: #4A3830;
+  --rva-accent: #C9A66E;
+  --rva-accent-ink: #B78A2E;
+  --rva-surface: #3A2E26;
+  --rva-line: #6B5A4E;
+  --rva-ink: #E8DCC8;
+  --rva-ink-soft: #B8A896;
+  --rva-panel-ink: #E8DCC8;
+  --rva-panel-ink-soft: #B8A896;
+  --rva-chart-buy: #8A5A3E;
+  --rva-chart-rent: #A67C5A;
+  --rva-success: #9CC3AD;
+  --rva-error: #C98A7A;
   --rva-radius: var(--radius);
+}
+
+/* Dark page background so the site doesn't flash light behind dark panels. */
+
+body {
+  background: var(--rva-page-bg);
 }
 
 .section--rent-vs-buy-calculator {
@@ -46,13 +55,14 @@
   flex-direction: column;
   gap: 1rem;
   box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
+  color: var(--rva-panel-ink);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .rva-section h3 {
   font-size: 1.25rem;
   margin: 0 0 0.25rem;
-  color: var(--rva-primary);
+  color: var(--rva-panel-ink);
 }
 
 .rva-section:hover {
@@ -62,7 +72,7 @@
 
 .rva-hint {
   font-size: 0.86rem;
-  color: var(--rva-ink-soft);
+  color: var(--rva-panel-ink-soft);
   margin: 0 0 0.75rem;
 }
 
@@ -75,7 +85,7 @@
 .rva-field label {
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--rva-ink);
+  color: var(--rva-panel-ink);
   display: flex;
   align-items: baseline;
   gap: 0.25rem;
@@ -83,7 +93,7 @@
 
 .rva-field label .rva-suffix {
   font-weight: 400;
-  color: var(--rva-ink-soft);
+  color: var(--rva-panel-ink-soft);
   font-size: 0.85rem;
 }
 
@@ -119,7 +129,7 @@
 .rva-field input:focus {
   outline: none;
   border-color: var(--rva-primary);
-  box-shadow: 0 0 0 4px rgba(140, 59, 46, 0.15);
+  box-shadow: 0 0 0 4px rgba(138, 90, 62, 0.15);
 }
 
 .rva-field input.rva-invalid {
@@ -181,12 +191,13 @@
   border-radius: var(--rva-radius);
   padding: 1.5rem;
   box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
+  color: var(--rva-panel-ink);
 }
 
 .rva-results-card h3 {
   font-size: 1.25rem;
   margin: 0 0 1rem;
-  color: var(--rva-primary);
+  color: var(--rva-panel-ink);
 }
 
 .rva-result-section-title {
@@ -194,7 +205,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--rva-primary);
+  color: var(--rva-panel-ink);
   margin: 0 0 0.75rem;
   padding-top: 0.5rem;
 }
@@ -247,7 +258,7 @@
 
 .rva-model-note {
   font-size: 0.82rem;
-  color: var(--rva-ink-soft);
+  color: var(--rva-panel-ink-soft);
   margin-top: 1rem;
   line-height: 1.5;
 }
@@ -327,24 +338,25 @@
 /* ---------- Scoped buttons / eyebrow (distinct subdomain color) ---------- */
 
 .section--rent-vs-buy-calculator .btn--primary {
-  background: var(--rva-primary);
-  color: #ffffff;
-  box-shadow: 0 8px 24px -8px rgba(140, 59, 46, 0.35);
+  background: var(--rva-primary-dark);
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px -8px rgba(166, 85, 62, 0.35);
 }
 
 .section--rent-vs-buy-calculator .btn--primary:hover {
-  background: var(--rva-primary-dark);
-  box-shadow: 0 12px 28px -8px rgba(140, 59, 46, 0.45);
+  background: #8F4533;
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -8px rgba(166, 85, 62, 0.45);
 }
 
 .section--rent-vs-buy-calculator .btn--ghost {
-  color: var(--rva-primary);
-  border: 1px solid var(--rva-primary);
+  color: var(--rva-panel-ink);
+  border: 1px solid var(--rva-panel-ink);
 }
 
 .section--rent-vs-buy-calculator .btn--ghost:hover {
-  background: var(--rva-primary-light);
-  border-color: var(--rva-primary);
+  background: rgba(42, 31, 26, 0.08);
+  border-color: var(--rva-panel-ink);
 }
 
 .section--rent-vs-buy-calculator .eyebrow {
