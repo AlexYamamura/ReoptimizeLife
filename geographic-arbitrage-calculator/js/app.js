@@ -417,6 +417,7 @@
     { key: 'gaAResCity', label: 'Residence county / city', type: 'select', default: 'Custom / Other' },
     { key: 'gaAWorkSameAsRes', label: 'Work location same as residence', type: 'checkbox', default: true },
     { key: 'gaAWorkState', label: 'Physical work state', type: 'select', default: 'CA' },
+    { key: 'gaAWorkCity', label: 'Work county / city', type: 'select', default: 'Custom / Other' },
     { key: 'gaAEmpState', label: 'Employer state (nexus)', type: 'select', default: 'CA' },
     { key: 'gaAWorkArrangement', label: 'Work arrangement', type: 'select', default: 'remote' },
     { key: 'gaATotalWorkDays', label: 'Total work days / year', default: 260, min: 0, max: 366 },
@@ -444,6 +445,7 @@
     { key: 'gaBResCity', label: 'Residence county / city', type: 'select', default: 'Custom / Other' },
     { key: 'gaBWorkSameAsRes', label: 'Work location same as residence', type: 'checkbox', default: true },
     { key: 'gaBWorkState', label: 'Physical work state', type: 'select', default: 'TX' },
+    { key: 'gaBWorkCity', label: 'Work county / city', type: 'select', default: 'Custom / Other' },
     { key: 'gaBEmpState', label: 'Employer state (nexus)', type: 'select', default: 'TX' },
     { key: 'gaBWorkArrangement', label: 'Work arrangement', type: 'select', default: 'remote' },
     { key: 'gaBTotalWorkDays', label: 'Total work days / year', default: 260, min: 0, max: 366 },
@@ -577,6 +579,28 @@
     return { tax: taxableIncome * rate, rateUsed: rate, label: data.label || 'Progressive estimate' };
   };
 
+  // Marginal state income tax rate for the next dollar of income, based on the
+  // state's bracket schedule (or the manual override). Used for the displayed
+  // marginal combined rate. State tax is computed on federal AGI, so the same
+  // base is used here to keep the marginal rate consistent with the tax calc.
+  const marginalStateRateFor = (taxableIncome, state, manualRate) => {
+    const data = STATE_TAX_DATA[state] || STATE_TAX_DATA.CA;
+    if (manualRate != null && String(manualRate).trim() !== '') {
+      return parseFloat(manualRate) / 100.0;
+    }
+    if (data.type === 'none') return 0;
+    if (data.type === 'flat') return data.flatRate || 0;
+    if (data.brackets) {
+      let rate = data.approxRate || 0;
+      for (const b of data.brackets) {
+        if (taxableIncome > b.min) rate = b.rate;
+        else break;
+      }
+      return rate;
+    }
+    return data.approxRate || 0;
+  };
+
   const computeFICA = (ficaWages, filingStatus, householdEarners) => {
     const ssTax = Math.min(ficaWages, FICA_2026.ssWageBase * Math.max(1, householdEarners)) * FICA_2026.ssRate;
     const medicareTax = ficaWages * FICA_2026.medicareRate;
@@ -585,7 +609,14 @@
     return { ssTax, medicareTax, addlMedicare, total: ssTax + medicareTax + addlMedicare };
   };
 
-  const localTaxKey = (state, city) => (city && city !== 'Custom / Other' ? city + ',' + state : 'Custom / Other,' + state);
+  // Build the lookup key for LOCAL_TAX_PRESETS. Dropdown values are preset keys
+  // like 'NYC,NY' (already include the state) or 'Custom / Other'. Do not append
+  // the state a second time, otherwise presets never match.
+  const localTaxKey = (state, city) => {
+    if (!city || city === 'Custom / Other') return 'Custom / Other';
+    if (String(city).includes(',')) return String(city);
+    return String(city) + ',' + state;
+  };
 
   const computeLocalTax = (income, workRatio, resState, resCity, workState, workCity, manualRate, manualFlat, resSameAsWorkCity) => {
     let resLocalTax = 0;
@@ -790,12 +821,7 @@
 
     // --- Effective / marginal rates ---
     const effectiveTaxRate = totalGross > 0 ? totalTaxes / totalGross : 0;
-    let marginalStateRate = 0;
-    const resData = STATE_TAX_DATA[resState] || STATE_TAX_DATA.CA;
-    if (p.gaManualStateRate != null && String(p.gaManualStateRate).trim() !== '') marginalStateRate = parseFloat(p.gaManualStateRate) / 100.0;
-    else if (resData.type === 'flat') marginalStateRate = resData.flatRate;
-    else if (resData.type === 'progressive' && resData.topRate != null) marginalStateRate = resData.topRate;
-    else marginalStateRate = resData.approxRate || 0;
+    const marginalStateRate = marginalStateRateFor(federalAgi, resState, p.gaManualStateRate);
     const marginalLocalRate = local.resLocalRateUsed + local.workLocalRateUsed;
     const marginalFicaRate = ficaWages < FICA_2026.ssWageBase ? (FICA_2026.ssRate + FICA_2026.medicareRate) : FICA_2026.medicareRate;
     const marginalCombinedRate = marginalFedRate + marginalStateRate + marginalLocalRate + marginalFicaRate;
@@ -973,6 +999,7 @@
         gaResCity: 'ga' + prefix.toUpperCase() + 'ResCity',
         gaWorkSameAsRes: 'ga' + prefix.toUpperCase() + 'WorkSameAsRes',
         gaWorkState: 'ga' + prefix.toUpperCase() + 'WorkState',
+        gaWorkCity: 'ga' + prefix.toUpperCase() + 'WorkCity',
         gaEmpState: 'ga' + prefix.toUpperCase() + 'EmpState',
         gaWorkArrangement: 'ga' + prefix.toUpperCase() + 'WorkArrangement',
         gaTotalWorkDays: 'ga' + prefix.toUpperCase() + 'TotalWorkDays',
@@ -1004,7 +1031,6 @@
       for (const [short, long] of Object.entries(map)) {
         p[short] = parsed[long];
       }
-      p.gaWorkCity = p.gaResCity; // simplify: work city = residence city unless overridden
       return p;
     };
 
@@ -1445,6 +1471,45 @@
     }
   };
 
+  // Re-populate city dropdowns for the current state values and re-apply the
+  // work-location field visibility based on the "work same as residence"
+  // checkboxes. Called after any bulk state change (hydrate, reset, swap) so
+  // dependent UI stays in sync with the underlying values. When `saved` and
+  // `useDefaults` are supplied (hydrate), city values are restored from saved
+  // input or the field default when no option is currently selected.
+  const refreshDependentUI = (saved, useDefaults) => {
+    const citySpecs = [
+      { id: 'gaAResCity', stateId: 'gaAResState', defState: 'CA' },
+      { id: 'gaBResCity', stateId: 'gaBResState', defState: 'TX' },
+      { id: 'gaAWorkCity', stateId: 'gaAWorkState', defState: 'CA' },
+      { id: 'gaBWorkCity', stateId: 'gaBWorkState', defState: 'TX' },
+    ];
+    for (const spec of citySpecs) {
+      const stateSel = $(spec.stateId);
+      populateCityDropdown(spec.id, (stateSel && stateSel.value) || spec.defState);
+      const sel = $(spec.id);
+      if (!sel) continue;
+      // populateCityDropdown restores sel.value only if it was already a valid
+      // option. If nothing is selected (e.g. hydrate set the value on an empty
+      // select earlier), fall back to the saved value or field default.
+      if (sel.value === '') {
+        const f = fieldForKey(sel.name);
+        const val = useDefaults
+          ? String(f.default)
+          : String(saved && saved[sel.name] != null ? saved[sel.name] : f.default);
+        if (Array.from(sel.options).some((o) => o.value === val)) sel.value = val;
+      }
+    }
+    const aChk = $('gaAWorkSameAsRes');
+    const bChk = $('gaBWorkSameAsRes');
+    for (const el of document.querySelectorAll('.ga-a-work-loc')) {
+      el.style.display = (aChk && aChk.checked === false) ? '' : 'none';
+    }
+    for (const el of document.querySelectorAll('.ga-b-work-loc')) {
+      el.style.display = (bChk && bChk.checked === false) ? '' : 'none';
+    }
+  };
+
   const hydrate = () => {
     try {
       const saved = loadSaved() || {};
@@ -1470,19 +1535,9 @@
           }
         }
       }
-      // 3. Populate city dropdowns based on the now-set state values.
-      populateCityDropdown('gaAResCity', document.querySelector('[name="gaAResState"]').value || 'CA');
-      populateCityDropdown('gaBResCity', document.querySelector('[name="gaBResState"]').value || 'TX');
-      // 4. Re-apply city values now that options exist.
-      const setCityValue = (id) => {
-        const sel = $(id);
-        if (!sel) return;
-        const name = sel.name;
-        const val = useDefaults ? String(fieldForKey(name).default) : String(saved[name] != null ? saved[name] : fieldForKey(name).default);
-        if (Array.from(sel.options).some((o) => o.value === val)) sel.value = val;
-      };
-      setCityValue('gaAResCity');
-      setCityValue('gaBResCity');
+      // 3. Re-populate city dropdowns and sync work-location field visibility
+      //    based on the now-set state and checkbox values.
+      refreshDependentUI(saved, useDefaults);
       renderTotals();
     } catch (_) {}
   };
@@ -1523,6 +1578,7 @@
       const resultsBox = $('ga-results');
       if (resultsBox) resultsBox.hidden = true;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      refreshDependentUI(null, true);
       renderTotals();
     } catch (_) {}
   };
@@ -1609,6 +1665,8 @@
     };
     setupStateCity('gaAResState', 'gaAResCity');
     setupStateCity('gaBResState', 'gaBResCity');
+    setupStateCity('gaAWorkState', 'gaAWorkCity');
+    setupStateCity('gaBWorkState', 'gaBWorkCity');
 
     if (calcBtn) calcBtn.addEventListener('click', doCalculate);
     if (resetBtn) resetBtn.addEventListener('click', doReset);
@@ -1619,6 +1677,7 @@
           ['gaAResState', 'gaBResState'],
           ['gaAResCity', 'gaBResCity'],
           ['gaAWorkState', 'gaBWorkState'],
+          ['gaAWorkCity', 'gaBWorkCity'],
           ['gaAEmpState', 'gaBEmpState'],
           ['gaAWorkArrangement', 'gaBWorkArrangement'],
           ['gaATotalWorkDays', 'gaBTotalWorkDays'],
@@ -1659,9 +1718,8 @@
           const eb = document.querySelector('[name="' + kb + '"]');
           if (ea && eb) { const ca = ea.checked; ea.checked = eb.checked; eb.checked = ca; }
         }
-        // Re-populate city dropdowns after swap
-        populateCityDropdown('gaAResCity', document.querySelector('[name="gaAResState"]').value);
-        populateCityDropdown('gaBResCity', document.querySelector('[name="gaBResState"]').value);
+        // Re-populate city dropdowns after swap and sync work-location visibility
+        refreshDependentUI();
         renderTotals();
       });
     }
