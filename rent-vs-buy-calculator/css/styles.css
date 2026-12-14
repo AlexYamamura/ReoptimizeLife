@@ -4,30 +4,30 @@
    ========================================================================== */
 
 :root {
-  /* Rent vs. Buy subdomain palette — dark warm clay, distinct from the light
-     slate/teal homepage (--rl-*). Darker than the clay round, softer than the
-     brick round: muted dark clay panels with sharp warm off-white text. */
-  --rva-page-bg: #261E19;
-  --rva-primary: #8A5A3E;
-  --rva-primary-dark: #6E452E;
-  --rva-primary-light: #4A3830;
-  --rva-accent: #C9A66E;
-  --rva-accent-ink: #B78A2E;
-  --rva-surface: #3A2E26;
-  --rva-line: #6B5A4E;
-  --rva-ink: #E8DCC8;
-  --rva-ink-soft: #B8A896;
-  --rva-panel-ink: #E8DCC8;
-  --rva-panel-ink-soft: #B8A896;
-  --rva-chart-buy: #8A5A3E;
-  --rva-chart-rent: #A67C5A;
-  --rva-success: #9CC3AD;
-  --rva-error: #C98A7A;
+  /* Rent vs. Buy subdomain palette — light brick-and-mortar house theme,
+     distinct from the slate/teal homepage palette (--rl-*). Warm cream page
+     background, light terracotta panels, sharp dark warm-brown text for high
+     visibility. Kept local so other calculators are untouched. */
+  --rva-page-bg: #FBF6F1;
+  --rva-primary: #C06A4E;
+  --rva-primary-dark: #A6553E;
+  --rva-primary-light: #F0D9C5;
+  --rva-accent: #D9A441;
+  --rva-accent-ink: #8A5A2E;
+  --rva-surface: #FFFFFF;
+  --rva-line: #EADFD9;
+  --rva-ink: #4A2E1F;
+  --rva-ink-soft: #6B554A;
+  --rva-panel-ink: #4A2E1F;
+  --rva-panel-ink-soft: #6B554A;
+  --rva-chart-buy: #C06A4E;
+  --rva-chart-rent: #A67C3E;
+  --rva-success: #237A4B;
+  --rva-error: #A3261F;
   --rva-radius: var(--radius);
 }
 
-/* Dark page background so the site doesn't flash light behind dark panels. */
-
+/* Warm cream page background (house-like stucco). */
 body {
   background: var(--rva-page-bg);
 }
@@ -129,7 +129,7 @@ body {
 .rva-field input:focus {
   outline: none;
   border-color: var(--rva-primary);
-  box-shadow: 0 0 0 4px rgba(138, 90, 62, 0.15);
+  box-shadow: 0 0 0 4px rgba(192, 106, 78, 0.15);
 }
 
 .rva-field input.rva-invalid {
