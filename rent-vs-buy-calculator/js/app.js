@@ -606,8 +606,9 @@
       title.textContent = 'Total net worth over time — buying vs. renting';
       svg.appendChild(title);
 
-      const cBuy = 'rgba(23, 43, 58, 0.95)';
-      const cRent = 'rgba(62, 124, 120, 0.95)';
+      const computed = getComputedStyle(container);
+      const cBuy = computed.getPropertyValue('--rva-chart-buy').trim() || '#8C3B2E';
+      const cRent = computed.getPropertyValue('--rva-chart-rent').trim() || '#A0641A';
 
       const lineFor = (key, color) => {
         const pts = [];
@@ -616,7 +617,7 @@
           const x = xForYear(s.year);
           const y = margin.top + chartH - (s[key] / yMax) * chartH;
           pts.push(x + ',' + y);
-          dots.push({ x, y, s });
+          dots.push({ x, y, s, key, color });
         });
         const polyline = document.createElementNS(svgNS, 'polyline');
         polyline.setAttribute('points', pts.join(' '));
@@ -641,14 +642,16 @@
         dot.setAttribute('cx', d.x);
         dot.setAttribute('cy', d.y);
         dot.setAttribute('r', '3.5');
-        dot.setAttribute('fill', d.s.buyerNetWorth !== undefined ? cBuy : cRent);
+        dot.setAttribute('fill', d.color);
         dot.setAttribute('opacity', '0');
         dot.setAttribute('class', 'rva-dot');
-        dot.setAttribute('data-series', d.s.buyerNetWorth !== undefined ? 'buyerNetWorth' : 'renterNetWorth');
+        dot.setAttribute('data-series', d.key);
         const t = document.createElementNS(svgNS, 'title');
-        const label = d.s.buyerNetWorth !== undefined ? 'Buying' : 'Renting';
-        t.textContent = label + ' — Year ' + d.s.year + '\nNet worth: ' + money(d.s.buyerNetWorth !== undefined ? d.s.buyerNetWorth : d.s.renterNetWorth);
+        const label = d.key === 'buyerNetWorth' ? 'Buying' : 'Renting';
+        const val = d.key === 'buyerNetWorth' ? d.s.buyerNetWorth : d.s.renterNetWorth;
+        t.textContent = label + ' — Year ' + d.s.year + '\nNet worth: ' + money(val);
         dot.appendChild(t);
+        d.dotEl = dot;
         svg.appendChild(dot);
       });
 
@@ -665,11 +668,102 @@
       container.innerHTML = '';
       container.appendChild(svg);
 
-      // Hover: nearest dot highlight
-      const highlight = (series, year) => {
-        // reset
-        // (dots are always present but invisible; we show a tooltip via title on the polyline instead)
+      // Crosshair: vertical line tracking the hovered year
+      const crosshair = document.createElementNS(svgNS, 'line');
+      crosshair.setAttribute('x1', margin.left);
+      crosshair.setAttribute('x2', margin.left);
+      crosshair.setAttribute('y1', margin.top);
+      crosshair.setAttribute('y2', margin.top + chartH);
+      crosshair.setAttribute('stroke', '#b9c4c8');
+      crosshair.setAttribute('stroke-width', '1');
+      crosshair.setAttribute('stroke-dasharray', '4,4');
+      crosshair.setAttribute('visibility', 'hidden');
+      svg.appendChild(crosshair);
+
+      // Tooltip: HTML overlay showing series, year, and net worth at the pointer
+      const tooltip = document.createElement('div');
+      tooltip.style.cssText =
+        'position:absolute; pointer-events:none; visibility:hidden; z-index:10;' +
+        'padding:6px 10px; border-radius:8px; background:var(--rva-surface);' +
+        'border:1px solid var(--rva-line); color:var(--rva-ink); font-size:12px;' +
+        'font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;' +
+        'box-shadow:0 4px 12px -4px rgba(58,38,32,0.12); white-space:nowrap;';
+      container.appendChild(tooltip);
+
+      const panel = container.parentElement;
+      const svgPt = svg.createSVGPoint();
+      let hoverDot = null;
+
+      const hideHover = () => {
+        crosshair.setAttribute('visibility', 'hidden');
+        tooltip.style.visibility = 'hidden';
+        if (hoverDot) {
+          hoverDot.dotEl.setAttribute('r', '3.5');
+          hoverDot.dotEl.setAttribute('opacity', '0');
+          hoverDot = null;
+        }
       };
+
+      const onMouseMove = (evt) => {
+        svgPt.x = evt.clientX;
+        svgPt.y = evt.clientY;
+        const p = svgPt.matrixTransform(svg.getScreenCTM().inverse());
+
+        // Pointer must be inside the plot area.
+        if (
+          p.x < margin.left ||
+          p.x > margin.left + chartW ||
+          p.y < margin.top ||
+          p.y > margin.top + chartH
+        ) {
+          hideHover();
+          return;
+        }
+
+        const year = Math.min(MAX_YEARS, Math.max(0, Math.round(((p.x - margin.left) / chartW) * MAX_YEARS)));
+        const cx = xForYear(year);
+        crosshair.setAttribute('x1', cx);
+        crosshair.setAttribute('x2', cx);
+        crosshair.setAttribute('visibility', 'visible');
+
+        const THRESH = 40;
+        const cands = [buyDots[year], rentDots[year]].filter(Boolean);
+        let nearest = null;
+        let best = THRESH * THRESH;
+        for (const c of cands) {
+          const dx = c.x - p.x;
+          const dy = c.y - p.y;
+          const dist = dx * dx + dy * dy;
+          if (dist < best) { best = dist; nearest = c; }
+        }
+
+        if (!nearest) { hideHover(); return; }
+
+        if (hoverDot && hoverDot !== nearest) {
+          hoverDot.dotEl.setAttribute('r', '3.5');
+          hoverDot.dotEl.setAttribute('opacity', '0');
+        }
+        nearest.dotEl.setAttribute('r', '6');
+        nearest.dotEl.setAttribute('opacity', '1');
+        hoverDot = nearest;
+
+        const label = nearest.key === 'buyerNetWorth' ? 'Buying' : 'Renting';
+        const val = nearest.key === 'buyerNetWorth' ? nearest.s.buyerNetWorth : nearest.s.renterNetWorth;
+        const swatch = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + nearest.color + ';margin-right:6px;vertical-align:-1px;"></span>';
+        tooltip.innerHTML = swatch + label + ' — Year ' + nearest.s.year + '<br>' + money(val);
+
+        const pr = panel.getBoundingClientRect();
+        const tW = tooltip.offsetWidth || 160;
+        const tH = tooltip.offsetHeight || 40;
+        let tLeft = Math.min(Math.max(p.x - pr.left + 14, 8), pr.width - tW - 8);
+        let tTop = Math.min(Math.max(p.y - pr.top - tH - 8, 8), pr.height - tH - 8);
+        tooltip.style.left = tLeft + 'px';
+        tooltip.style.top = tTop + 'px';
+        tooltip.style.visibility = 'visible';
+      };
+
+      svg.addEventListener('mousemove', onMouseMove);
+      svg.addEventListener('mouseleave', hideHover);
 
       const legendDiv = document.createElement('div');
       legendDiv.style.cssText = 'display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:11px; justify-content:center;';

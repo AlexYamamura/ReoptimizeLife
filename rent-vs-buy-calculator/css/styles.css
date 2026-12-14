@@ -4,13 +4,22 @@
    ========================================================================== */
 
 :root {
-  --rva-primary: var(--rl-primary);
-  --rva-surface: var(--rl-surface);
-  --rva-line: var(--rl-line);
-  --rva-ink: var(--rl-ink);
-  --rva-ink-soft: var(--rl-ink-soft);
-  --rva-error: var(--rl-ink);
-  --rva-success: #1a7e4d;
+  /* Rent vs. Buy subdomain palette — warm terracotta/ochre, distinct from the
+     slate/teal homepage palette (--rl-*). Kept local so other calculators are
+     untouched. Contrast checked against white text and warm neutrals. */
+  --rva-primary: #8C3B2E;
+  --rva-primary-dark: #6E2C22;
+  --rva-primary-light: #FBF0EC;
+  --rva-accent: #B7791F;
+  --rva-accent-ink: #8A5A14;
+  --rva-surface: #FFFDFC;
+  --rva-line: #EADFD9;
+  --rva-ink: #3A2620;
+  --rva-ink-soft: #6F5A52;
+  --rva-chart-buy: #8C3B2E;
+  --rva-chart-rent: #A0641A;
+  --rva-success: #237A4B;
+  --rva-error: #A3261F;
   --rva-radius: var(--radius);
 }
 
@@ -29,14 +38,14 @@
 }
 
 .rva-section {
-  background: var(--rl-primary-light);
-  border: 1px solid var(--rl-line);
+  background: var(--rva-primary-light);
+  border: 1px solid var(--rva-line);
   border-radius: var(--rva-radius);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+  box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -47,8 +56,8 @@
 }
 
 .rva-section:hover {
-  border-color: var(--rl-accent);
-  box-shadow: 0 6px 20px -6px rgba(23, 43, 58, 0.12);
+  border-color: var(--rva-accent);
+  box-shadow: 0 6px 20px -6px rgba(58, 38, 32, 0.12);
 }
 
 .rva-hint {
@@ -88,7 +97,7 @@
   text-align: right;
   border: 1px solid var(--rva-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--rva-surface);
   color: var(--rva-ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -96,21 +105,21 @@
 .rva-field select {
   text-align: left;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c625c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236F5A52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.8rem center;
   background-size: 12px;
 }
 
 .rva-field input::placeholder {
-  color: #a8b2a8;
+  color: var(--rva-ink-soft);
   text-align: left;
 }
 
 .rva-field input:focus {
   outline: none;
   border-color: var(--rva-primary);
-  box-shadow: 0 0 0 4px rgba(36, 74, 58, 0.12);
+  box-shadow: 0 0 0 4px rgba(140, 59, 46, 0.15);
 }
 
 .rva-field input.rva-invalid {
@@ -167,11 +176,11 @@
 }
 
 .rva-results-card {
-  background: var(--rl-primary-light);
-  border: 1px solid var(--rl-line);
+  background: var(--rva-primary-light);
+  border: 1px solid var(--rva-line);
   border-radius: var(--rva-radius);
   padding: 1.5rem;
-  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+  box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
 }
 
 .rva-results-card h3 {
@@ -207,8 +216,8 @@
 }
 
 .rva-stat {
-  background: var(--rl-surface);
-  border: 1px solid var(--rl-line);
+  background: var(--rva-surface);
+  border: 1px solid var(--rva-line);
   border-radius: var(--rva-radius);
   padding: 1rem;
   text-align: center;
@@ -249,7 +258,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
-  background: #fff;
+  background: var(--rva-surface);
 }
 
 .rva-table th,
@@ -292,12 +301,12 @@
 .rva-chart-panel {
   position: relative;
   height: 360px;
-  background: var(--rl-surface);
-  border: 1px solid var(--rl-line);
+  background: var(--rva-surface);
+  border: 1px solid var(--rva-line);
   border-radius: var(--rva-radius);
   padding: 1rem;
   overflow: visible;
-  box-shadow: 0 2px 8px -4px rgba(23, 43, 58, 0.06);
+  box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
 }
 
 .rva-chart-panel svg {
@@ -313,6 +322,33 @@
 
 .rva-chart-panel svg .rva-dot:hover {
   r: 6;
+}
+
+/* ---------- Scoped buttons / eyebrow (distinct subdomain color) ---------- */
+
+.section--rent-vs-buy-calculator .btn--primary {
+  background: var(--rva-primary);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -8px rgba(140, 59, 46, 0.35);
+}
+
+.section--rent-vs-buy-calculator .btn--primary:hover {
+  background: var(--rva-primary-dark);
+  box-shadow: 0 12px 28px -8px rgba(140, 59, 46, 0.45);
+}
+
+.section--rent-vs-buy-calculator .btn--ghost {
+  color: var(--rva-primary);
+  border: 1px solid var(--rva-primary);
+}
+
+.section--rent-vs-buy-calculator .btn--ghost:hover {
+  background: var(--rva-primary-light);
+  border-color: var(--rva-primary);
+}
+
+.section--rent-vs-buy-calculator .eyebrow {
+  color: var(--rva-accent-ink);
 }
 
 /* ---------- Responsive ---------- */
