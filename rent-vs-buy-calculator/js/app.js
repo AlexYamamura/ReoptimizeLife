@@ -519,10 +519,11 @@
       bg.setAttribute('stroke-width', '1');
       svg.appendChild(bg);
 
-      // Axis max
+      // Axis max — only consider visible (non-hidden) series
       let maxVal = 0;
       for (const s of snapshots) {
-        maxVal = Math.max(maxVal, s.buyerNetWorth, s.renterNetWorth);
+        if (!hiddenAccounts.has('buyerNetWorth')) maxVal = Math.max(maxVal, s.buyerNetWorth);
+        if (!hiddenAccounts.has('renterNetWorth')) maxVal = Math.max(maxVal, s.renterNetWorth);
       }
       const yMax = maxVal > 0 ? maxVal : 100000;
       const formatYLabel = (v) => {
@@ -611,6 +612,7 @@
       const cRent = computed.getPropertyValue('--rva-chart-rent').trim() || '#A0641A';
 
       const lineFor = (key, color) => {
+        if (hiddenAccounts.has(key)) return [];
         const pts = [];
         const dots = [];
         snapshots.forEach((s, idx) => {
@@ -727,7 +729,7 @@
         crosshair.setAttribute('visibility', 'visible');
 
         const THRESH = 40;
-        const cands = [buyDots[year], rentDots[year]].filter(Boolean);
+        const cands = [buyDots[year], rentDots[year]].filter(d => d && !hiddenAccounts.has(d.key));
         let nearest = null;
         let best = THRESH * THRESH;
         for (const c of cands) {
@@ -775,7 +777,7 @@
         const itemDiv = document.createElement('div');
         itemDiv.style.cssText = 'display:flex; align-items:center; gap:6px; white-space:nowrap; cursor:pointer;';
         const swatch = document.createElement('div');
-        swatch.style.cssText = 'width:14px; height:3px; background:' + item.color + ';';
+        swatch.style.cssText = 'width:14px; height:3px; background:' + item.color + '; opacity:' + (hiddenAccounts.has(item.key) ? '0.35' : '1') + '; transition:opacity 0.2s ease;';
         itemDiv.appendChild(swatch);
         const text = document.createElement('span');
         text.textContent = item.label;
@@ -785,7 +787,9 @@
         itemDiv.addEventListener('click', () => {
           if (hiddenAccounts.has(item.key)) hiddenAccounts.delete(item.key);
           else hiddenAccounts.add(item.key);
-          text.style.color = hiddenAccounts.has(item.key) ? '#999999' : '#292d29';
+          const nowHidden = hiddenAccounts.has(item.key);
+          swatch.style.opacity = nowHidden ? '0.35' : '1';
+          text.style.color = nowHidden ? '#999999' : '#292d29';
           renderCharts(lastResult, lastInputs);
         });
         legendDiv.appendChild(itemDiv);
