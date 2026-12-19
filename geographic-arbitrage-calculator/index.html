@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Geographic Arbitrage &amp; Remote Work Calculator — Compare the financial impact of living and working in different locations. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#172B3A">
+  <title>Geographic Arbitrage &amp; Remote Work Calculator — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/geographic-arbitrage-calculator/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Geographic Arbitrage &amp; Remote Work Calculator — Reoptimize Life">
+  <meta property="og:description" content="Compare take-home pay, taxes, cost of living, and long-term wealth across geographic locations. Client-only calculator; no backend call, no data leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/geographic-arbitrage-calculator/">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+        <a href="index.html" aria-current="page">Geo Arbitrage Calculator</a>
+        <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="index.html" aria-current="page">Geo Arbitrage Calculator</a>
+      <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--geographic-arbitrage" aria-labelledby="geographic-arbitrage-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Geographic Arbitrage &amp; Remote Work Calculator</span>
+          <h2 id="geographic-arbitrage-title">Where does your salary go furthest?</h2>
+          <p style="color:var(--ga-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto;">
+            Compare take-home pay, taxes, cost of living, and long-term wealth across geographic locations — including cross-state remote and hybrid arrangements. All figures are local estimates, not tax advice. Nothing is sent to a server; your inputs stay in your browser.
+          </p>
+          <div class="ga-transparency" style="margin-top:0.75rem; padding:0.75rem 1rem; border:1px dashed var(--ga-line); border-radius:var(--ga-radius); font-size:0.86rem; color:var(--ga-ink-soft); background:var(--ga-surface-hover);">
+            <strong style="color:var(--ga-primary);">2026 Tax Year &bull; Client-side only &bull; Estimated vs. actual figures marked</strong>
+          </div>
+        </header>
+
+        <form id="ga-form" class="ga-form">
+          <!-- 1. Employment & compensation -->
+          <div class="ga-section">
+            <h3>1. Employment &amp; Compensation</h3>
+            <div class="ga-grid-2">
+              <div class="ga-field">
+                <label style="display:flex; align-items:baseline; gap:0.25rem; font-weight:600; font-size:0.92rem;">
+                  Compensation basis
+                  <span class="ga-suffix" style="font-weight:400; color:var(--ga-ink-soft); font-size:0.85rem;">shared by default</span>
+                </label>
+                <select id="ga-shared-comp" name="gaSharedComp" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                  <option value="shared">Same compensation for both locations (remote relocation)</option>
+                  <option value="separate">Different compensation per location (compare job offers)</option>
+                </select>
+              </div>
+              <div class="ga-field">
+                <label style="display:flex; align-items:baseline; gap:0.25rem; font-weight:600; font-size:0.92rem;">
+                  Pay type
+                  <span class="ga-suffix" style="font-weight:400; color:var(--ga-ink-soft); font-size:0.85rem;"></span>
+                </label>
+                <select id="ga-pay-mode" name="gaPayMode" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                  <option value="salary">Annual salary</option>
+                  <option value="hourly">Hourly wage</option>
+                </select>
+              </div>
+              <div class="ga-field">
+                <label>Annual base salary <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBaseSalary" min="0" placeholder="0" data-key="gaBaseSalary">
+              </div>
+              <div class="ga-field ga-hourly" style="display:none;">
+                <label>Hourly rate <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHourlyRate" min="0" placeholder="0" data-key="gaHourlyRate">
+              </div>
+              <div class="ga-field ga-hourly" style="display:none;">
+                <label>Hours per week</label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHoursPerWeek" min="0" max="168" placeholder="40" data-key="gaHoursPerWeek">
+              </div>
+              <div class="ga-field ga-hourly" style="display:none;">
+                <label>Weeks per year</label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaWeeksPerYear" min="0" max="52" placeholder="52" data-key="gaWeeksPerYear">
+              </div>
+              <div class="ga-field">
+                <label>Annual bonus <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBonus" min="0" placeholder="0" data-key="gaBonus">
+              </div>
+              <div class="ga-field">
+                <label>Commissions <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaCommissions" min="0" placeholder="0" data-key="gaCommissions">
+              </div>
+              <div class="ga-field">
+                <label>Equity / RSUs (annual) <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEquity" min="0" placeholder="0" data-key="gaEquity">
+                <p class="ga-hint" style="margin-top:0.2rem;">Taxable equity compensation included in gross income.</p>
+              </div>
+              <div class="ga-field">
+                <label>Other taxable compensation <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaOtherComp" min="0" placeholder="0" data-key="gaOtherComp">
+              </div>
+              <div class="ga-field">
+                <label>Tax filing status</label>
+                <select name="gaFilingStatus" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                  <option value="single">Single</option>
+                  <option value="mfj">Married Filing Jointly</option>
+                </select>
+              </div>
+              <div class="ga-field">
+                <label>Household earners</label>
+                <select name="gaHouseholdEarners" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                  <option value="1">1 earner</option>
+                  <option value="2">2 earners</option>
+                </select>
+              </div>
+              <div class="ga-field ga-earner2" style="display:none;">
+                <label>Earner 2 gross income <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEarner2Gross" min="0" placeholder="0" data-key="gaEarner2Gross">
+              </div>
+            </div>
+
+            <div class="ga-section-title" style="margin-top:1.5rem;">Pre-tax deductions &amp; benefits</div>
+            <div class="ga-grid-3">
+              <div class="ga-field">
+                <label>Pre-tax retirement (401(k)/403(b)) <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPretaxRetirement" min="0" placeholder="0" data-key="gaPretaxRetirement">
+              </div>
+              <div class="ga-field">
+                <label>HSA / other pre-tax <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHsaPretax" min="0" placeholder="0" data-key="gaHsaPretax">
+              </div>
+              <div class="ga-field">
+                <label>Pre-tax healthcare premiums (Sec. 125) <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPretaxHealthcare" min="0" placeholder="0" data-key="gaPretaxHealthcare">
+              </div>
+              <div class="ga-field">
+                <label>Other pre-tax deductions <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaOtherPretax" min="0" placeholder="0" data-key="gaOtherPretax">
+              </div>
+              <div class="ga-field">
+                <label>Employer retirement match (annual) <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEmployerMatch" min="0" placeholder="0" data-key="gaEmployerMatch">
+              </div>
+              <div class="ga-field">
+                <label>Post-tax healthcare / out-of-pocket <span class="ga-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPosttaxHealthcare" min="0" placeholder="0" data-key="gaPosttaxHealthcare">
+              </div>
+              </div>
+            </div>
+
+            <!-- Location B compensation (shown when comparing different offers) -->
+            <div id="gaBCompBlock" class="ga-section" style="display:none;">
+              <h3>Location B — Compensation &amp; Benefits (different offer)</h3>
+              <p class="ga-hint" style="margin-top:0;">Only shown when “Different compensation per location” is selected. Location B otherwise uses Location A’s compensation.</p>
+              <div class="ga-grid-3">
+                <div class="ga-field">
+                  <label>Annual base salary <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBBaseSalary" min="0" placeholder="0" data-key="gaBBaseSalary">
+                </div>
+                <div class="ga-field">
+                  <label>Annual bonus <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBBonus" min="0" placeholder="0" data-key="gaBBonus">
+                </div>
+                <div class="ga-field">
+                  <label>Commissions <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBCommissions" min="0" placeholder="0" data-key="gaBCommissions">
+                </div>
+                <div class="ga-field">
+                  <label>Equity / RSUs (annual) <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEquity" min="0" placeholder="0" data-key="gaBEquity">
+                </div>
+                <div class="ga-field">
+                  <label>Other taxable compensation <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherComp" min="0" placeholder="0" data-key="gaBOtherComp">
+                </div>
+                <div class="ga-field">
+                  <label>Pre-tax retirement (401(k)/403(b)) <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBPretaxRetirement" min="0" placeholder="0" data-key="gaBPretaxRetirement">
+                </div>
+                <div class="ga-field">
+                  <label>HSA / other pre-tax <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHsaPretax" min="0" placeholder="0" data-key="gaBHsaPretax">
+                </div>
+                <div class="ga-field">
+                  <label>Pre-tax healthcare premiums (Sec. 125) <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBPretaxHealthcare" min="0" placeholder="0" data-key="gaBPretaxHealthcare">
+                </div>
+                <div class="ga-field">
+                  <label>Other pre-tax deductions <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherPretax" min="0" placeholder="0" data-key="gaBOtherPretax">
+                </div>
+                <div class="ga-field">
+                  <label>Employer retirement match (annual) <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEmployerMatch" min="0" placeholder="0" data-key="gaBEmployerMatch">
+                </div>
+                <div class="ga-field">
+                  <label>Post-tax healthcare / out-of-pocket <span class="ga-suffix">$</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBPosttaxHealthcare" min="0" placeholder="0" data-key="gaBPosttaxHealthcare">
+                </div>
+              </div>
+            </div>
+
+          <!-- 2. Locations -->
+          <div class="ga-section">
+            <h3>2. Locations &amp; Work Arrangement</h3>
+            <div class="ga-compare-grid">
+              <div class="ga-loc-column">
+                <div class="ga-loc-header" style="background:var(--ga-primary); color:#fff; padding:0.75rem 1rem; border-radius:8px 8px 0 0; font-weight:700; font-size:1rem;">Location A — Current</div>
+                <div class="ga-loc-body" style="padding:1rem; border:1px solid var(--ga-line); border-top:none; border-radius:0 0 8px 8px; background:#fff;">
+                  <div class="ga-field">
+                    <label>Residence country</label>
+                    <select name="gaARescountry" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                      <option value="US">United States</option>
+                      <option value="OTHER">Other country</option>
+                    </select>
+                  </div>
+                  <div class="ga-field">
+                    <label>Residence state</label>
+                    <select id="gaAResState" name="gaAResState" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                  </div>
+                  <div class="ga-field">
+                    <label>Residence county / city</label>
+                    <select id="gaAResCity" name="gaAResCity" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                    <p class="ga-hint" style="margin-top:0.2rem;">Pick "Custom / Other" to enter manual local tax rates.</p>
+                  </div>
+                  <div class="ga-field" style="grid-column:1/-1; display:flex; align-items:center; gap:0.5rem; padding-top:0.75rem;">
+                    <input type="checkbox" id="gaAWorkSameAsRes" name="gaAWorkSameAsRes" value="true" style="width:auto; margin:0; padding:0; border:none; background:none;">
+                    <label for="gaAWorkSameAsRes" style="margin:0; font-weight:inherit; font-size:0.92rem;">Work location same as residence</label>
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Physical work state</label>
+                    <select id="gaAWorkState" name="gaAWorkState" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Work county / city</label>
+                    <select id="gaAWorkCity" name="gaAWorkCity" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                    <p class="ga-hint" style="margin-top:0.2rem;">Local non-resident wage tax where you physically work.</p>
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Employer state (nexus)</label>
+                    <select id="gaAEmpState" name="gaAEmpState" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Work arrangement</label>
+                    <select id="gaAWorkArrangement" name="gaAWorkArrangement" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                      <option value="remote">Fully remote</option>
+                      <option value="hybrid">Hybrid</option>
+                      <option value="in_office">In-office</option>
+                    </select>
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Total work days / year</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaATotalWorkDays" min="0" max="366" placeholder="260" data-key="gaATotalWorkDays">
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Days physically in work state</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaADaysInWorkState" min="0" max="366" placeholder="0" data-key="gaADaysInWorkState">
+                  </div>
+                  <div class="ga-field ga-a-work-loc">
+                    <label>Days physically in residence state</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaADaysInResState" min="0" max="366" placeholder="0" data-key="gaADaysInResState">
+                  </div>
+                  <div id="gaAWorkRule" style="font-size:0.86rem; color:var(--ga-ink-soft); margin-top:0.5rem;"></div>
+                </div>
+              </div>
+
+              <div class="ga-loc-column">
+                <div class="ga-loc-header" style="background:var(--ga-accent); color:#fff; padding:0.75rem 1rem; border-radius:8px 8px 0 0; font-weight:700; font-size:1rem;">Location B — Prospective</div>
+                <div class="ga-loc-body" style="padding:1rem; border:1px solid var(--ga-line); border-top:none; border-radius:0 0 8px 8px; background:#fff;">
+                  <div class="ga-field">
+                    <label>Residence country</label>
+                    <select name="gaBRescountry" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                      <option value="US">United States</option>
+                      <option value="OTHER">Other country</option>
+                    </select>
+                  </div>
+                  <div class="ga-field">
+                    <label>Residence state</label>
+                    <select id="gaBResState" name="gaBResState" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                  </div>
+                  <div class="ga-field">
+                    <label>Residence county / city</label>
+                    <select id="gaBResCity" name="gaBResCity" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                    <p class="ga-hint" style="margin-top:0.2rem;">Pick "Custom / Other" to enter manual local tax rates.</p>
+                  </div>
+                  <div class="ga-field" style="grid-column:1/-1; display:flex; align-items:center; gap:0.5rem; padding-top:0.75rem;">
+                    <input type="checkbox" id="gaBWorkSameAsRes" name="gaBWorkSameAsRes" value="true" style="width:auto; margin:0; padding:0; border:none; background:none;">
+                    <label for="gaBWorkSameAsRes" style="margin:0; font-weight:inherit; font-size:0.92rem;">Work location same as residence</label>
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Physical work state</label>
+                    <select id="gaBWorkState" name="gaBWorkState" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Work county / city</label>
+                    <select id="gaBWorkCity" name="gaBWorkCity" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                    <p class="ga-hint" style="margin-top:0.2rem;">Local non-resident wage tax where you physically work.</p>
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Employer state (nexus)</label>
+                    <select id="gaBEmpState" name="gaBEmpState" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;"></select>
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Work arrangement</label>
+                    <select id="gaBWorkArrangement" name="gaBWorkArrangement" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                      <option value="remote">Fully remote</option>
+                      <option value="hybrid">Hybrid</option>
+                      <option value="in_office">In-office</option>
+                    </select>
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Total work days / year</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBTotalWorkDays" min="0" max="366" placeholder="260" data-key="gaBTotalWorkDays">
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Days physically in work state</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBDaysInWorkState" min="0" max="366" placeholder="0" data-key="gaBDaysInWorkState">
+                  </div>
+                  <div class="ga-field ga-b-work-loc">
+                    <label>Days physically in residence state</label>
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBDaysInResState" min="0" max="366" placeholder="0" data-key="gaBDaysInResState">
+                  </div>
+                  <div id="gaBWorkRule" style="font-size:0.86rem; color:var(--ga-ink-soft); margin-top:0.5rem;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Cost of living -->
+          <div class="ga-section">
+            <h3>3. Cost of Living</h3>
+            <div class="ga-grid-2">
+              <div class="ga-field">
+                <label>COL data mode</label>
+                <select id="gaColModeA" name="gaColModeA" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                  <option value="actual">Actual expenses (Location A)</option>
+                  <option value="estimate">Standardized estimates (Location A)</option>
+                  <option value="combined">Combined: actuals + estimate fill-in (Location A)</option>
+                </select>
+              </div>
+              <div class="ga-field">
+                <label>COL data mode</label>
+                <select id="gaColModeB" name="gaColModeB" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--ga-line); border-radius:10px; background:#fff; color:var(--ga-ink); text-align:left;">
+                  <option value="actual">Actual expenses (Location B)</option>
+                  <option value="estimate">Standardized estimates (Location B)</option>
+                  <option value="combined">Combined: actuals + estimate fill-in (Location B)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ga-col-compare">
+              <div class="ga-col-column">
+                <div class="ga-loc-header" style="background:var(--ga-primary); color:#fff; padding:0.6rem 1rem; border-radius:8px 8px 0 0; font-weight:700; font-size:0.95rem;">Location A — Cost of Living</div>
+                <div class="ga-loc-body" style="padding:1rem; border:1px solid var(--ga-line); border-top:none; border-radius:0 0 8px 8px; background:#fff;">
+                  <div class="ga-grid-3">
+                    <div class="ga-field">
+                      <label>Rent / Mortgage <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaARentMortgage" min="0" placeholder="0" data-key="gaARentMortgage">
+                    </div>
+                    <div class="ga-field">
+                      <label>Property tax <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAPropertyTax" min="0" placeholder="0" data-key="gaAPropertyTax">
+                    </div>
+                    <div class="ga-field">
+                      <label>Home / renters insurance <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAHomeInsurance" min="0" placeholder="0" data-key="gaAHomeInsurance">
+                    </div>
+                    <div class="ga-field">
+                      <label>Utilities <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAUtilities" min="0" placeholder="0" data-key="gaAUtilities">
+                    </div>
+                    <div class="ga-field">
+                      <label>Groceries <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAGroceries" min="0" placeholder="0" data-key="gaAGroceries">
+                    </div>
+                    <div class="ga-field">
+                      <label>Restaurants / dining <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaARestaurants" min="0" placeholder="0" data-key="gaARestaurants">
+                    </div>
+                    <div class="ga-field">
+                      <label>Transportation <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaATransportation" min="0" placeholder="0" data-key="gaATransportation">
+                    </div>
+                    <div class="ga-field">
+                      <label>Vehicle expenses <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAVehicle" min="0" placeholder="0" data-key="gaAVehicle">
+                    </div>
+                    <div class="ga-field">
+                      <label>Healthcare <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAHealthcareCol" min="0" placeholder="0" data-key="gaAHealthcareCol">
+                    </div>
+                    <div class="ga-field">
+                      <label>Childcare <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAChildcare" min="0" placeholder="0" data-key="gaAChildcare">
+                    </div>
+                    <div class="ga-field">
+                      <label>Entertainment <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAEntertainment" min="0" placeholder="0" data-key="gaAEntertainment">
+                    </div>
+                    <div class="ga-field">
+                      <label>Other discretionary <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAOtherCol" min="0" placeholder="0" data-key="gaAOtherCol">
+                    </div>
+                  </div>
+                  <div class="ga-total-line" id="gaATotalLine">
+                    <span class="ga-total-label">Monthly cost of living — Location A</span>
+                    <span class="ga-total-value" id="gaATotalValue">$0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ga-col-column">
+                <div class="ga-loc-header" style="background:var(--ga-accent); color:#fff; padding:0.6rem 1rem; border-radius:8px 8px 0 0; font-weight:700; font-size:0.95rem;">Location B — Cost of Living</div>
+                <div class="ga-loc-body" style="padding:1rem; border:1px solid var(--ga-line); border-top:none; border-radius:0 0 8px 8px; background:#fff;">
+                  <div class="ga-grid-3">
+                    <div class="ga-field">
+                      <label>Rent / Mortgage <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBRentMortgage" min="0" placeholder="0" data-key="gaBRentMortgage">
+                    </div>
+                    <div class="ga-field">
+                      <label>Property tax <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBPropertyTax" min="0" placeholder="0" data-key="gaBPropertyTax">
+                    </div>
+                    <div class="ga-field">
+                      <label>Home / renters insurance <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHomeInsurance" min="0" placeholder="0" data-key="gaBHomeInsurance">
+                    </div>
+                    <div class="ga-field">
+                      <label>Utilities <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBUtilities" min="0" placeholder="0" data-key="gaBUtilities">
+                    </div>
+                    <div class="ga-field">
+                      <label>Groceries <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBGroceries" min="0" placeholder="0" data-key="gaBGroceries">
+                    </div>
+                    <div class="ga-field">
+                      <label>Restaurants / dining <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBRestaurants" min="0" placeholder="0" data-key="gaBRestaurants">
+                    </div>
+                    <div class="ga-field">
+                      <label>Transportation <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBTransportation" min="0" placeholder="0" data-key="gaBTransportation">
+                    </div>
+                    <div class="ga-field">
+                      <label>Vehicle expenses <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBVehicle" min="0" placeholder="0" data-key="gaBVehicle">
+                    </div>
+                    <div class="ga-field">
+                      <label>Healthcare <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHealthcareCol" min="0" placeholder="0" data-key="gaBHealthcareCol">
+                    </div>
+                    <div class="ga-field">
+                      <label>Childcare <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBChildcare" min="0" placeholder="0" data-key="gaBChildcare">
+                    </div>
+                    <div class="ga-field">
+                      <label>Entertainment <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEntertainment" min="0" placeholder="0" data-key="gaBEntertainment">
+                    </div>
+                    <div class="ga-field">
+                      <label>Other discretionary <span class="ga-suffix">$/mo</span></label>
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherCol" min="0" placeholder="0" data-key="gaBOtherCol">
+                    </div>
+                  </div>
+                  <div class="ga-total-line" id="gaBTotalLine">
+                    <span class="ga-total-label">Monthly cost of living — Location B</span>
+                    <span class="ga-total-value" id="gaBTotalValue">$0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Tax overrides & assumptions -->
+          <details class="ga-section" style="border:1px solid var(--ga-line);">
+            <summary style="font-weight:700; font-size:1rem; padding:1rem; cursor:pointer; list-style:none; color:var(--ga-ink);">4. Tax Overrides &amp; Projection Assumptions <span style="float:right;">▾</span></summary>
+            <div style="padding:0 1rem 1rem;">
+              <div class="ga-grid-2">
+                <div class="ga-field" style="grid-column:1/-1;">
+                  <label style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:600; font-size:0.92rem;">Manual federal income tax rate override</span>
+                    <span class="ga-badge ga-badge--manual" style="font-size:0.75rem; padding:0.15rem 0.5rem; border:1px solid var(--ga-line); border-radius:4px;">Optional — overrides estimated brackets</span>
+                  </label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaManualFedRate" min="0" max="100" placeholder="e.g. 22" data-key="gaManualFedRate">
+                  <p class="ga-hint" style="margin-top:0.2rem;">Enter as a percentage (e.g. 22). Blank uses the 2026 progressive brackets.</p>
+                </div>
+                <div class="ga-field">
+                  <label>Location A — manual state tax rate <span class="ga-suffix">%</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualStateRate" min="0" max="100" placeholder="" data-key="gaAManualStateRate">
+                </div>
+                <div class="ga-field">
+                  <label>Location B — manual state tax rate <span class="ga-suffix">%</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualStateRate" min="0" max="100" placeholder="" data-key="gaBManualStateRate">
+                </div>
+                <div class="ga-field">
+                  <label>Location A — manual local tax rate <span class="ga-suffix">%</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualLocalRate" min="0" max="100" placeholder="" data-key="gaAManualLocalRate">
+                </div>
+                <div class="ga-field">
+                  <label>Location B — manual local tax rate <span class="ga-suffix">%</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualLocalRate" min="0" max="100" placeholder="" data-key="gaBManualLocalRate">
+                </div>
+                <div class="ga-field">
+                  <label>Location A — manual local flat fee <span class="ga-suffix">$/yr</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualLocalFlat" min="0" placeholder="" data-key="gaAManualLocalFlat">
+                </div>
+                <div class="ga-field">
+                  <label>Location B — manual local flat fee <span class="ga-suffix">$/yr</span></label>
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualLocalFlat" min="0" placeholder="" data-key="gaBManualLocalFlat">
+                </div>
+              </div>
+              <div class="ga-field" style="grid-column:1/-1; display:flex; align-items:center; gap:0.5rem; padding-top:0.75rem;">
+                <input type="checkbox" id="gaCoeOverride" name="gaCoeOverride" value="true" style="width:auto; margin:0; padding:0; border:none; background:none;">
+                <label for="gaCoeOverride" style="margin:0; font-weight:inherit; font-size:0.92rem;">Apply Convenience-of-Employer rule for remote work for an out-of-state employer (where applicable)</label>
+              </div>
+              <div class="ga-field">
+                <label>Expected annual investment return <span class="ga-suffix">%</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaInvestmentReturn" min="-20" max="50" placeholder="7" data-key="gaInvestmentReturn">
+              </div>
+            </div>
+          </details>
+
+          <div class="ga-actions">
+            <button type="button" id="ga-calc-btn" class="btn btn--primary btn--lg">Compare Locations</button>
+            <button type="button" id="ga-swap-btn" class="btn btn--ghost">Swap A ↔ B</button>
+            <button type="button" id="ga-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="ga-errors" class="ga-errors" hidden>
+            <p style="color:var(--ga-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="ga-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <!-- Results -->
+        <div id="ga-results" class="ga-results" hidden>
+          <div class="ga-results-card">
+            <h3>Comparison Results</h3>
+
+            <div class="ga-verdict" id="ga-verdict" style="margin-bottom:1rem;"></div>
+
+            <div class="ga-result-section-title">Side-by-side comparison</div>
+            <div class="ga-table-wrap">
+              <table class="ga-table">
+                <thead>
+                  <tr>
+                    <th style="width:34%;">Metric</th>
+                    <th class="ga-numeric">Location A</th>
+                    <th class="ga-numeric">Location B</th>
+                    <th class="ga-numeric">Difference (B − A)</th>
+                  </tr>
+                </thead>
+                <tbody id="ga-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="ga-result-section-title" style="margin-top:1.5rem;">Cross-state tax breakdown</div>
+            <div id="ga-cross-state-card" class="ga-cross-state" hidden>
+              <div class="ga-cross-state-row">
+                <strong>Location A:</strong> <span id="gaCrossA"></span>
+              </div>
+              <div class="ga-cross-state-row">
+                <strong>Location B:</strong> <span id="gaCrossB"></span>
+              </div>
+            </div>
+
+            <div class="ga-result-section-title" style="margin-top:1.5rem;">Long-term wealth projection (5 / 10 / 15 / 20 years)</div>
+            <p class="ga-hint" style="margin-bottom:0.75rem;">Assumes the annual savings potential difference is invested each year at your selected return, compounded annually. End-of-year convention.</p>
+            <div class="ga-chart-panel">
+              <div id="gaChartWealth" style="width:100%;"></div>
+            </div>
+            <div class="ga-table-wrap" style="margin-top:1rem;">
+              <table class="ga-table">
+                <thead>
+                  <tr>
+                    <th class="ga-numeric">Years</th>
+                    <th class="ga-numeric">Contributions (diff)</th>
+                    <th class="ga-numeric">Compound growth (diff)</th>
+                    <th class="ga-numeric">Projected portfolio A</th>
+                    <th class="ga-numeric">Projected portfolio B</th>
+                    <th class="ga-numeric">Wealth difference</th>
+                  </tr>
+                </thead>
+                <tbody id="ga-wealth-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="ga-model-note">
+              <strong>Model notes &amp; data sources.</strong>
+              <ul style="margin:0.4rem 0 0 1.25rem; line-height:1.6;">
+                <li><strong>Federal income tax:</strong> 2026 progressive brackets and standard deduction (IRS Rev. Proc. 2025-32), Single / Married Filing Jointly. Applied to gross income less pre-tax deductions and the standard deduction.</li>
+                <li><strong>FICA / payroll tax:</strong> 2026 Social Security 6.2% up to the annual wage base, Medicare 1.45%, plus 0.9% Additional Medicare above $200,000 (single) / $250,000 (MFJ). For two earners, the Social Security wage base applies per earner.</li>
+                <li><strong>State income tax:</strong> Structured 2026 state data — no-tax states, statutory flat-rate states, and progressive estimates for major states. Clearly marked per state; overrideable manually. Non-resident work-state income prorated by days physically worked there.</li>
+                <li><strong>Cross-state rules:</strong> Reciprocal agreements (e.g. PA–NJ, IL–WI) tax 100% in the residence state. Convenience-of-Employer states (e.g. NY) may tax remote wages of out-of-state employees — flagged and toggleable. Residence state grants a credit for taxes paid to another state, capped at the residence tax on that income.</li>
+                <li><strong>Local taxes:</strong> Not treated as uniform across a state. Embedded major-city/county presets are reference estimates only; a manual local rate + flat fee override is always available.</li>
+                <li><strong>Cost of living:</strong> "Actual" uses your entered figures. "Estimate" uses standardized relative benchmarks (BEA Regional Price Parities / BLS Consumer Expenditure / Census housing-style baselines) scaled by state or metro — clearly marked <em>Est.</em> and not authoritative. "Combined" locks in your actuals and fills blanks with estimates.</li>
+                <li><strong>Long-term wealth:</strong> Annual savings potential (disposable income + pre-tax retirement + HSA + employer match) invested at your chosen return, compounded annually for 5 / 10 / 15 / 20 years.</li>
+                <li><strong>Disclaimer:</strong> All figures are local estimates for illustrative comparison, not tax or financial advice. Verify rates with your state/local tax authority and a tax professional.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Geographic Arbitrage &amp; Remote Work Calculator. Compare take-home pay, taxes, cost of living, and long-term wealth across locations. All figures are local estimates, not tax or financial advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="index.html" aria-current="page">Geo Arbitrage Calculator</a></li>
+          <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
