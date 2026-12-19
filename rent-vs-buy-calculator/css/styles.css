@@ -1,0 +1,404 @@
+/* ==========================================================================
+   Rent vs. Buy Calculator Styles
+   Client-only calculator page. Mirrors the financial freedom calculator.
+   ========================================================================== */
+
+:root {
+  /* Rent vs. Buy subdomain palette — light brick-and-mortar house theme,
+     distinct from the slate/teal homepage palette (--rl-*). Warm cream page
+     background, light terracotta panels, sharp dark warm-brown text for high
+     visibility. Kept local so other calculators are untouched. */
+  --rva-page-bg: #FBF6F1;
+  --rva-primary: #C06A4E;
+  --rva-primary-dark: #A6553E;
+  --rva-primary-light: #F0D9C5;
+  --rva-accent: #D9A441;
+  --rva-accent-ink: #8A5A2E;
+  --rva-surface: #FFFFFF;
+  --rva-line: #EADFD9;
+  --rva-ink: #4A2E1F;
+  --rva-ink-soft: #6B554A;
+  --rva-panel-ink: #4A2E1F;
+  --rva-panel-ink-soft: #6B554A;
+  --rva-chart-buy: #C06A4E;
+  --rva-chart-rent: #A67C3E;
+  --rva-success: #237A4B;
+  --rva-error: #A3261F;
+  --rva-radius: var(--radius);
+}
+
+/* Warm cream page background (house-like stucco). */
+body {
+  background: var(--rva-page-bg);
+}
+
+.section--rent-vs-buy-calculator {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.section--rent-vs-buy-calculator .container {
+  padding: 1rem 0;
+}
+
+.rva-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.rva-section {
+  background: var(--rva-primary-light);
+  border: 1px solid var(--rva-line);
+  border-radius: var(--rva-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
+  color: var(--rva-panel-ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rva-section h3 {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+  color: var(--rva-panel-ink);
+}
+
+.rva-section:hover {
+  border-color: var(--rva-accent);
+  box-shadow: 0 6px 20px -6px rgba(58, 38, 32, 0.12);
+}
+
+.rva-hint {
+  font-size: 0.86rem;
+  color: var(--rva-panel-ink-soft);
+  margin: 0 0 0.75rem;
+}
+
+.rva-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rva-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--rva-panel-ink);
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.rva-field label .rva-suffix {
+  font-weight: 400;
+  color: var(--rva-panel-ink-soft);
+  font-size: 0.85rem;
+}
+
+.rva-field input,
+.rva-field select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border: 1px solid var(--rva-line);
+  border-radius: 10px;
+  background: var(--rva-surface);
+  color: var(--rva-ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rva-field select {
+  text-align: left;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236F5A52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 12px;
+}
+
+.rva-field input::placeholder {
+  color: var(--rva-ink-soft);
+  text-align: left;
+}
+
+.rva-field input:focus {
+  outline: none;
+  border-color: var(--rva-primary);
+  box-shadow: 0 0 0 4px rgba(192, 106, 78, 0.15);
+}
+
+.rva-field input.rva-invalid {
+  border-color: #b00020;
+}
+
+.rva-field input.rva-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(176, 0, 32, 0.12);
+}
+
+.rva-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.rva-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.rva-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.rva-actions .btn {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.rva-errors {
+  background: rgba(176, 0, 32, 0.08);
+  border: 1px solid #b00020;
+  border-radius: var(--rva-radius);
+  padding: 1rem;
+  color: #b00020;
+}
+
+.rva-errors ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: #b00020;
+  font-size: 0.92rem;
+}
+
+/* ---------- Results panel ---------- */
+
+.rva-results {
+  margin-top: 2rem;
+}
+
+.rva-results-card {
+  background: var(--rva-primary-light);
+  border: 1px solid var(--rva-line);
+  border-radius: var(--rva-radius);
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
+  color: var(--rva-panel-ink);
+}
+
+.rva-results-card h3 {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  color: var(--rva-panel-ink);
+}
+
+.rva-result-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rva-panel-ink);
+  margin: 0 0 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.rva-result-group {
+  margin-bottom: 1.5rem;
+}
+
+.rva-divider {
+  border: 0;
+  border-top: 1px solid var(--rva-line);
+  margin: 1rem 0;
+}
+
+.rva-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.rva-stat {
+  background: var(--rva-surface);
+  border: 1px solid var(--rva-line);
+  border-radius: var(--rva-radius);
+  padding: 1rem;
+  text-align: center;
+}
+
+.rva-stat-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rva-ink-soft);
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+}
+
+.rva-stat-value {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--rva-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rva-model-note {
+  font-size: 0.82rem;
+  color: var(--rva-panel-ink-soft);
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Table ---------- */
+
+.rva-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  background: var(--rva-surface);
+}
+
+.rva-table th,
+.rva-table td {
+  text-align: right;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--rva-line);
+}
+
+.rva-table th {
+  font-weight: 600;
+  color: var(--rva-ink-soft);
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.rva-table td:first-child,
+.rva-table th:first-child {
+  text-align: left;
+  font-weight: 600;
+  color: var(--rva-ink);
+}
+
+.rva-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.rva-table tr.pos td:last-child {
+  color: var(--rva-success);
+}
+
+.rva-table tr.neg td:last-child {
+  color: #b00020;
+}
+
+/* ---------- Chart panel ---------- */
+
+.rva-chart-panel {
+  position: relative;
+  height: 360px;
+  background: var(--rva-surface);
+  border: 1px solid var(--rva-line);
+  border-radius: var(--rva-radius);
+  padding: 1rem;
+  overflow: visible;
+  box-shadow: 0 2px 8px -4px rgba(58, 38, 32, 0.06);
+}
+
+.rva-chart-panel svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 300px;
+}
+
+.rva-chart-panel svg .rva-line:hover {
+  stroke-width: 3;
+}
+
+.rva-chart-panel svg .rva-dot:hover {
+  r: 6;
+}
+
+/* ---------- Scoped buttons / eyebrow (distinct subdomain color) ---------- */
+
+.section--rent-vs-buy-calculator .btn--primary {
+  background: var(--rva-primary-dark);
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px -8px rgba(166, 85, 62, 0.35);
+}
+
+.section--rent-vs-buy-calculator .btn--primary:hover {
+  background: #8F4533;
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -8px rgba(166, 85, 62, 0.45);
+}
+
+.section--rent-vs-buy-calculator .btn--ghost {
+  color: var(--rva-panel-ink);
+  border: 1px solid var(--rva-panel-ink);
+}
+
+.section--rent-vs-buy-calculator .btn--ghost:hover {
+  background: rgba(42, 31, 26, 0.08);
+  border-color: var(--rva-panel-ink);
+}
+
+.section--rent-vs-buy-calculator .eyebrow {
+  color: var(--rva-accent-ink);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .rva-grid-2,
+  .rva-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .rva-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .rva-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rva-chart-panel {
+    height: 300px;
+  }
+
+  .rva-chart-panel svg {
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rva-section {
+    padding: 1.1rem;
+  }
+
+  .rva-field input,
+  .rva-field select {
+    font-size: 16px; /* prevents zoom on iOS */
+  }
+
+  .rva-chart-panel {
+    height: 260px;
+  }
+}
