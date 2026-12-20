@@ -38,6 +38,106 @@
     WI: 0.053, WY: 0.00, DC: 0.085,
   };
 
+  // ---- Approximate progressive state brackets (chart illustration only) ----
+  // Thresholds are approximate (based on recent published schedules), not tax advice.
+  // CA does not model the 1% mental-health surcharge; NY does not model local taxes or state-specific deductions.
+  const STATE_BRACKETS_APPROX = {
+    CA: {
+      single: [
+        { rate: 0.01,   min: 0,        max: 10756 },
+        { rate: 0.02,   min: 10756,    max: 25499 },
+        { rate: 0.04,   min: 25499,    max: 40245 },
+        { rate: 0.06,   min: 40245,    max: 55866 },
+        { rate: 0.08,   min: 55866,    max: 70606 },
+        { rate: 0.093,  min: 70606,    max: 360659 },
+        { rate: 0.103,  min: 360659,   max: 432787 },
+        { rate: 0.113,  min: 432787,   max: 721314 },
+        { rate: 0.123,  min: 721314,   max: 1000000 },
+        { rate: 0.133,  min: 1000000,  max: Infinity },
+      ],
+      mfj: [
+        { rate: 0.01,   min: 0,        max: 21512 },
+        { rate: 0.02,   min: 21512,    max: 50998 },
+        { rate: 0.04,   min: 50998,    max: 80490 },
+        { rate: 0.06,   min: 80490,    max: 111732 },
+        { rate: 0.08,   min: 111732,   max: 141212 },
+        { rate: 0.093,  min: 141212,   max: 721318 },
+        { rate: 0.103,  min: 721318,   max: 865574 },
+        { rate: 0.113,  min: 865574,   max: 1442628 },
+        { rate: 0.123,  min: 1442628,  max: 2000000 },
+        { rate: 0.133,  min: 2000000,  max: Infinity },
+      ],
+    },
+    NY: {
+      single: [
+        { rate: 0.04,   min: 0,         max: 8500 },
+        { rate: 0.045,  min: 8500,      max: 11700 },
+        { rate: 0.0525, min: 11700,     max: 13900 },
+        { rate: 0.055,  min: 13900,     max: 80650 },
+        { rate: 0.06,   min: 80650,     max: 215400 },
+        { rate: 0.0685, min: 215400,    max: 1077550 },
+        { rate: 0.0965, min: 1077550,   max: 5000000 },
+        { rate: 0.103,  min: 5000000,   max: 25000000 },
+        { rate: 0.109,  min: 25000000,  max: Infinity },
+      ],
+      mfj: [
+        { rate: 0.04,   min: 0,         max: 17150 },
+        { rate: 0.045,  min: 17150,     max: 23600 },
+        { rate: 0.0525, min: 23600,     max: 27900 },
+        { rate: 0.055,  min: 27900,     max: 161550 },
+        { rate: 0.06,   min: 161550,    max: 431100 },
+        { rate: 0.0685, min: 431100,    max: 2155100 },
+        { rate: 0.0965, min: 2155100,   max: 5000000 },
+        { rate: 0.103,  min: 5000000,   max: 25000000 },
+        { rate: 0.109,  min: 25000000,  max: Infinity },
+      ],
+    },
+  };
+
+  const STATE_BRACKET_COLORS = [
+    '#fff4e6', '#ffe4c7', '#ffd1a3', '#fbbd7d', '#f5a85a',
+    '#ec923c', '#df7b24', '#c96518', '#a94f12', '#7d390d',
+  ];
+
+  const STATE_NAMES = {
+    AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
+    CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho',
+    IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
+    ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi',
+    MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+    NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
+    OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+    TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+    WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', DC: 'District of Columbia',
+  };
+
+  // Return the progressive bracket schedule for a state, or a single flat-rate bracket
+  // using STATE_TAX_RATES for states without progressive data.
+  const getStateBrackets = (state, filingStatus) => {
+    const prog = STATE_BRACKETS_APPROX[state]?.[filingStatus];
+    if (prog) return prog;
+    const rate = STATE_TAX_RATES[state] || 0;
+    return [{ rate, min: 0, max: Infinity }];
+  };
+
+  // Find the bracket containing income within an arbitrary bracket array.
+  // Mirrors findBracket boundary behavior (income > min && income <= max).
+  const findBracketIn = (brackets, income) => {
+    if (!brackets || brackets.length === 0) return { rate: 0, min: 0, max: Infinity };
+    for (const b of brackets) {
+      if (income > b.min && income <= b.max) return b;
+      if (income === 0) return brackets[0];
+    }
+    return brackets[brackets.length - 1];
+  };
+
+  // Format a state tax rate preserving up to two decimals (e.g. 9.3%, 5.25%, 4.95%).
+  const formatRate = (rate) => {
+    const pct = rate * 100;
+    const rounded = Math.round(pct * 100) / 100;
+    return rounded % 1 === 0 ? String(rounded) + '%' : rounded.toFixed(2) + '%';
+  };
+
   const STORAGE_KEY = 'roth_conversion_ladder.inputs.v1';
 
   // ---- Field descriptors ----
@@ -63,7 +163,9 @@
   const RES = {
     taxableIncome: $('#rcl-res-taxableIncome'),
     currentBracket: $('#rcl-res-currentBracket'),
+    currentStateBracket: $('#rcl-res-currentStateBracket'),
     bracketRoom: $('#rcl-res-bracketRoom'),
+    stateRoom: $('#rcl-res-stateRoom'),
     nextBracket: $('#rcl-res-nextBracket'),
     annualConversion: $('#rcl-res-annualConversion'),
     taxPerConversion: $('#rcl-res-taxPerConversion'),
@@ -71,6 +173,8 @@
     firstPenaltyFree: $('#rcl-res-firstPenaltyFree'),
     ladderTable: $('#rclLadderTable'),
     bracketBars: $('#rclBracketBars'),
+    stateBracketBars: $('#rclStateBracketBars'),
+    stateBracketEmpty: $('#rclStateBracketEmpty'),
   };
 
   // ---- Helpers ----
@@ -262,7 +366,7 @@
     } catch (_) {}
   };
 
-  const renderBars = (taxableIncome, bracketRoom, filingStatus) => {
+  const renderBars = (taxableIncome, bracketRoom, filingStatus, sharedMaxX) => {
     const brackets = FED_BRACKETS_2026[filingStatus] || FED_BRACKETS_2026.mfj;
     const container = RES.bracketBars;
     if (!container) return;
@@ -279,7 +383,9 @@
     // proportional to the panel and never blasts off to the right. For the top
     // bracket (Infinity max) give enough headroom that the income marker stays on-panel.
     let maxX;
-    if (currentBracket.max === Infinity) {
+    if (sharedMaxX) {
+      maxX = sharedMaxX;
+    } else if (currentBracket.max === Infinity) {
       maxX = Math.max(currentBracket.min * 1.5, taxableIncome * 1.1);
     } else {
       maxX = currentBracket.max;
@@ -346,25 +452,7 @@
 
     const incomePct = Math.min(100, (taxableIncome / maxX) * 100);
 
-    // ---- Row 1: income label (topmost) ----
-    const incomeWrap = document.createElement('div');
-    incomeWrap.style.position = 'relative';
-    incomeWrap.style.height = '24px';
-    const incomeLabel = document.createElement('div');
-    incomeLabel.className = 'rcl-bracket-income';
-    incomeLabel.style.position = 'absolute';
-    incomeLabel.style.left = incomePct + '%';
-    incomeLabel.style.transform = 'translateX(-50%)';
-    incomeLabel.style.top = '0';
-    incomeLabel.style.fontSize = '0.78rem';
-    incomeLabel.style.fontWeight = '700';
-    incomeLabel.style.color = 'var(--rl-primary)';
-    incomeLabel.style.whiteSpace = 'nowrap';
-    incomeLabel.textContent = 'Your income: ' + money(taxableIncome);
-    incomeWrap.appendChild(incomeLabel);
-    container.appendChild(incomeWrap);
-
-    // ---- Row 2: bracket percents, one per bar centered over its band ----
+    // ---- Row 1: bracket percents, one per bar centered over its band ----
     const percentsWrap = document.createElement('div');
     percentsWrap.style.position = 'relative';
     percentsWrap.style.height = '20px';
@@ -382,7 +470,7 @@
     }
     container.appendChild(percentsWrap);
 
-    // ---- Row 3: the bar graph itself (wrapped, contained) ----
+    // ---- Row 2: the bar graph itself (wrapped, contained) ----
     const barsWrap = document.createElement('div');
     barsWrap.className = 'rcl-bracket-bars';
     barsWrap.style.display = 'flex';
@@ -421,7 +509,7 @@
     }
     container.appendChild(barsWrap);
 
-    // ---- Row 4: numerical cutoffs at each bracket boundary ----
+    // ---- Row 3: numerical cutoffs at each bracket boundary ----
     const cutoffsWrap = document.createElement('div');
     cutoffsWrap.style.position = 'relative';
     cutoffsWrap.style.height = '20px';
@@ -443,19 +531,11 @@
       cutoff.textContent = money(b.max);
       cutoffsWrap.appendChild(cutoff);
 
-      const rect = cutoff.getBoundingClientRect();
-      const cr = cutoffsWrap.getBoundingClientRect();
-      const leftPx = rect.left - cr.left;
-      const rightPx = rect.right - cr.left;
-      if (cutoffs.length > 0 && leftPx < cutoffs[cutoffs.length - 1].rightPx + 8) {
-        cutoffsWrap.removeChild(cutoff);
-        continue;
-      }
-      cutoffs.push({ el: cutoff, leftPx, rightPx });
+      cutoffs.push({ el: cutoff, leftPx: 0, rightPx: 0 });
     }
     container.appendChild(cutoffsWrap);
 
-    // ---- Row 5: income marker triangle underneath the bar ----
+    // ---- Row 4: income marker triangle + income label underneath the bar ----
     const markerWrap = document.createElement('div');
     markerWrap.style.position = 'relative';
     markerWrap.style.height = '26px';
@@ -471,6 +551,247 @@
     marker.style.borderTop = '10px solid var(--rl-primary)';
     markerWrap.appendChild(marker);
     container.appendChild(markerWrap);
+
+    // Income label sits below the bar, aligned with the income marker.
+    const incomeLabelWrap = document.createElement('div');
+    incomeLabelWrap.style.position = 'relative';
+    incomeLabelWrap.style.height = '22px';
+    const incomeLabel = document.createElement('div');
+    incomeLabel.className = 'rcl-bracket-income';
+    incomeLabel.style.position = 'absolute';
+    incomeLabel.style.left = incomePct + '%';
+    incomeLabel.style.transform = 'translateX(-50%)';
+    incomeLabel.style.top = '0';
+    incomeLabel.style.fontSize = '0.78rem';
+    incomeLabel.style.fontWeight = '700';
+    incomeLabel.style.color = 'var(--rl-primary)';
+    incomeLabel.style.whiteSpace = 'nowrap';
+    incomeLabel.textContent = 'Your income: ' + money(taxableIncome);
+    incomeLabelWrap.appendChild(incomeLabel);
+    container.appendChild(incomeLabelWrap);
+  };
+
+  // ---- State bracket chart ----
+  const renderStateBars = (stateTaxableIncome, conversionRoom, state, filingStatus, sharedMaxX) => {
+    const brackets = getStateBrackets(state, filingStatus);
+    const container = RES.stateBracketBars;
+    const empty = RES.stateBracketEmpty;
+    if (!container) return;
+
+    const stateName = STATE_NAMES[state] || state;
+    const isFlatOrZero = brackets.length === 1 && brackets[0].max === Infinity;
+    const rate = brackets[0].rate;
+
+    container.innerHTML = '';
+    container.style.position = 'relative';
+    container.style.overflow = 'visible';
+    container.style.display = 'flex';
+    container.style.flexDirection = 'column';
+    container.style.alignItems = 'stretch';
+    container.style.height = 'auto';
+    container.style.marginTop = '0.75rem';
+
+    // Zero-tax state: no brackets to show.
+    if (isFlatOrZero && rate === 0) {
+      empty.textContent = stateName + ' has no state income tax, so there is no state bracket room to track.';
+      empty.style.display = 'block';
+      return;
+    }
+
+    // Flat-rate state: one bracket, no step-up; show flat message, no bar chart.
+    if (isFlatOrZero && rate > 0) {
+      empty.textContent = stateName + ' has a flat ' + formatRate(rate) + ' state income tax, so there is no state bracket step-up (room is unlimited).';
+      empty.style.display = 'block';
+      return;
+    }
+
+    // Progressive state: draw the bracket chart.
+    empty.style.display = 'none';
+
+    const currentBracket = findBracketIn(brackets, stateTaxableIncome);
+
+    // Use shared maxX so the state bar spans the same monetary range as the federal bar.
+    let maxX;
+    if (sharedMaxX) {
+      maxX = sharedMaxX;
+    } else if (currentBracket.max === Infinity) {
+      maxX = Math.max(currentBracket.min * 1.5, stateTaxableIncome * 1.1, 1);
+    } else {
+      maxX = currentBracket.max;
+    }
+
+    const barInfos = [];
+    let cumulative = 0;
+    for (let bi = 0; bi < brackets.length; bi += 1) {
+      const b = brackets[bi];
+      if (b.min >= maxX) break;
+      const bracketWidth = Math.min(b.max, maxX) - b.min;
+      if (bracketWidth <= 0) continue;
+      const pctWidth = (bracketWidth / maxX) * 100;
+      const pctLeft = (cumulative / maxX) * 100;
+
+      const bar = document.createElement('div');
+      bar.className = 'rcl-bracket-bar';
+      bar.style.flex = `0 0 ${pctWidth}%`;
+      bar.style.position = 'relative';
+
+      const fill = document.createElement('div');
+      fill.className = 'rcl-bracket-bar-fill';
+      fill.style.background = STATE_BRACKET_COLORS[bi % STATE_BRACKET_COLORS.length];
+      fill.style.width = '100%';
+      bar.appendChild(fill);
+
+      // Shade conversion room if it falls in this bracket
+      const roomStart = Math.max(stateTaxableIncome, b.min);
+      const roomEnd = b.max === Infinity ? maxX : Math.min(stateTaxableIncome + conversionRoom, b.max);
+      if (roomEnd > roomStart) {
+        const roomPctLeft = ((roomStart - b.min) / bracketWidth) * 100;
+        const roomPctWidth = ((roomEnd - roomStart) / bracketWidth) * 100;
+        const roomShade = document.createElement('div');
+        roomShade.className = 'rcl-bracket-room rcl-state-room';
+        roomShade.style.left = roomPctLeft + '%';
+        roomShade.style.width = roomPctWidth + '%';
+        bar.appendChild(roomShade);
+
+        const roomAmount = roomEnd - roomStart;
+        const nextBracket = brackets[bi + 1];
+        if (roomAmount > 500 && roomPctWidth > 22 && nextBracket) {
+          const gapLabel = document.createElement('div');
+          gapLabel.className = 'rcl-bracket-gap';
+          gapLabel.style.position = 'absolute';
+          gapLabel.style.left = '50%';
+          gapLabel.style.top = '45%';
+          gapLabel.style.transform = 'translate(-50%, -50%)';
+          gapLabel.style.fontSize = '0.7rem';
+          gapLabel.style.fontWeight = '700';
+          gapLabel.style.color = '#7d390d';
+          gapLabel.style.whiteSpace = 'nowrap';
+          gapLabel.textContent = '+ ' + money(roomAmount) + ' → ' + formatRate(nextBracket.rate);
+          roomShade.appendChild(gapLabel);
+        }
+      }
+
+      barInfos.push({ b, pctLeft, pctWidth });
+      cumulative += bracketWidth;
+    }
+
+    const incomePct = Math.min(100, (stateTaxableIncome / maxX) * 100);
+
+    // ---- Row 1: bracket percents ----
+    const percentsWrap = document.createElement('div');
+    percentsWrap.style.position = 'relative';
+    percentsWrap.style.height = '20px';
+    for (const info of barInfos) {
+      const pctLabel = document.createElement('div');
+      pctLabel.style.position = 'absolute';
+      pctLabel.style.left = (info.pctLeft + info.pctWidth / 2) + '%';
+      pctLabel.style.transform = 'translateX(-50%)';
+      pctLabel.style.top = '0';
+      pctLabel.style.fontSize = '0.7rem';
+      pctLabel.style.color = '#6b7a87';
+      pctLabel.style.whiteSpace = 'nowrap';
+      pctLabel.textContent = formatRate(info.b.rate);
+      percentsWrap.appendChild(pctLabel);
+    }
+    container.appendChild(percentsWrap);
+
+    // ---- Row 2: the bar graph itself ----
+    const barsWrap = document.createElement('div');
+    barsWrap.className = 'rcl-bracket-bars';
+    barsWrap.style.display = 'flex';
+    barsWrap.style.height = '44px';
+    barsWrap.style.borderRadius = '6px';
+    barsWrap.style.overflow = 'hidden';
+    barsWrap.style.border = '1px solid var(--rl-line)';
+    for (let bi = 0; bi < barInfos.length; bi += 1) {
+      const b = barInfos[bi].b;
+      const bracketWidth = Math.min(b.max, maxX) - b.min;
+      const pctWidth = (bracketWidth / maxX) * 100;
+      const bar = document.createElement('div');
+      bar.className = 'rcl-bracket-bar';
+      bar.style.flex = `0 0 ${pctWidth}%`;
+      bar.style.position = 'relative';
+
+      const fill = document.createElement('div');
+      fill.className = 'rcl-bracket-bar-fill';
+      fill.style.background = STATE_BRACKET_COLORS[bi % STATE_BRACKET_COLORS.length];
+      fill.style.width = '100%';
+      bar.appendChild(fill);
+
+      const roomStart = Math.max(stateTaxableIncome, b.min);
+      const roomEnd = b.max === Infinity ? maxX : Math.min(stateTaxableIncome + conversionRoom, b.max);
+      if (roomEnd > roomStart) {
+        const roomPctLeft = ((roomStart - b.min) / bracketWidth) * 100;
+        const roomPctWidth = ((roomEnd - roomStart) / bracketWidth) * 100;
+        const roomShade = document.createElement('div');
+        roomShade.className = 'rcl-bracket-room rcl-state-room';
+        roomShade.style.left = roomPctLeft + '%';
+        roomShade.style.width = roomPctWidth + '%';
+        bar.appendChild(roomShade);
+      }
+      barsWrap.appendChild(bar);
+    }
+    container.appendChild(barsWrap);
+
+    // ---- Row 3: numerical cutoffs at each bracket boundary ----
+    const cutoffsWrap = document.createElement('div');
+    cutoffsWrap.style.position = 'relative';
+    cutoffsWrap.style.height = '20px';
+    const cutoffs = [];
+    for (const info of barInfos) {
+      const b = info.b;
+      if (b.max === Infinity || b.max >= maxX) continue;
+      const boundaryPct = (b.max / maxX) * 100;
+      const cutoff = document.createElement('div');
+      cutoff.className = 'rcl-bracket-cutoff';
+      cutoff.style.position = 'absolute';
+      cutoff.style.left = boundaryPct + '%';
+      cutoff.style.transform = 'translateX(-50%)';
+      cutoff.style.top = '0';
+      cutoff.style.fontSize = '0.72rem';
+      cutoff.style.color = 'var(--rl-ink-soft)';
+      cutoff.style.fontWeight = '600';
+      cutoff.style.whiteSpace = 'nowrap';
+      cutoff.textContent = money(b.max);
+      cutoffsWrap.appendChild(cutoff);
+
+      cutoffs.push({ el: cutoff, leftPx: 0, rightPx: 0 });
+    }
+    container.appendChild(cutoffsWrap);
+
+    // ---- Row 4: state income marker triangle + label underneath the bar ----
+    const markerWrap = document.createElement('div');
+    markerWrap.style.position = 'relative';
+    markerWrap.style.height = '26px';
+    const marker = document.createElement('div');
+    marker.style.position = 'absolute';
+    marker.style.top = '0';
+    marker.style.left = incomePct + '%';
+    marker.style.transform = 'translateX(-50%)';
+    marker.style.width = '0';
+    marker.style.height = '0';
+    marker.style.borderLeft = '6px solid transparent';
+    marker.style.borderRight = '6px solid transparent';
+    marker.style.borderTop = '10px solid var(--rcl-state-accent, #b45309)';
+    markerWrap.appendChild(marker);
+    container.appendChild(markerWrap);
+
+    const incomeLabelWrap = document.createElement('div');
+    incomeLabelWrap.style.position = 'relative';
+    incomeLabelWrap.style.height = '22px';
+    const incomeLabel = document.createElement('div');
+    incomeLabel.className = 'rcl-bracket-income';
+    incomeLabel.style.position = 'absolute';
+    incomeLabel.style.left = incomePct + '%';
+    incomeLabel.style.transform = 'translateX(-50%)';
+    incomeLabel.style.top = '0';
+    incomeLabel.style.fontSize = '0.78rem';
+    incomeLabel.style.fontWeight = '700';
+    incomeLabel.style.color = 'var(--rcl-state-accent, #b45309)';
+    incomeLabel.style.whiteSpace = 'nowrap';
+    incomeLabel.textContent = 'State taxable income: ' + money(stateTaxableIncome);
+    incomeLabelWrap.appendChild(incomeLabel);
+    container.appendChild(incomeLabelWrap);
   };
 
   const renderResult = (result, inputs) => {
@@ -487,8 +808,32 @@
     RES.effectiveRate.textContent = pct(result.effectiveRate);
     RES.firstPenaltyFree.textContent = result.firstPenaltyFree ? 'Year ' + result.firstPenaltyFree : '—';
 
-    // Bracket bars
-    renderBars(result.taxableIncome, result.bracketRoom, inputs.filingStatus);
+    // Bracket bars — compute a shared horizontal scale so federal and state bars
+    // span the same monetary range and can be compared side by side.
+    const fedBracket = result.currentBracket;
+    const fedMaxX = fedBracket.max === Infinity
+      ? Math.max(fedBracket.min * 1.5, result.taxableIncome * 1.1)
+      : fedBracket.max;
+
+    const stateBrackets = getStateBrackets(inputs.state, inputs.filingStatus);
+    const stateBracket = findBracketIn(stateBrackets, result.taxableIncome);
+    const stateMaxX = stateBracket.max === Infinity
+      ? Math.max(stateBracket.min * 1.5, result.taxableIncome * 1.1, 1)
+      : stateBracket.max;
+
+    const sharedMaxX = Math.max(fedMaxX, stateMaxX);
+
+    const stateRoom = stateBracket.max === Infinity
+      ? Infinity
+      : Math.max(0, stateBracket.max - result.taxableIncome);
+
+    // State bracket stats (shown alongside federal stats in same row)
+    RES.currentStateBracket.textContent = stateBracket.rate ? (Math.round(stateBracket.rate * 10000) / 100) + '% bracket' +
+      (stateBracket.max === Infinity ? ' (top)' : (' ($' + stateBracket.max.toLocaleString() + ')')) : '—';
+    RES.stateRoom.textContent = stateRoom === Infinity ? 'Unlimited (top bracket)' : money(stateRoom);
+
+    renderBars(result.taxableIncome, result.bracketRoom, inputs.filingStatus, sharedMaxX);
+    renderStateBars(result.taxableIncome, stateRoom, inputs.state, inputs.filingStatus, sharedMaxX);
 
     // Ladder table
     const rows = result.schedule.map((s) => `
