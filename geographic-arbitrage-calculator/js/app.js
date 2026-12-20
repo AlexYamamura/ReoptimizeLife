@@ -370,6 +370,10 @@
 
   const STORAGE_KEY = 'geographic_arbitrage.inputs.v1';
 
+  // Persisted chart state
+  let lastResult = null;
+  const hiddenLocations = new Set();
+
   // =========================================================================
   // Field descriptors (keys match the `name` attributes in index.html).
   // Per-location fields are prefixed a_ / b_.
@@ -1191,15 +1195,18 @@
         if (d < -5) return 'ga-diff-negative';
         return '';
       };
+      const valClass = (v) => v < 0 ? 'ga-val-negative' : v > 0 ? 'ga-val-positive' : '';
+      const rowClass = (row) => (row.bold || row.highlight) ? 'ga-row-highlight' : '';
 
       tbody.innerHTML = rows.map((row) => {
         const dClass = diffClass(row.d);
         const dText = row.d === 0 ? '—' : (row.d > 0 ? '+' : '') + fmt(row.d, row.kind);
+        const rClass = rowClass(row);
         return `
-          <tr>
+          <tr class="${rClass}">
             <td>${row.label}${row.note ? ' <span style="font-weight:400;font-size:0.8rem;color:var(--ga-ink-soft);display:block;margin-top:2px;">' + row.note + '</span>' : ''}</td>
-            <td class="ga-numeric">${fmt(row.a, row.kind)}</td>
-            <td class="ga-numeric">${fmt(row.b, row.kind)}</td>
+            <td class="ga-numeric ${valClass(row.a)}">${fmt(row.a, row.kind)}</td>
+            <td class="ga-numeric ${valClass(row.b)}">${fmt(row.b, row.kind)}</td>
             <td class="ga-numeric ${dClass}">${dText}</td>
           </tr>
         `;
@@ -1223,7 +1230,7 @@
     }
 
     // Wealth chart
-    renderChart(result.projA, result.projB, result.wealthSnapshots, result.investmentReturn);
+    renderChart(result.projA, result.projB, result.wealthSnapshots, result.investmentReturn, hiddenLocations);
 
     // Wealth milestone table
     const wtbody = $('ga-wealth-table-body');
@@ -1241,7 +1248,7 @@
     }
   };
 
-  const renderChart = (projA, projB, snapshots, r) => {
+  const renderChart = (projA, projB, snapshots, r, hiddenLocations) => {
     try {
       const container = $('gaChartWealth');
       if (!container) return;
@@ -1252,8 +1259,14 @@
       const chartH = svgHeight - margin.top - margin.bottom;
 
       const years = projA.map(d => d.year);
-      const maxPortfolio = Math.max(...projA.map(d => d.portfolio), ...projB.map(d => d.portfolio));
+      const visibleProjs = [];
+      if (!hiddenLocations.has('a')) visibleProjs.push(...projA.map(d => d.portfolio));
+      if (!hiddenLocations.has('b')) visibleProjs.push(...projB.map(d => d.portfolio));
+      const maxPortfolio = visibleProjs.length > 0 ? Math.max(...visibleProjs) : 100000;
+      const minPortfolio = visibleProjs.length > 0 ? Math.min(...visibleProjs) : 0;
       const yMaxVal = maxPortfolio > 0 ? maxPortfolio : 100000;
+      const yMinVal = minPortfolio < 0 ? minPortfolio : 0;
+      const yRange = yMaxVal - yMinVal;
 
       const svgNS = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(svgNS, 'svg');
@@ -1273,16 +1286,17 @@
       // Grid
       const gridCount = 5;
       for (let i = 0; i <= gridCount; i++) {
-        const y = margin.top + chartH - (i / gridCount) * chartH;
-        const val = (i / gridCount) * yMaxVal;
+        const frac = i / gridCount;
+        const y = margin.top + chartH - frac * chartH;
+        const val = yMinVal + frac * yRange;
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('x1', margin.left); line.setAttribute('y1', y);
         line.setAttribute('x2', margin.left + chartW); line.setAttribute('y2', y);
-        line.setAttribute('stroke', '#e4dcd0'); line.setAttribute('stroke-width', '1');
+        line.setAttribute('stroke', val === 0 ? '#b9c4c2' : '#e4dcd0'); line.setAttribute('stroke-width', val === 0 ? '1.5' : '1');
         svg.appendChild(line);
         const label = document.createElementNS(svgNS, 'text');
         label.setAttribute('x', margin.left - 8); label.setAttribute('y', y + 4);
-        label.setAttribute('text-anchor', 'end'); label.setAttribute('fill', '#5c625c'); label.setAttribute('font-size', '10');
+        label.setAttribute('text-anchor', 'end'); label.setAttribute('fill', val === 0 ? '#5c625c' : '#5c625c'); label.setAttribute('font-size', '10');
         label.textContent = val >= 1000000 ? '$' + (val / 1000000).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'M' : '$' + Math.round(val / 1000).toLocaleString() + 'k';
         svg.appendChild(label);
       }
@@ -1321,46 +1335,89 @@
         const points = [];
         proj.forEach((d, idx) => {
           const x = margin.left + (idx / Math.max(1, years.length - 1)) * chartW;
-          const y = margin.top + chartH - (d.portfolio / yMaxVal) * chartH;
+          const y = margin.top + chartH - ((d.portfolio - yMinVal) / yRange) * chartH;
           points.push(x + ',' + y);
           const dot = document.createElementNS(svgNS, 'circle');
-          dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '3');
-          dot.setAttribute('fill', color); dot.setAttribute('opacity', '0.7');
-          const t = document.createElementNS(svgNS, 'title');
-          t.textContent = 'Year ' + d.year + '\n' + labelName + ': $' + Math.round(d.portfolio).toLocaleString() + '\nContributions: $' + Math.round(d.contributions).toLocaleString() + '\nGrowth: $' + Math.round(d.growth).toLocaleString();
-          dot.appendChild(t);
+          dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '6');
+          dot.setAttribute('fill', color); dot.setAttribute('opacity', '0.8');
+          dot.style.cursor = 'pointer';
+          dot.dataset.year = d.year;
+          dot.dataset.location = labelName;
+          dot.dataset.portfolio = Math.round(d.portfolio).toLocaleString();
+          dot.dataset.contributions = Math.round(d.contributions).toLocaleString();
+          dot.dataset.growth = Math.round(d.growth).toLocaleString();
+          dot.addEventListener('mouseover', (e) => {
+            tooltip.textContent = 'Year ' + d.year + '\n' + labelName + ': $' + Math.round(d.portfolio).toLocaleString() + '\nContributions: $' + Math.round(d.contributions).toLocaleString() + '\nGrowth: $' + Math.round(d.growth).toLocaleString();
+            tooltip.style.display = 'block';
+            dot.setAttribute('r', '8');
+            dot.setAttribute('opacity', '1');
+          });
+          dot.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            tooltip.style.left = (e.clientX - rect.left + 12) + 'px';
+            tooltip.style.top = (e.clientY - rect.top - 44) + 'px';
+          });
+          dot.addEventListener('mouseout', () => {
+            tooltip.style.display = 'none';
+            dot.setAttribute('r', '6');
+            dot.setAttribute('opacity', '0.8');
+          });
           svg.appendChild(dot);
         });
         const polyline = document.createElementNS(svgNS, 'polyline');
         polyline.setAttribute('points', points.join(' '));
-        polyline.setAttribute('fill', 'none'); polyline.setAttribute('stroke', color); polyline.setAttribute('stroke-width', '2.5');
+        polyline.setAttribute('fill', 'none'); polyline.setAttribute('stroke', color); polyline.setAttribute('stroke-width', '2.5'); polyline.setAttribute('stroke-opacity', '0.85');
         svg.appendChild(polyline);
       };
 
-      lineFor(projA, 'var(--ga-primary)', 'Location A');
-      lineFor(projB, 'var(--ga-accent)', 'Location B');
+      if (!hiddenLocations.has('a')) lineFor(projA, 'var(--ga-primary)', 'Location A');
+      if (!hiddenLocations.has('b')) lineFor(projB, 'var(--ga-accent)', 'Location B');
 
       container.innerHTML = '';
       container.appendChild(svg);
 
+      container.style.position = 'relative';
+      const tooltip = document.createElement('div');
+      tooltip.style.cssText = 'position:absolute;pointer-events:none;padding:6px 8px;background:#292d29;color:#fff;font-size:11px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.15);white-space:pre-line;display:none;z-index:10;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+      container.appendChild(tooltip);
+
       const legendDiv = document.createElement('div');
       legendDiv.style.cssText = 'display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:11px; justify-content:center;';
       const items = [
-        { label: 'Location A projected portfolio', color: 'var(--ga-primary)' },
-        { label: 'Location B projected portfolio', color: 'var(--ga-accent)' },
+        { label: 'Location A projected portfolio', color: 'var(--ga-primary)', key: 'a' },
+        { label: 'Location B projected portfolio', color: 'var(--ga-accent)', key: 'b' },
       ];
       for (const item of items) {
         const itemDiv = document.createElement('div');
-        itemDiv.style.cssText = 'display:flex; align-items:center; gap:6px; white-space:nowrap; cursor:default;';
+        itemDiv.style.cssText = 'display:flex; align-items:center; gap:6px; white-space:nowrap; cursor:pointer;';
         const swatch = document.createElement('div');
         swatch.style.cssText = 'width:14px; height:14px; border:2px solid ' + item.color + ';';
         itemDiv.appendChild(swatch);
         const text = document.createElement('span');
-        text.textContent = item.label; text.style.color = '#292d29';
+        text.textContent = item.label;
+        text.style.color = hiddenLocations.has(item.key) ? '#999999' : '#292d29';
         itemDiv.appendChild(text);
+        itemDiv.title = 'Click to toggle ' + item.label;
+        itemDiv.addEventListener('click', () => {
+          if (hiddenLocations.has(item.key)) hiddenLocations.delete(item.key);
+          else hiddenLocations.add(item.key);
+          text.style.color = hiddenLocations.has(item.key) ? '#999999' : '#292d29';
+          if (lastResult) renderChart(lastResult.projA, lastResult.projB, lastResult.wealthSnapshots, lastResult.investmentReturn, hiddenLocations);
+        });
         legendDiv.appendChild(itemDiv);
       }
       container.appendChild(legendDiv);
+
+      // When both projections are identical and both locations visible,
+      // Location A sits directly underneath Location B. Explain why only one line is visible.
+      const bothVisible = !hiddenLocations.has('a') && !hiddenLocations.has('b');
+      const identical = bothVisible && snapshots.every(s => s.wealthDiff === 0);
+      if (identical) {
+        const info = document.createElement('div');
+        info.style.cssText = 'margin-top:6px;font-size:11px;color:var(--ga-ink-soft);text-align:center;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+        info.textContent = 'Location A and Location B projections are identical — Location A\u2019s line is directly underneath Location B. Adjust Location B\u2019s compensation or salary to see them diverge.';
+        container.appendChild(info);
+      }
     } catch (err) {
       console.error('renderChart failed:', err);
       try { const container = $('gaChartWealth'); if (container) container.innerHTML = '<p style="color:var(--ga-ink-soft);text-align:center;padding:2rem;font-family:Inter,sans-serif;">Chart failed to render. <a href="#" onclick="location.reload()" style="color:var(--ga-primary);text-decoration:underline;">Refresh page</a></p>'; } catch (_) {}
@@ -1550,6 +1607,7 @@
       const out = calculate(allRaw());
       if (!out.ok) { renderErrors(out.errors); return; }
       saveInputs(out.inputs);
+      lastResult = out.result;
       renderResult(out.result, out.inputs);
     } catch (err) {
       console.error('doCalculate failed:', err);
@@ -1575,6 +1633,7 @@
         }
       }
       clearErrors();
+      hiddenLocations.clear();
       const resultsBox = $('ga-results');
       if (resultsBox) resultsBox.hidden = true;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
@@ -1616,12 +1675,14 @@
       toggleHourly();
     }
 
-    // Shared compensation toggle shows/hides Location B compensation block
+    // Shared compensation toggle shows/hides Location B compensation column
     const sharedCompSel = document.querySelector('[name="gaSharedComp"]');
-    const bCompBlock = $('gaBCompBlock');
+    const bCompCol = $('gaBCompColumn');
+    const compGrid = $('gaCompCompareGrid');
     const toggleSharedComp = () => {
       const show = sharedCompSel && sharedCompSel.value === 'separate';
-      if (bCompBlock) bCompBlock.style.display = show ? '' : 'none';
+      if (bCompCol) bCompCol.style.display = show ? '' : 'none';
+      if (compGrid) compGrid.classList.toggle('ga-comp-both', show);
     };
     if (sharedCompSel) {
       sharedCompSel.addEventListener('change', toggleSharedComp);

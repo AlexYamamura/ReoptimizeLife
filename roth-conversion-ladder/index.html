@@ -29,9 +29,15 @@
       </a>
       <nav class="site-nav" role="navigation" aria-label="Primary">
         <a href="../index.html">Home</a>
-        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
-        <a href="../geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a>
-        <a href="index.html" aria-current="page">Roth Conversion Ladder</a>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="calculatorsMenu">Planning Tools <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="calculatorsMenu">
+            <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+            <li><a href="../geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a></li>
+            <li><a href="../rent-vs-buy-calculator/">Rent vs. Buy Calculator</a></li>
+            <li><a href="index.html" aria-current="page">Roth Conversion Ladder</a></li>
+          </ul>
+        </div>
       </nav>
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -40,6 +46,8 @@
     <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
       <a href="../index.html">Home</a>
       <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="../geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a>
+      <a href="../rent-vs-buy-calculator/">Rent vs. Buy Calculator</a>
       <a href="index.html" aria-current="page">Roth Conversion Ladder</a>
     </nav>
   </header>
@@ -209,6 +217,32 @@
         const expanded = toggle.getAttribute('aria-expanded') === 'true';
         toggle.setAttribute('aria-expanded', String(!expanded));
         mobileNav.hidden = expanded;
+      });
+    }
+
+    // Calculators dropdown (desktop)
+    const dropdownTrigger = document.querySelector('.nav-dropdown-trigger');
+    const dropdownMenu = document.getElementById('calculatorsMenu');
+    if (dropdownTrigger && dropdownMenu) {
+      dropdownTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const expanded = dropdownTrigger.getAttribute('aria-expanded') === 'true';
+        dropdownTrigger.setAttribute('aria-expanded', String(!expanded));
+        dropdownMenu.classList.toggle('nav-dropdown-menu--closed');
+      });
+
+      dropdownMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          dropdownTrigger.setAttribute('aria-expanded', 'false');
+          dropdownMenu.classList.add('nav-dropdown-menu--closed');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdownTrigger.contains(e.target) && !dropdownMenu.contains(e.target)) {
+          dropdownTrigger.setAttribute('aria-expanded', 'false');
+          dropdownMenu.classList.add('nav-dropdown-menu--closed');
+        }
       });
     }
 
