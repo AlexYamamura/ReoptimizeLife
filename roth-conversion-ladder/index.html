@@ -150,13 +150,16 @@
               </div>
             </div>
 
-            <div class="rcl-bracket-chart" style="margin-top:1rem;">
-              <div style="font-size:0.85rem;color:var(--rl-ink-soft); font-weight:600; margin-bottom:0.25rem;">Federal</div>
-              <div class="rcl-bracket-bars" id="rclBracketBars"></div>
-              <div style="font-size:0.85rem;color:var(--rl-ink-soft); font-weight:600; margin-top:0.75rem; margin-bottom:0.25rem;">State</div>
-              <div class="rcl-bracket-bars" id="rclStateBracketBars"></div>
-              <p class="rcl-state-empty" id="rclStateBracketEmpty" hidden></p>
-              <p class="rcl-hint" style="margin-top:0.5rem;">Each colored band is a tax bracket. The shaded band shows conversion room before your marginal rate steps up — green is federal, amber is state. Both bars share the same horizontal scale so you can compare room side by side.</p>
+            <div class="rcl-bracket-combo" style="margin-top:1rem; display:flex; gap:1rem; align-items:flex-start;">
+              <div style="flex:1;">
+                <div style="font-size:0.85rem;color:var(--rl-ink-soft); font-weight:600; margin-bottom:0.25rem;">Federal</div>
+                <div class="rcl-bracket-bars" id="rclBracketBars"></div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:0.85rem;color:var(--rl-ink-soft); font-weight:600; margin-bottom:0.25rem;">State</div>
+                <div class="rcl-bracket-bars" id="rclStateBracketBars"></div>
+                <p class="rcl-state-empty" id="rclStateBracketEmpty" hidden></p>
+              </div>
             </div>
 
             <div class="rcl-note-card" style="margin-top:1rem;">
@@ -266,6 +269,7 @@
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
   </script>
+  <script src="../js/us-states.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
