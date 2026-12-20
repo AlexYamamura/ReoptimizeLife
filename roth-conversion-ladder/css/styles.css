@@ -221,7 +221,7 @@
 
 .rcl-bracket-bars {
   display: flex;
-  height: 20px;
+  height: 44px;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid var(--rl-line);
@@ -269,12 +269,15 @@ table.rcl-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.92rem;
+  background: var(--rcl-surface);
+  border: 1px solid var(--rcl-line);
 }
 
 table.rcl-table th {
   text-align: left;
   padding: 0.5rem 0.75rem;
-  border-bottom: 2px solid var(--rl-line);
+  border-bottom: 2px solid var(--rcl-line);
+  border-right: 1px solid var(--rcl-line);
   color: var(--rl-ink-soft);
   font-size: 0.82rem;
   text-transform: uppercase;
@@ -283,12 +286,18 @@ table.rcl-table th {
 
 table.rcl-table td {
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--rl-line);
+  border-bottom: 1px solid var(--rcl-line);
+  border-right: 1px solid var(--rcl-line);
 }
 
 table.rcl-table td.rcl-numeric {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+table.rcl-table tr td:last-child,
+table.rcl-table th:last-child {
+  border-right: none;
 }
 
 table.rcl-table tr:nth-child(even) td {

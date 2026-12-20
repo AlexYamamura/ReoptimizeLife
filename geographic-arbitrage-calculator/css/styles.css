@@ -313,12 +313,15 @@ table.ga-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.92rem;
+  background: #fff;
+  border: 1px solid var(--ga-line);
 }
 
 table.ga-table th {
   text-align: left;
   padding: 0.55rem 0.75rem;
   border-bottom: 2px solid var(--ga-line);
+  border-right: 1px solid var(--ga-line);
   color: var(--ga-ink-soft);
   font-size: 0.82rem;
   text-transform: uppercase;
@@ -329,7 +332,13 @@ table.ga-table th {
 table.ga-table td {
   padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--ga-line);
+  border-right: 1px solid var(--ga-line);
   vertical-align: middle;
+}
+
+table.ga-table tr td:last-child,
+table.ga-table th:last-child {
+  border-right: none;
 }
 
 table.ga-table td.ga-numeric {
@@ -370,6 +379,74 @@ table.ga-table tr td:first-child {
 .ga-row-highlight {
   font-weight: 700;
   background: rgba(23, 43, 58, 0.04);
+}
+
+/* Make the key takeaway row (e.g. Annual take-home pay) stand out across all cells */
+.ga-table--summary tr.ga-row-highlight {
+  background: rgba(26, 126, 77, 0.10);
+  border-top: 2px solid var(--ga-success);
+  border-bottom: 2px solid var(--ga-success);
+}
+.ga-table--summary tr.ga-row-highlight td {
+  font-weight: 700;
+}
+
+/* ---------- Summary vs detail tables ---------- */
+
+.ga-table--summary td:first-child {
+  font-weight: 600;
+  color: var(--ga-ink);
+}
+.ga-table--summary tr.bold td:first-child,
+.ga-table--summary tr td:first-child.bold {
+  font-weight: 700;
+}
+
+/* Keep only the difference column colored on the summary table; value cells stay neutral. */
+.ga-table--summary td.ga-numeric:not(:last-child) {
+  color: var(--ga-ink);
+}
+
+/* Collapsible detailed breakdown */
+.ga-details {
+  margin-top: 1.5rem;
+  border: 1px solid var(--ga-line);
+  border-radius: var(--ga-radius);
+  background: #fff;
+  overflow: hidden;
+}
+
+.ga-details-summary {
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ga-primary);
+  cursor: pointer;
+  list-style: none;
+  background: var(--ga-surface-hover);
+  border-bottom: 1px solid var(--ga-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ga-details-summary:hover {
+  background: var(--ga-surface);
+}
+
+.ga-details-summary span {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.ga-details[open] .ga-details-summary span {
+  transform: rotate(180deg);
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.ga-details > div {
+  padding: 1rem;
 }
 
 .ga-badge {

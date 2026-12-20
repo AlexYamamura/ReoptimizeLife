@@ -271,6 +271,72 @@
   color: var(--ff-primary);
 }
 
+/* ---------- Result tables ---------- */
+
+.ff-table-wrap {
+  margin-top: 0.5rem;
+  overflow-x: auto;
+}
+
+table.ff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+}
+
+table.ff-table th {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 2px solid var(--ff-line);
+  border-right: 1px solid var(--ff-line);
+  color: var(--ff-ink-soft);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  overflow-wrap: break-word;
+}
+
+table.ff-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--ff-line);
+  border-right: 1px solid var(--ff-line);
+  vertical-align: middle;
+}
+
+table.ff-table tr td:last-child,
+table.ff-table th:last-child {
+  border-right: none;
+}
+
+table.ff-table td.ff-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+table.ff-table tr.ff-row-bold td {
+  font-weight: 700;
+  color: var(--ff-ink);
+}
+
+table.ff-table tr.ff-row-bold td.ff-numeric {
+  color: var(--ff-primary);
+}
+
+table.ff-table tr.ff-row-highlight td.ff-numeric {
+  color: var(--ff-primary);
+  font-weight: 700;
+}
+
+table.ff-table tr:nth-child(even) td {
+  background: var(--csm-surface-hover);
+}
+
+table.ff-table td.ff-val-positive { color: var(--ff-success); }
+table.ff-table td.ff-val-negative { color: var(--ff-error); }
+
 .ff-divider {
   border: 0;
   border-top: 1px solid var(--ff-line);
