@@ -26,12 +26,16 @@
       </a>
       <nav class="site-nav" role="navigation" aria-label="Primary">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="financial-freedom-calculator/">Financial Freedom Calculator</a>
-        <a href="geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a>
-        <a href="rent-vs-buy-calculator/">Rent vs. Buy Calculator</a>
-        <a href="roth-conversion-ladder/">Roth Conversion Ladder</a>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="calculatorsMenu">Planning Tools <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="calculatorsMenu">
+            <li><a href="financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+            <li><a href="geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a></li>
+            <li><a href="rent-vs-buy-calculator/">Rent vs. Buy Calculator</a></li>
+            <li><a href="roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+          </ul>
+        </div>
       </nav>
-      <a href="financial-freedom-calculator/" class="nav-cta">Start Calculating</a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
@@ -42,7 +46,6 @@
       <a href="geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a>
       <a href="rent-vs-buy-calculator/">Rent vs. Buy Calculator</a>
       <a href="roth-conversion-ladder/">Roth Conversion Ladder</a>
-      <a href="financial-freedom-calculator/" class="nav-cta">Start Calculating</a>
     </nav>
   </header>
 
@@ -107,30 +110,39 @@
       </div>
     </section>
 
-    <!-- Approach / features -->
-    <section class="section--alt" aria-labelledby="approach-title">
+    <!-- Quick links to calculators -->
+    <section class="quicklinks section--alt" aria-labelledby="quicklinks-title">
       <div class="container">
         <div class="section-header section-header--center">
-          <span class="eyebrow">How we help</span>
-          <h2 id="approach-title">Reoptimize, don't just accumulate</span>
-          <p>Tools and thinking designed around real human trade-offs, not abstract spreadsheets.</p>
+          <span class="eyebrow">Quick links</span>
+          <h2 id="quicklinks-title">Start a calculation</h2>
+          <p>Pick a tool and run the numbers on your own situation.</p>
         </div>
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="feature-icon">🧮</span>
-            <h3>Freedom Calculator</h3>
+        <div class="quicklinks-grid">
+          <a href="financial-freedom-calculator/" class="quicklink-card">
+            <span class="quicklink-icon">🧮</span>
+            <h3>Financial Freedom Calculator</h3>
             <p>Model your income, assets, expenses, and retirement to see whether your money supports the life you want — and when.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-icon">⚖️</span>
-            <h3>Trade-off clarity</h3>
-            <p>See the real cost of each choice in time and life, not just dollars. Make decisions with your eyes open.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-icon">🔒</span>
-            <h3>Private by design</h3>
-            <p>Everything runs in your browser. No accounts, no tracking, no data leaves your device.</p>
-          </article>
+            <span class="quicklink-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="geographic-arbitrage-calculator/" class="quicklink-card">
+            <span class="quicklink-icon">🌍</span>
+            <h3>Geo Arbitrage Calculator</h3>
+            <p>Compare how far your money goes in different cities and remote-work locations.</p>
+            <span class="quicklink-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="rent-vs-buy-calculator/" class="quicklink-card">
+            <span class="quicklink-icon">🏠</span>
+            <h3>Rent vs. Buy Calculator</h3>
+            <p>Weigh the true costs of renting versus buying for your situation.</p>
+            <span class="quicklink-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="roth-conversion-ladder/" class="quicklink-card">
+            <span class="quicklink-icon">🪜</span>
+            <h3>Roth Conversion Ladder</h3>
+            <p>Plan tax-efficient Roth conversions across retirement years.</p>
+            <span class="quicklink-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>
@@ -177,6 +189,32 @@
         const expanded = toggle.getAttribute('aria-expanded') === 'true';
         toggle.setAttribute('aria-expanded', String(!expanded));
         mobileNav.hidden = expanded;
+      });
+    }
+
+    // Calculators dropdown (desktop)
+    const dropdownTrigger = document.querySelector('.nav-dropdown-trigger');
+    const dropdownMenu = document.getElementById('calculatorsMenu');
+    if (dropdownTrigger && dropdownMenu) {
+      dropdownTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const expanded = dropdownTrigger.getAttribute('aria-expanded') === 'true';
+        dropdownTrigger.setAttribute('aria-expanded', String(!expanded));
+        dropdownMenu.classList.toggle('nav-dropdown-menu--closed');
+      });
+
+      dropdownMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          dropdownTrigger.setAttribute('aria-expanded', 'false');
+          dropdownMenu.classList.add('nav-dropdown-menu--closed');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdownTrigger.contains(e.target) && !dropdownMenu.contains(e.target)) {
+          dropdownTrigger.setAttribute('aria-expanded', 'false');
+          dropdownMenu.classList.add('nav-dropdown-menu--closed');
+        }
       });
     }
 
