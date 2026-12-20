@@ -246,6 +246,57 @@
   pointer-events: none;
 }
 
+.rcl-state-bracket-chart {
+  --rcl-state-accent: #b45309;
+}
+
+.rcl-state-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: var(--rcl-state-accent);
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.rcl-fed-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: var(--rl-accent);
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.rcl-bracket-room {
+  background: rgba(62, 124, 120, 0.25);
+}
+
+.rcl-state-room {
+  background: rgba(120, 53, 15, 0.25);
+}
+
+.rcl-bracket-combo .rcl-bracket-panel {
+  min-width: 0;
+}
+
+.rcl-bracket-combo .rcl-bracket-panel .rcl-bracket-bars {
+  width: 100%;
+}
+
+.rcl-state-empty {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+  color: var(--rl-ink-soft);
+}
+
+.rcl-combined-hint {
+  font-size: 0.86rem;
+  color: var(--rl-ink-soft);
+  max-width: 46rem;
+  line-height: 1.6;
+}
+
 .rcl-note-card {
   background: var(--rl-primary-light);
   border: 1px solid var(--rl-line);
