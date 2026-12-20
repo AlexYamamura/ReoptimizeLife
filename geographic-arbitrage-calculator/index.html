@@ -555,9 +555,10 @@
 
             <div class="ga-verdict" id="ga-verdict" style="margin-bottom:1rem;"></div>
 
-            <div class="ga-result-section-title">Side-by-side comparison</div>
+            <!-- Main summary: the key figures up front -->
+            <div class="ga-result-section-title">Tax &amp; take-home summary</div>
             <div class="ga-table-wrap">
-              <table class="ga-table">
+              <table class="ga-table ga-table--summary">
                 <thead>
                   <tr>
                     <th style="width:34%;">Metric</th>
@@ -566,9 +567,28 @@
                     <th class="ga-numeric">Difference (B − A)</th>
                   </tr>
                 </thead>
-                <tbody id="ga-table-body"></tbody>
+                <tbody id="ga-table-body-summary"></tbody>
               </table>
             </div>
+
+            <!-- Detailed breakdown: intermediate rows, collapsible -->
+            <details class="ga-details">
+              <summary class="ga-details-summary">Detailed breakdown <span style="float:right;">▾</span></summary>
+              <div class="ga-result-section-title" style="margin-top:0.75rem;">All metrics</div>
+              <div class="ga-table-wrap">
+                <table class="ga-table ga-table--detail">
+                  <thead>
+                    <tr>
+                      <th style="width:34%;">Metric</th>
+                      <th class="ga-numeric">Location A</th>
+                      <th class="ga-numeric">Location B</th>
+                      <th class="ga-numeric">Difference (B − A)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ga-table-body-detail"></tbody>
+                </table>
+              </div>
+            </details>
 
             <div class="ga-result-section-title" style="margin-top:1.5rem;">Cross-state tax breakdown</div>
             <div id="ga-cross-state-card" class="ga-cross-state" hidden>

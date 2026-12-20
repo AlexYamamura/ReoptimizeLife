@@ -91,27 +91,6 @@
   const essentialTotalValue = $('ff-essential-total-value');
   const lifestyleTotalValue = $('ff-lifestyle-total-value');
 
-  const RES = {
-    w2Income: $('ff-res-w2Income'),
-    extraIncome: $('ff-res-extraIncome'),
-    contributionMonthlyBrokerage: $('ff-res-contributionMonthlyBrokerage'),
-    contributionMonthlyTraditional: $('ff-res-contributionMonthlyTraditional'),
-    contributionMonthlyRoth: $('ff-res-contributionMonthlyRoth'),
-    brokerageMonthlyWithdrawal: $('ff-res-brokerageMonthlyWithdrawal'),
-    monthlyAvailableNow: $('ff-res-monthlyAvailableNow'),
-    monthlyExpenses: $('ff-res-monthlyExpenses'),
-    monthlySurplusNow: $('ff-res-monthlySurplusNow'),
-    yearsToRetirement: $('ff-res-yearsToRetirement'),
-    brokerageFV: $('ff-res-brokerageFV'),
-    traditionalFV: $('ff-res-traditionalFV'),
-    rothFV: $('ff-res-rothFV'),
-    totalRetirementFV: $('ff-res-totalRetirementFV'),
-    retirementExpenses: $('ff-res-retirementExpenses'),
-    retirementMonthlyIncome: $('ff-res-retirementMonthlyIncome'),
-    retirementMonthlyIncome: $('ff-res-retirementMonthlyIncome'),
-    retirementMonthlyShortfall: $('ff-res-retirementMonthlyShortfall'),
-    monthsMoneyLasts: $('ff-res-monthsMoneyLasts'),
-  };
   const verdictText = $('ff-verdict-text');
   const verdictBox = $('ff-verdict');
 
@@ -700,38 +679,59 @@
     return timeline;
   };
 
+  // ---- Table row rendering ----
+  const renderTableRows = (tbodyId, rows) => {
+    const tbody = $(tbodyId);
+    if (!tbody) return;
+    tbody.innerHTML = rows.map((row) => {
+      const isBold = row.bold ? ' class="ff-row-bold"' : '';
+      const valClass = row.highlight ? ' ff-row-highlight' : '';
+      const signClass = (row.kind === 'money' && typeof row.value === 'number')
+        ? (row.value >= 0 ? ' ff-val-positive' : ' ff-val-negative') : '';
+      const cell = row.kind === 'text' ? String(row.value) : money(row.value);
+      return `
+        <tr${isBold}>
+          <td>${row.label}</td>
+          <td class="ff-numeric${valClass}${signClass}">${cell}</td>
+        </tr>
+      `;
+    }).join('');
+  };
+
   // ---- Rendering ----
   const renderResult = (result, inputs) => {
     try {
       if (resultsBox) { resultsBox.hidden = false; resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     } catch (_) {}
     try {
-      if (RES.w2Income) RES.w2Income.textContent = money(result.monthlyW2);
-      if (RES.extraIncome) RES.extraIncome.textContent = money(result.monthlyExtra);
-      if (RES.contributionMonthlyBrokerage) RES.contributionMonthlyBrokerage.textContent = money(result.monthlyContributionBrokerage);
-      if (RES.contributionMonthlyTraditional) RES.contributionMonthlyTraditional.textContent = money(result.monthlyContributionTraditional);
-      if (RES.contributionMonthlyRoth) RES.contributionMonthlyRoth.textContent = money(result.monthlyContributionRoth);
-      if (RES.brokerageMonthlyWithdrawal) RES.brokerageMonthlyWithdrawal.textContent = money(result.brokerageMonthlyWithdrawal);
-      if (RES.monthlyAvailableNow) RES.monthlyAvailableNow.textContent = money(result.monthlyAvailableNow);
-      if (RES.monthlyExpenses) RES.monthlyExpenses.textContent = money(result.monthlyExpenses);
-      const surplusEl = RES.monthlySurplusNow;
-      if (surplusEl) { surplusEl.textContent = money(result.monthlySurplusNow); surplusEl.style.color = result.monthlySurplusNow >= 0 ? 'var(--ff-success)' : 'var(--ff-error)'; }
-      if (RES.yearsToRetirement) RES.yearsToRetirement.textContent = result.yearsToRetirement.toFixed(0) + ' years';
-      if (RES.brokerageFV) RES.brokerageFV.textContent = money(result.brokerageFV);
-      if (RES.traditionalFV) RES.traditionalFV.textContent = money(result.traditionalFV);
-      if (RES.rothFV) RES.rothFV.textContent = money(result.rothFV);
-      if (RES.totalRetirementFV) RES.totalRetirementFV.textContent = money(result.totalRetirementFV);
-      if (RES.retirementExpenses) RES.retirementExpenses.textContent = money(result.retirementExpenses);
-      if (RES.retirementMonthlyIncome) RES.retirementMonthlyIncome.textContent = money(result.retirementMonthlyIncome);
-      const shortfallEl = RES.retirementMonthlyShortfall;
-      if (shortfallEl) { shortfallEl.textContent = money(result.retirementMonthlyShortfall); shortfallEl.style.color = result.retirementMonthlyShortfall >= 0 ? 'var(--ff-success)' : 'var(--ff-error)'; }
+      const monthlyRows = [
+        { label: 'W2 monthly income (post-tax)', value: result.monthlyW2, kind: 'money' },
+        { label: 'Extra monthly income (post-tax)', value: result.monthlyExtra, kind: 'money' },
+        { label: 'Monthly contribution → Brokerage', value: result.monthlyContributionBrokerage, kind: 'money' },
+        { label: 'Monthly contribution → Traditional', value: result.monthlyContributionTraditional, kind: 'money' },
+        { label: 'Monthly contribution → Roth', value: result.monthlyContributionRoth, kind: 'money' },
+        { label: 'Brokerage sustainable monthly (withdrawal rate, after tax)', value: result.brokerageMonthlyWithdrawal, kind: 'money' },
+        { label: 'Total monthly income available now', value: result.monthlyAvailableNow, kind: 'money', bold: true },
+        { label: 'Total monthly expenses', value: result.monthlyExpenses, kind: 'money' },
+        { label: 'Surplus / (deficit) now', value: result.monthlySurplusNow, kind: 'money', highlight: true },
+      ];
+      const retirementRows = [
+        { label: 'Years to retirement', value: result.yearsToRetirement.toFixed(0) + ' years', kind: 'text' },
+        { label: 'Projected brokerage', value: result.brokerageFV, kind: 'money' },
+        { label: 'Projected Traditional', value: result.traditionalFV, kind: 'money' },
+        { label: 'Projected Roth', value: result.rothFV, kind: 'money' },
+        { label: 'Total projected balance', value: result.totalRetirementFV, kind: 'money', bold: true },
+        { label: 'Projected monthly expenses at retirement', value: result.retirementExpenses, kind: 'money' },
+        { label: 'Sustainable retirement monthly income', value: result.retirementMonthlyIncome, kind: 'money', bold: true },
+        { label: 'Retirement surplus / (shortfall)', value: result.retirementMonthlyShortfall, kind: 'money', highlight: true },
+      ];
+      renderTableRows('ff-table-body-monthly', monthlyRows);
+      renderTableRows('ff-table-body-retirement', retirementRows);
       const free = result.isFinanciallyFree;
       if (verdictBox) verdictBox.style.background = free ? 'rgba(26, 126, 77, 0.12)' : 'rgba(176, 0, 32, 0.12)';
       if (verdictBox) verdictBox.style.borderColor = free ? 'var(--ff-success)' : 'var(--ff-error)';
       if (verdictText) verdictText.style.color = free ? 'var(--ff-success)' : 'var(--ff-error)';
       if (verdictText) verdictText.textContent = free ? 'You appear to have enough to sustain your current expenses in retirement.' : 'You do not appear to have enough to sustain your current expenses in retirement.';
-      const monthsEl = RES.monthsMoneyLasts;
-      if (monthsEl) monthsEl.textContent = result.monthsMoneyLasts === null ? 'Not reached' : (result.monthsMoneyLasts === 0 ? 'Already sustainable' : '~' + Math.round(result.monthsMoneyLasts) + ' months');
       renderCharts(result, inputs);
     } catch (err) { console.error('renderResult failed:', err); }
   };

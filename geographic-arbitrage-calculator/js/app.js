@@ -1165,53 +1165,62 @@
     }
 
     // Helper to render a table row
-    const tbody = $('ga-table-body');
-    if (tbody) {
-      const rows = [
-        { label: 'Gross annual compensation', a: locA.totalGross, b: locB.totalGross, d: deltas.gross, kind: 'money' },
-        { label: 'Federal income tax', a: locA.federalTax, b: locB.federalTax, d: deltas.federalTax, kind: 'money', note: locA.federalLabel + ' / ' + locB.federalLabel },
-        { label: 'FICA / payroll tax', a: locA.fica.total, b: locB.fica.total, d: deltas.fica, kind: 'money' },
-        { label: 'State income tax', a: locA.totalStateTax, b: locB.totalStateTax, d: deltas.stateTax, kind: 'money' },
-        { label: 'Local / city tax', a: locA.local.total, b: locB.local.total, d: deltas.localTax, kind: 'money' },
-        { label: 'Total taxes', a: locA.totalTaxes, b: locB.totalTaxes, d: deltas.totalTaxes, kind: 'money', bold: true },
-        { label: 'Pre-tax & healthcare deductions', a: locA.pretaxRetirement + locA.pretaxOther + locA.posttaxHealthcare, b: locB.pretaxRetirement + locB.pretaxOther + locB.posttaxHealthcare, d: 0, kind: 'money' },
-        { label: 'Annual take-home pay', a: locA.annualTakeHome, b: locB.annualTakeHome, d: deltas.takeHome, kind: 'money', bold: true },
-        { label: 'Monthly take-home pay', a: locA.monthlyTakeHome, b: locB.monthlyTakeHome, d: deltas.takeHome / 12, kind: 'money' },
-        { label: 'Annual cost of living', a: locA.annualCol, b: locB.annualCol, d: deltas.col, kind: 'money' },
-        { label: 'Monthly cost of living', a: locA.monthlyCol, b: locB.monthlyCol, d: deltas.col / 12, kind: 'money' },
-        { label: 'Annual disposable income', a: locA.annualDisposable, b: locB.annualDisposable, d: deltas.disposable, kind: 'money', highlight: true },
-        { label: 'Monthly disposable income', a: locA.monthlyDisposable, b: locB.monthlyDisposable, d: deltas.disposable / 12, kind: 'money' },
-        { label: 'Annual savings potential (cash)', a: locA.annualCashSavings, b: locB.annualCashSavings, d: deltas.cashSavings, kind: 'money' },
-        { label: 'Annual savings (incl. retirement + match)', a: locA.annualTotalSavings, b: locB.annualTotalSavings, d: deltas.totalSavings, kind: 'money' },
-        { label: 'Effective tax rate', a: locA.effectiveTaxRate, b: locB.effectiveTaxRate, d: deltas.effectiveRate, kind: 'pct' },
-        { label: 'Marginal combined rate', a: locA.marginalCombinedRate, b: locB.marginalCombinedRate, d: 0, kind: 'pct' },
-        { label: 'Savings rate (cash)', a: locA.cashSavingsRate, b: locB.cashSavingsRate, d: 0, kind: 'pct' },
-        { label: 'Housing affordability (% of gross)', a: locA.housingAffordabilityPct, b: locB.housingAffordabilityPct, d: 0, kind: 'pct' },
-      ];
-
-      const fmt = (v, kind) => kind === 'pct' ? pct(v) : money(v);
-      const diffClass = (d) => {
-        if (d > 5) return 'ga-diff-positive';
-        if (d < -5) return 'ga-diff-negative';
-        return '';
-      };
-      const valClass = (v) => v < 0 ? 'ga-val-negative' : v > 0 ? 'ga-val-positive' : '';
-      const rowClass = (row) => (row.bold || row.highlight) ? 'ga-row-highlight' : '';
-
+    const fmt = (v, kind) => kind === 'pct' ? pct(v) : money(v);
+    const diffClass = (d) => {
+      if (d > 5) return 'ga-diff-positive';
+      if (d < -5) return 'ga-diff-negative';
+      return '';
+    };
+    const valClass = (v) => v < 0 ? 'ga-val-negative' : v > 0 ? 'ga-val-positive' : '';
+    const rowClass = (row) => (row.bold || row.highlight) ? 'ga-row-highlight' : '';
+    const dText = (row) => row.d === 0 ? '—' : (row.d > 0 ? '+' : '') + fmt(row.d, row.kind);
+    const labelCell = (row) => row.label + (row.note ? ' <span style="font-weight:400;font-size:0.8rem;color:var(--ga-ink-soft);display:block;margin-top:2px;">' + row.note + '</span>' : '');
+    const renderRows = (rows, id, { colorValues = false, highlight = false } = {}) => {
+      const tbody = $(id);
+      if (!tbody) return;
       tbody.innerHTML = rows.map((row) => {
         const dClass = diffClass(row.d);
-        const dText = row.d === 0 ? '—' : (row.d > 0 ? '+' : '') + fmt(row.d, row.kind);
-        const rClass = rowClass(row);
+        const rClass = highlight ? rowClass(row) : '';
+        const vClassA = colorValues ? ` ${valClass(row.a)}` : '';
+        const vClassB = colorValues ? ` ${valClass(row.b)}` : '';
         return `
           <tr class="${rClass}">
-            <td>${row.label}${row.note ? ' <span style="font-weight:400;font-size:0.8rem;color:var(--ga-ink-soft);display:block;margin-top:2px;">' + row.note + '</span>' : ''}</td>
-            <td class="ga-numeric ${valClass(row.a)}">${fmt(row.a, row.kind)}</td>
-            <td class="ga-numeric ${valClass(row.b)}">${fmt(row.b, row.kind)}</td>
-            <td class="ga-numeric ${dClass}">${dText}</td>
+            <td>${labelCell(row)}</td>
+            <td class="ga-numeric${vClassA}">${fmt(row.a, row.kind)}</td>
+            <td class="ga-numeric${vClassB}">${fmt(row.b, row.kind)}</td>
+            <td class="ga-numeric ${dClass}">${dText(row)}</td>
           </tr>
         `;
       }).join('');
-    }
+    };
+
+    const summaryRows = [
+      { label: 'Gross annual compensation', a: locA.totalGross, b: locB.totalGross, d: deltas.gross, kind: 'money' },
+      { label: 'Federal income tax', a: locA.federalTax, b: locB.federalTax, d: deltas.federalTax, kind: 'money', note: locA.federalLabel + ' / ' + locB.federalLabel },
+      { label: 'Payroll tax (FICA)', a: locA.fica.total, b: locB.fica.total, d: deltas.fica, kind: 'money' },
+      { label: 'State income tax', a: locA.totalStateTax, b: locB.totalStateTax, d: deltas.stateTax, kind: 'money' },
+      { label: 'Local / city tax', a: locA.local.total, b: locB.local.total, d: deltas.localTax, kind: 'money' },
+      { label: 'Total taxes', a: locA.totalTaxes, b: locB.totalTaxes, d: deltas.totalTaxes, kind: 'money', bold: true },
+      { label: 'Annual cost of living', a: locA.annualCol, b: locB.annualCol, d: deltas.col, kind: 'money' },
+      { label: 'Effective tax rate', a: locA.effectiveTaxRate, b: locB.effectiveTaxRate, d: deltas.effectiveRate, kind: 'pct' },
+      { label: 'Annual take-home pay', a: locA.annualTakeHome, b: locB.annualTakeHome, d: deltas.takeHome, kind: 'money', bold: true },
+    ];
+
+    const detailRows = [
+      { label: 'Pre-tax & healthcare deductions', a: locA.pretaxRetirement + locA.pretaxOther + locA.posttaxHealthcare, b: locB.pretaxRetirement + locB.pretaxOther + locB.posttaxHealthcare, d: 0, kind: 'money' },
+      { label: 'Monthly take-home pay', a: locA.monthlyTakeHome, b: locB.monthlyTakeHome, d: deltas.takeHome / 12, kind: 'money' },
+      { label: 'Monthly cost of living', a: locA.monthlyCol, b: locB.monthlyCol, d: deltas.col / 12, kind: 'money' },
+      { label: 'Annual disposable income', a: locA.annualDisposable, b: locB.annualDisposable, d: deltas.disposable, kind: 'money', highlight: true },
+      { label: 'Monthly disposable income', a: locA.monthlyDisposable, b: locB.monthlyDisposable, d: deltas.disposable / 12, kind: 'money' },
+      { label: 'Annual savings potential (cash)', a: locA.annualCashSavings, b: locB.annualCashSavings, d: deltas.cashSavings, kind: 'money' },
+      { label: 'Annual savings (incl. retirement + match)', a: locA.annualTotalSavings, b: locB.annualTotalSavings, d: deltas.totalSavings, kind: 'money' },
+      { label: 'Marginal combined rate', a: locA.marginalCombinedRate, b: locB.marginalCombinedRate, d: 0, kind: 'pct' },
+      { label: 'Savings rate (cash)', a: locA.cashSavingsRate, b: locB.cashSavingsRate, d: 0, kind: 'pct' },
+      { label: 'Housing affordability (% of gross)', a: locA.housingAffordabilityPct, b: locB.housingAffordabilityPct, d: 0, kind: 'pct' },
+    ];
+
+    renderRows(summaryRows, 'ga-table-body-summary', { colorValues: false, highlight: true });
+    renderRows(detailRows, 'ga-table-body-detail', { colorValues: true, highlight: true });
 
     // Cross-state tax breakdown card
     const crossCard = $('ga-cross-state-card');

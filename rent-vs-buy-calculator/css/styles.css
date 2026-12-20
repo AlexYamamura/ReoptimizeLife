@@ -25,6 +25,7 @@
   --rva-success: #237A4B;
   --rva-error: #A3261F;
   --rva-radius: var(--radius);
+  --rva-surface-hover: #f1f4f6;
 }
 
 /* Warm cream page background (house-like stucco). */
@@ -270,22 +271,26 @@ body {
   border-collapse: collapse;
   font-size: 0.88rem;
   background: var(--rva-surface);
+  border: 1px solid var(--rva-line);
 }
 
 .rva-table th,
 .rva-table td {
   text-align: right;
-  padding: 0.55rem 0.6rem;
+  padding: 0.45rem 0.5rem;
   border-bottom: 1px solid var(--rva-line);
+  border-right: 1px solid var(--rva-line);
 }
 
 .rva-table th {
   font-weight: 600;
   color: var(--rva-ink-soft);
   text-transform: uppercase;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  white-space: normal;
+  max-width: 120px;
+  overflow-wrap: break-word;
 }
 
 .rva-table td:first-child,
@@ -295,8 +300,51 @@ body {
   color: var(--rva-ink);
 }
 
+.rva-table tr td:last-child,
+.rva-table tr th:last-child {
+  border-right: none;
+}
+
 .rva-table tr:last-child td {
   border-bottom: 0;
+}
+
+/* Alternating row striping */
+.rva-table tr:nth-child(even) td {
+  background: var(--rva-surface-hover);
+}
+
+/* Pair cell: own (left) vs rent (right) in one column */
+.rva-pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.rva-pair .rva-own {
+  color: var(--rva-primary);
+  font-weight: 600;
+}
+.rva-pair .rva-rent {
+  color: var(--rva-accent);
+  font-weight: 600;
+}
+.rva-pair .rva-sep {
+  color: var(--rva-ink-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Legend explaining own-vs-rent side */
+.rva-table-legend {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  color: var(--rva-ink-soft);
+  text-align: center;
+}
+.rva-table-legend span {
+  font-weight: 700;
 }
 
 .rva-table tr.pos td:last-child {

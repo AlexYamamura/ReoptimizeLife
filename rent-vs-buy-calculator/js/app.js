@@ -445,26 +445,59 @@
     for (const row of rows) {
       const tr = document.createElement('tr');
       tr.className = row.wealthDiff > 0 ? 'pos' : (row.wealthDiff < 0 ? 'neg' : '');
-      const cells = [
-        row.years + ' yr',
-        money(row.monthlyOwn),
-        money(row.monthlyRent),
-        money(row.totalOwnCost),
-        money(row.totalRentCost),
-        money(row.equity),
-        money(row.netProceeds),
-        money(row.renterPortfolio),
-        money(row.buyerNetWorth),
-        money(row.renterNetWorth),
-        moneySigned(row.wealthDiff),
-      ];
-      for (const c of cells) {
+
+      // Holding period (left-aligned single cell)
+      const tdYears = document.createElement('td');
+      tdYears.textContent = row.years + ' yr';
+      tr.appendChild(tdYears);
+
+      // Combined own-vs-rent pair cells
+      tr.appendChild(pairCell(row.monthlyOwn, row.monthlyRent));
+      tr.appendChild(pairCell(row.totalOwnCost, row.totalRentCost));
+
+      // Single-value columns (own-only / rent-only / derived)
+      const singleCell = (val) => {
         const td = document.createElement('td');
-        td.textContent = c;
-        tr.appendChild(td);
-      }
+        td.textContent = money(val);
+        return td;
+      };
+      tr.appendChild(singleCell(row.equity));
+      tr.appendChild(singleCell(row.netProceeds));
+      tr.appendChild(singleCell(row.renterPortfolio));
+
+      tr.appendChild(pairCell(row.buyerNetWorth, row.renterNetWorth));
+
+      // Wealth difference (signed, colored)
+      const tdDiff = document.createElement('td');
+      tdDiff.textContent = moneySigned(row.wealthDiff);
+      if (row.wealthDiff > 0) tdDiff.className = 'pos';
+      else if (row.wealthDiff < 0) tdDiff.className = 'neg';
+      tr.appendChild(tdDiff);
+
       tableBody.appendChild(tr);
     }
+  };
+
+  const pairCell = (ownVal, rentVal) => {
+    const td = document.createElement('td');
+    td.style.textAlign = 'center';
+    const pair = document.createElement('div');
+    pair.className = 'rva-pair';
+    pair.style.width = '100%';
+    const own = document.createElement('span');
+    own.className = 'rva-own';
+    own.textContent = money(ownVal);
+    const sep = document.createElement('span');
+    sep.className = 'rva-sep';
+    sep.textContent = '↔';
+    const rent = document.createElement('span');
+    rent.className = 'rva-rent';
+    rent.textContent = money(rentVal);
+    pair.appendChild(own);
+    pair.appendChild(sep);
+    pair.appendChild(rent);
+    td.appendChild(pair);
+    return td;
   };
 
   const renderSensitivity = (rows) => {
