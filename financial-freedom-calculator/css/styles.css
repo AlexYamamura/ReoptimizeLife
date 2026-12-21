@@ -248,14 +248,16 @@
 .ff-result-label {
   color: var(--ff-ink-soft);
   font-weight: 500;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .ff-result-value {
   font-weight: 700;
   color: var(--ff-ink);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .ff-row-bold .ff-result-label {

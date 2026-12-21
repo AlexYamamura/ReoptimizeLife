@@ -64,17 +64,9 @@
   const FED_STANDARD_DEDUCTION_2026 = { single: 16100, mfj: 32200 };
 
   // ---- Approximate state income tax rates (flat, for estimation only) ----
-  // Applied to taxable income (ordinary income - federal standard deduction).
+  // Sourced from shared js/us-states.js (window.STATE_TAX_RATES).
   // States with no income tax are 0. These are rough averages, not precise brackets.
-  const STATE_TAX_RATES = {
-    AL: 0.05, AK: 0.00, AZ: 0.025, AR: 0.047, CA: 0.093, CO: 0.044, CT: 0.06, DE: 0.055,
-    FL: 0.00, GA: 0.054, HI: 0.08, ID: 0.058, IL: 0.0495, IN: 0.03, IA: 0.055, KS: 0.052,
-    KY: 0.05, LA: 0.0425, ME: 0.0715, MD: 0.0575, MA: 0.05, MI: 0.0425, MN: 0.068, MS: 0.04,
-    MO: 0.048, MT: 0.067, NE: 0.0584, NV: 0.00, NH: 0.00, NJ: 0.0637, NM: 0.047, NY: 0.0645,
-    NC: 0.045, ND: 0.025, OH: 0.0375, OK: 0.045, OR: 0.0875, PA: 0.0307, RI: 0.0475, SC: 0.06,
-    SD: 0.00, TN: 0.00, TX: 0.00, UT: 0.0465, VT: 0.075, VA: 0.054, WA: 0.00, WV: 0.05,
-    WI: 0.053, WY: 0.00, DC: 0.085,
-  };
+
 
   // ---- Early-withdrawal penalty constants ----
   const EARLY_WITHDRAWAL_AGE = 59.5;
@@ -285,7 +277,7 @@
 
   // ---- State income tax (flat rate on taxable income, estimation only) ----
   const computeStateTax = (ordinaryIncome, filingStatus, state) => {
-    const rate = STATE_TAX_RATES[state] || 0;
+    const rate = window.STATE_TAX_RATES[state] || 0;
     const std = FED_STANDARD_DEDUCTION_2026[filingStatus] || FED_STANDARD_DEDUCTION_2026.mfj;
     const taxable = Math.max(0, ordinaryIncome - std);
     return taxable * rate;
@@ -1131,5 +1123,21 @@
   } catch (_) {}
 
   // Initialize
-  try { hydrate(); } catch (_) {}
+  try {
+    // Populate state dropdown with all 50 states + DC from shared data.
+    const stateSel = form && form.elements && form.elements.namedItem ? form.elements.namedItem('state') : null;
+    if (stateSel && window.US_STATES) {
+      const savedValue = stateSel.value;
+      stateSel.innerHTML = '';
+      for (const st of window.US_STATES) {
+        const o = document.createElement('option');
+        o.value = st.code;
+        o.textContent = st.name + ' (' + st.code + ')';
+        stateSel.appendChild(o);
+      }
+      if (window.US_STATES.some((st) => st.code === savedValue)) stateSel.value = savedValue;
+      else stateSel.value = window.US_STATES[0].code;
+    }
+    hydrate();
+  } catch (_) {}
 })();

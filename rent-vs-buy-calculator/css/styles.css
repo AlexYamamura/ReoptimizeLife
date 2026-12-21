@@ -252,9 +252,7 @@ body {
   font-weight: 700;
   color: var(--rva-ink);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 .rva-model-note {

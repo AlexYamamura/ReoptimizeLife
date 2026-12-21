@@ -28,15 +28,9 @@
   const FED_STANDARD_DEDUCTION_2026 = { single: 16100, mfj: 32200 };
 
   // ---- Approximate state income tax rates (flat, for estimation only) ----
-  const STATE_TAX_RATES = {
-    AL: 0.05, AK: 0.00, AZ: 0.025, AR: 0.047, CA: 0.093, CO: 0.044, CT: 0.06, DE: 0.055,
-    FL: 0.00, GA: 0.054, HI: 0.08, ID: 0.058, IL: 0.0495, IN: 0.03, IA: 0.055, KS: 0.052,
-    KY: 0.05, LA: 0.0425, ME: 0.0715, MD: 0.0575, MA: 0.05, MI: 0.0425, MN: 0.068, MS: 0.04,
-    MO: 0.048, MT: 0.067, NE: 0.0584, NV: 0.00, NH: 0.00, NJ: 0.0637, NM: 0.047, NY: 0.0645,
-    NC: 0.045, ND: 0.025, OH: 0.0375, OK: 0.045, OR: 0.0875, PA: 0.0307, RI: 0.0475, SC: 0.06,
-    SD: 0.00, TN: 0.00, TX: 0.00, UT: 0.0465, VT: 0.075, VA: 0.054, WA: 0.00, WV: 0.05,
-    WI: 0.053, WY: 0.00, DC: 0.085,
-  };
+  // Sourced from shared js/us-states.js (window.STATE_TAX_RATES).
+  // States with no income tax are 0. These are rough averages, not precise brackets.
+
 
   // ---- Approximate progressive state brackets (chart illustration only) ----
   // Thresholds are approximate (based on recent published schedules), not tax advice.
@@ -99,24 +93,14 @@
     '#ec923c', '#df7b24', '#c96518', '#a94f12', '#7d390d',
   ];
 
-  const STATE_NAMES = {
-    AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
-    CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho',
-    IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
-    ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi',
-    MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
-    NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
-    OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
-    TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
-    WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', DC: 'District of Columbia',
-  };
+  // State names sourced from shared js/us-states.js (window.STATE_NAMES).
 
   // Return the progressive bracket schedule for a state, or a single flat-rate bracket
-  // using STATE_TAX_RATES for states without progressive data.
+  // using window.STATE_TAX_RATES for states without progressive data.
   const getStateBrackets = (state, filingStatus) => {
     const prog = STATE_BRACKETS_APPROX[state]?.[filingStatus];
     if (prog) return prog;
-    const rate = STATE_TAX_RATES[state] || 0;
+    const rate = window.STATE_TAX_RATES[state] || 0;
     return [{ rate, min: 0, max: Infinity }];
   };
 
@@ -176,6 +160,9 @@
     stateBracketBars: $('#rclStateBracketBars'),
     stateBracketEmpty: $('#rclStateBracketEmpty'),
   };
+
+  // Last chart render inputs, kept for responsive / font-ready re-layout.
+  let lastRender = null;
 
   // ---- Helpers ----
   const money = (v) => {
@@ -252,7 +239,7 @@
   };
 
   const computeStateTax = (ordinaryIncome, filingStatus, state) => {
-    const rate = STATE_TAX_RATES[state] || 0;
+    const rate = window.STATE_TAX_RATES[state] || 0;
     const std = FED_STANDARD_DEDUCTION_2026[filingStatus] || FED_STANDARD_DEDUCTION_2026.mfj;
     const taxable = Math.max(0, ordinaryIncome - std);
     return taxable * rate;
@@ -366,7 +353,8 @@
     } catch (_) {}
   };
 
-  const renderBars = (taxableIncome, bracketRoom, filingStatus, sharedMaxX) => {
+  // ---- Federal bracket chart (vertical bar graph, horizontal text labels) ----
+  const renderBars = (taxableIncome, bracketRoom, filingStatus) => {
     const brackets = FED_BRACKETS_2026[filingStatus] || FED_BRACKETS_2026.mfj;
     const container = RES.bracketBars;
     if (!container) return;
@@ -377,208 +365,188 @@
     container.style.flexDirection = 'column';
     container.style.alignItems = 'stretch';
     container.style.height = 'auto';
+    container.style.padding = '0';
 
     const currentBracket = findBracket(taxableIncome, filingStatus);
-    // Draw only up to (and including) the current bracket so the chart stays
-    // proportional to the panel and never blasts off to the right. For the top
-    // bracket (Infinity max) give enough headroom that the income marker stays on-panel.
     let maxX;
-    if (sharedMaxX) {
-      maxX = sharedMaxX;
-    } else if (currentBracket.max === Infinity) {
-      maxX = Math.max(currentBracket.min * 1.5, taxableIncome * 1.1);
+    if (currentBracket.max === Infinity) {
+      maxX = Math.max(currentBracket.min * 1.5, taxableIncome * 1.1, 1);
     } else {
-      maxX = currentBracket.max;
+      maxX = currentBracket.max * 1.5;
     }
 
-    // Colors for brackets
     const bracketColors = ['#d8f3dc', '#b7e4c7', '#94d3b2', '#73c2a0', '#52b18e', '#31a07c', '#172B3A'];
 
-    // Build bars and record geometry so labels can align above/below each bracket.
-    const barInfos = [];
-    let cumulative = 0;
+    // Build bracket bar data: one vertical bar per bracket.
+    const bars = [];
+    let maxBarHeightPct = 0;
     for (let bi = 0; bi < brackets.length; bi += 1) {
       const b = brackets[bi];
       if (b.min >= maxX) break;
-      const bracketWidth = Math.min(b.max, maxX) - b.min;
-      if (bracketWidth <= 0) continue;
-      const pctWidth = (bracketWidth / maxX) * 100;
-      const pctLeft = (cumulative / maxX) * 100;
-
-      const bar = document.createElement('div');
-      bar.className = 'rcl-bracket-bar';
-      bar.style.flex = `0 0 ${pctWidth}%`;
-      bar.style.position = 'relative';
-
-      const fill = document.createElement('div');
-      fill.className = 'rcl-bracket-bar-fill';
-      fill.style.background = bracketColors[bi % bracketColors.length];
-      fill.style.width = '100%';
-      bar.appendChild(fill);
-
-      // Shade conversion room if it falls in this bracket
-      const roomStart = Math.max(taxableIncome, b.min);
-      const roomEnd = b.max === Infinity ? maxX : Math.min(taxableIncome + bracketRoom, b.max);
-      if (roomEnd > roomStart) {
-        const roomPctLeft = ((roomStart - b.min) / bracketWidth) * 100;
-        const roomPctWidth = ((roomEnd - roomStart) / bracketWidth) * 100;
-        const roomShade = document.createElement('div');
-        roomShade.className = 'rcl-bracket-room';
-        roomShade.style.left = roomPctLeft + '%';
-        roomShade.style.width = roomPctWidth + '%';
-        bar.appendChild(roomShade);
-
-        const roomAmount = roomEnd - roomStart;
-        const nextBracket = brackets[bi + 1];
-        if (roomAmount > 500 && roomPctWidth > 22 && nextBracket) {
-          const gapLabel = document.createElement('div');
-          gapLabel.className = 'rcl-bracket-gap';
-          gapLabel.style.position = 'absolute';
-          gapLabel.style.left = '50%';
-          gapLabel.style.top = '45%';
-          gapLabel.style.transform = 'translate(-50%, -50%)';
-          gapLabel.style.fontSize = '0.7rem';
-          gapLabel.style.fontWeight = '700';
-          gapLabel.style.color = 'var(--rl-primary)';
-          gapLabel.style.whiteSpace = 'nowrap';
-          gapLabel.textContent = '+ ' + money(roomAmount) + ' → ' + Math.round(nextBracket.rate * 100) + '%';
-          roomShade.appendChild(gapLabel);
-        }
-      }
-
-      barInfos.push({ b, pctLeft, pctWidth });
-      cumulative += bracketWidth;
+      const barHeightPct = (b.max === Infinity ? maxX : Math.min(b.max, maxX)) / maxX * 100;
+      bars.push({ b, barHeightPct, index: bi });
+      maxBarHeightPct = Math.max(maxBarHeightPct, barHeightPct);
     }
 
     const incomePct = Math.min(100, (taxableIncome / maxX) * 100);
+    const currentIdx = bars.findIndex((bd) => {
+      const b = bd.b;
+      return taxableIncome >= b.min && (b.max === Infinity || taxableIncome < b.max);
+    });
 
-    // ---- Row 1: bracket percents, one per bar centered over its band ----
-    const percentsWrap = document.createElement('div');
-    percentsWrap.style.position = 'relative';
-    percentsWrap.style.height = '20px';
-    for (const info of barInfos) {
-      const pctLabel = document.createElement('div');
-      pctLabel.style.position = 'absolute';
-      pctLabel.style.left = (info.pctLeft + info.pctWidth / 2) + '%';
-      pctLabel.style.transform = 'translateX(-50%)';
-      pctLabel.style.top = '0';
-      pctLabel.style.fontSize = '0.7rem';
-      pctLabel.style.color = '#6b7a87';
-      pctLabel.style.whiteSpace = 'nowrap';
-      pctLabel.textContent = Math.round(info.b.rate * 100) + '%';
-      percentsWrap.appendChild(pctLabel);
-    }
-    container.appendChild(percentsWrap);
+    const labelSpacePx = 34; // two lines of text per column
+    const maxBarPx = Math.round((maxBarHeightPct / 100) * 170);
 
-    // ---- Row 2: the bar graph itself (wrapped, contained) ----
-    const barsWrap = document.createElement('div');
-    barsWrap.className = 'rcl-bracket-bars';
-    barsWrap.style.display = 'flex';
-    barsWrap.style.height = '44px';
-    barsWrap.style.borderRadius = '6px';
-    barsWrap.style.overflow = 'hidden';
-    barsWrap.style.border = '1px solid var(--rl-line)';
-    for (let bi = 0; bi < barInfos.length; bi += 1) {
-      const b = barInfos[bi].b;
-      const bracketWidth = Math.min(b.max, maxX) - b.min;
-      const pctWidth = (bracketWidth / maxX) * 100;
-      const bar = document.createElement('div');
-      bar.className = 'rcl-bracket-bar';
-      bar.style.flex = `0 0 ${pctWidth}%`;
-      bar.style.position = 'relative';
+    // ---- Vertical bar chart container ----
+    const chartWrap = document.createElement('div');
+    chartWrap.style.position = 'relative';
+    chartWrap.style.display = 'flex';
+    chartWrap.style.flexDirection = 'row';
+    chartWrap.style.alignItems = 'flex-end';
+    chartWrap.style.justifyContent = 'space-between';
+    chartWrap.style.height = (maxBarPx + labelSpacePx) + 'px';
+    chartWrap.style.width = '100%';
 
-      const fill = document.createElement('div');
-      fill.className = 'rcl-bracket-bar-fill';
-      fill.style.background = bracketColors[bi % bracketColors.length];
-      fill.style.width = '100%';
-      bar.appendChild(fill);
+    for (let bi = 0; bi < bars.length; bi += 1) {
+      const barData = bars[bi];
+      const b = barData.b;
 
-      // Shade conversion room if it falls in this bracket
-      const roomStart = Math.max(taxableIncome, b.min);
-      const roomEnd = b.max === Infinity ? maxX : Math.min(taxableIncome + bracketRoom, b.max);
-      if (roomEnd > roomStart) {
-        const roomPctLeft = ((roomStart - b.min) / bracketWidth) * 100;
-        const roomPctWidth = ((roomEnd - roomStart) / bracketWidth) * 100;
-        const roomShade = document.createElement('div');
-        roomShade.className = 'rcl-bracket-room';
-        roomShade.style.left = roomPctLeft + '%';
-        roomShade.style.width = roomPctWidth + '%';
-        bar.appendChild(roomShade);
+      // One column per bracket: vertical bar with text labels above it.
+      const barCol = document.createElement('div');
+      barCol.style.display = 'flex';
+      barCol.style.flexDirection = 'column';
+      barCol.style.alignItems = 'center';
+      barCol.style.justifyContent = 'flex-end';
+      barCol.style.position = 'relative';
+      barCol.style.flex = '1';
+      barCol.style.minWidth = '0';
+      barCol.style.height = '100%';
+
+      // Bar fill (grows upward from bottom, height proportional to bracket cutoff).
+      const barFill = document.createElement('div');
+      barFill.style.position = 'relative';
+      barFill.style.width = '100%';
+      barFill.style.height = Math.round((barData.barHeightPct / 100) * maxBarPx) + 'px';
+      barFill.style.background = bracketColors[bi % bracketColors.length];
+      barFill.style.borderRadius = '4px 4px 0 0';
+      barCol.appendChild(barFill);
+
+      // Shade room left in current bracket: from your income up to bracket top.
+      if (bi === currentIdx) {
+        if (b.max === Infinity) {
+          // Top bracket: shade from income up to top of visible bar.
+          const roomShade = document.createElement('div');
+          roomShade.style.position = 'absolute';
+          roomShade.style.left = '0';
+          roomShade.style.right = '0';
+          roomShade.style.bottom = incomePct + '%';
+          roomShade.style.top = '0';
+          roomShade.style.background = 'rgba(37, 99, 235, 0.35)';
+          roomShade.style.pointerEvents = 'none';
+          barFill.appendChild(roomShade);
+        } else if (taxableIncome < b.max) {
+          const roomShade = document.createElement('div');
+          roomShade.style.position = 'absolute';
+          roomShade.style.left = '0';
+          roomShade.style.right = '0';
+          roomShade.style.bottom = incomePct + '%';
+          roomShade.style.top = '0';
+          roomShade.style.background = 'rgba(37, 99, 235, 0.35)';
+          roomShade.style.pointerEvents = 'none';
+          barFill.appendChild(roomShade);
+        }
       }
-      barsWrap.appendChild(bar);
+
+      // Labels stacked above bar: dollar on top, percent below.
+      const labelStack = document.createElement('div');
+      labelStack.style.display = 'flex';
+      labelStack.style.flexDirection = 'column';
+      labelStack.style.alignItems = 'center';
+      labelStack.style.marginTop = '4px';
+      labelStack.style.marginBottom = '4px';
+
+      // Dollar amount (top line).
+      const dollarWrap = document.createElement('div');
+      dollarWrap.style.whiteSpace = 'nowrap';
+      dollarWrap.style.fontSize = '0.8rem';
+      dollarWrap.style.fontWeight = '800';
+      dollarWrap.style.color = 'var(--rl-ink)';
+      dollarWrap.textContent = b.max === Infinity ? 'No limit' : money(b.max);
+      labelStack.appendChild(dollarWrap);
+
+      // Percent (bottom line).
+      const pctWrap = document.createElement('div');
+      pctWrap.style.whiteSpace = 'nowrap';
+      pctWrap.style.fontSize = '0.75rem';
+      pctWrap.style.color = '#4a5a68';
+      pctWrap.textContent = Math.round(b.rate * 100) + '%';
+      labelStack.appendChild(pctWrap);
+
+      barCol.appendChild(labelStack);
+
+      chartWrap.appendChild(barCol);
     }
-    container.appendChild(barsWrap);
 
-    // ---- Row 3: numerical cutoffs at each bracket boundary ----
-    const cutoffsWrap = document.createElement('div');
-    cutoffsWrap.style.position = 'relative';
-    cutoffsWrap.style.height = '20px';
-    const cutoffs = [];
-    for (const info of barInfos) {
-      const b = info.b;
-      if (b.max === Infinity || b.max >= maxX) continue;
-      const boundaryPct = (b.max / maxX) * 100;
-      const cutoff = document.createElement('div');
-      cutoff.className = 'rcl-bracket-cutoff';
-      cutoff.style.position = 'absolute';
-      cutoff.style.left = boundaryPct + '%';
-      cutoff.style.transform = 'translateX(-50%)';
-      cutoff.style.top = '0';
-      cutoff.style.fontSize = '0.72rem';
-      cutoff.style.color = 'var(--rl-ink-soft)';
-      cutoff.style.fontWeight = '600';
-      cutoff.style.whiteSpace = 'nowrap';
-      cutoff.textContent = money(b.max);
-      cutoffsWrap.appendChild(cutoff);
+    container.appendChild(chartWrap);
 
-      cutoffs.push({ el: cutoff, leftPx: 0, rightPx: 0 });
-    }
-    container.appendChild(cutoffsWrap);
-
-    // ---- Row 4: income marker triangle + income label underneath the bar ----
-    const markerWrap = document.createElement('div');
-    markerWrap.style.position = 'relative';
-    markerWrap.style.height = '26px';
-    const marker = document.createElement('div');
-    marker.style.position = 'absolute';
-    marker.style.top = '0';
-    marker.style.left = incomePct + '%';
-    marker.style.transform = 'translateX(-50%)';
-    marker.style.width = '0';
-    marker.style.height = '0';
-    marker.style.borderLeft = '6px solid transparent';
-    marker.style.borderRight = '6px solid transparent';
-    marker.style.borderTop = '10px solid var(--rl-primary)';
-    markerWrap.appendChild(marker);
-    container.appendChild(markerWrap);
-
-    // Income label sits below the bar, aligned with the income marker.
+    // Your income label below chart: room to bracket top on top (bold), income underneath.
     const incomeLabelWrap = document.createElement('div');
     incomeLabelWrap.style.position = 'relative';
-    incomeLabelWrap.style.height = '22px';
-    const incomeLabel = document.createElement('div');
-    incomeLabel.className = 'rcl-bracket-income';
-    incomeLabel.style.position = 'absolute';
-    incomeLabel.style.left = incomePct + '%';
-    incomeLabel.style.transform = 'translateX(-50%)';
-    incomeLabel.style.top = '0';
-    incomeLabel.style.fontSize = '0.78rem';
-    incomeLabel.style.fontWeight = '700';
-    incomeLabel.style.color = 'var(--rl-primary)';
-    incomeLabel.style.whiteSpace = 'nowrap';
-    incomeLabel.textContent = 'Your income: ' + money(taxableIncome);
-    incomeLabelWrap.appendChild(incomeLabel);
-    container.appendChild(incomeLabelWrap);
-  };
+    incomeLabelWrap.style.height = 'auto';
+    const roomLine1 = document.createElement('div');
+    roomLine1.style.position = 'absolute';
+    roomLine1.style.top = '0';
+    roomLine1.style.fontSize = '0.8rem';
+    roomLine1.style.fontWeight = '700';
+    roomLine1.style.color = 'var(--rl-primary)';
+    roomLine1.style.whiteSpace = 'nowrap';
+    const roomToTop = currentIdx === -1 ? '—' : (bars[currentIdx].b.max === Infinity ? '∞' : money(Math.max(0, bars[currentIdx].b.max - taxableIncome)));
+    roomLine1.textContent = 'Room to bracket top: ' + roomToTop;
+    incomeLabelWrap.appendChild(roomLine1);
 
-  // ---- State bracket chart ----
-  const renderStateBars = (stateTaxableIncome, conversionRoom, state, filingStatus, sharedMaxX) => {
+    const incomeLine2 = document.createElement('div');
+    incomeLine2.style.position = 'absolute';
+    incomeLine2.style.top = '16px';
+    incomeLine2.style.fontSize = '0.7rem';
+    incomeLine2.style.color = '#9aa7b1';
+    incomeLine2.style.whiteSpace = 'nowrap';
+    incomeLine2.textContent = 'Your income: ' + money(taxableIncome);
+    incomeLabelWrap.appendChild(incomeLine2);
+
+    container.appendChild(incomeLabelWrap);
+
+    // Deferred layout: clamp income labels to panel bounds.
+    const doLayout = (attempt = 0) => {
+      const cw = chartWrap.clientWidth;
+      if (cw <= 0 && attempt < 20) {
+        requestAnimationFrame(() => doLayout(attempt + 1));
+        return;
+      }
+      if (cw <= 0) return;
+      const labelRect1 = roomLine1.getBoundingClientRect();
+      const labelW1 = labelRect1.width;
+      const clampedLeft1 = Math.max(0, Math.min(cw / 2 - labelW1 / 2, Math.max(0, cw - labelW1)));
+      roomLine1.style.left = clampedLeft1 + 'px';
+      roomLine1.style.transform = 'none';
+
+      const labelRect2 = incomeLine2.getBoundingClientRect();
+      const labelW2 = labelRect2.width;
+      const clampedLeft2 = Math.max(0, Math.min(cw / 2 - labelW2 / 2, Math.max(0, cw - labelW2)));
+      incomeLine2.style.left = clampedLeft2 + 'px';
+      incomeLine2.style.transform = 'none';
+
+      incomeLabelWrap.style.height = Math.max(36, Math.ceil(labelRect1.height) + Math.ceil(labelRect2.height) + 8) + 'px';
+    };
+    doLayout();
+  };
+  // ---- State bracket chart (vertical bar graph, horizontal text labels) ----
+  const renderStateBars = (stateTaxableIncome, conversionRoom, state, filingStatus) => {
     const brackets = getStateBrackets(state, filingStatus);
     const container = RES.stateBracketBars;
     const empty = RES.stateBracketEmpty;
     if (!container) return;
 
-    const stateName = STATE_NAMES[state] || state;
+    const stateName = window.STATE_NAMES[state] || state;
     const isFlatOrZero = brackets.length === 1 && brackets[0].max === Infinity;
     const rate = brackets[0].rate;
 
@@ -590,6 +558,7 @@
     container.style.alignItems = 'stretch';
     container.style.height = 'auto';
     container.style.marginTop = '0.75rem';
+    container.style.padding = '0';
 
     // Zero-tax state: no brackets to show.
     if (isFlatOrZero && rate === 0) {
@@ -610,188 +579,177 @@
 
     const currentBracket = findBracketIn(brackets, stateTaxableIncome);
 
-    // Use shared maxX so the state bar spans the same monetary range as the federal bar.
+    // Each chart uses its own optimal horizontal scale.
     let maxX;
-    if (sharedMaxX) {
-      maxX = sharedMaxX;
-    } else if (currentBracket.max === Infinity) {
+    if (currentBracket.max === Infinity) {
       maxX = Math.max(currentBracket.min * 1.5, stateTaxableIncome * 1.1, 1);
     } else {
-      maxX = currentBracket.max;
+      maxX = currentBracket.max * 1.5;
     }
 
-    const barInfos = [];
-    let cumulative = 0;
+    const bracketColors = STATE_BRACKET_COLORS;
+
+    // Build bracket bar data: one vertical bar per bracket.
+    const bars = [];
+    let maxBarHeightPct = 0;
     for (let bi = 0; bi < brackets.length; bi += 1) {
       const b = brackets[bi];
       if (b.min >= maxX) break;
-      const bracketWidth = Math.min(b.max, maxX) - b.min;
-      if (bracketWidth <= 0) continue;
-      const pctWidth = (bracketWidth / maxX) * 100;
-      const pctLeft = (cumulative / maxX) * 100;
-
-      const bar = document.createElement('div');
-      bar.className = 'rcl-bracket-bar';
-      bar.style.flex = `0 0 ${pctWidth}%`;
-      bar.style.position = 'relative';
-
-      const fill = document.createElement('div');
-      fill.className = 'rcl-bracket-bar-fill';
-      fill.style.background = STATE_BRACKET_COLORS[bi % STATE_BRACKET_COLORS.length];
-      fill.style.width = '100%';
-      bar.appendChild(fill);
-
-      // Shade conversion room if it falls in this bracket
-      const roomStart = Math.max(stateTaxableIncome, b.min);
-      const roomEnd = b.max === Infinity ? maxX : Math.min(stateTaxableIncome + conversionRoom, b.max);
-      if (roomEnd > roomStart) {
-        const roomPctLeft = ((roomStart - b.min) / bracketWidth) * 100;
-        const roomPctWidth = ((roomEnd - roomStart) / bracketWidth) * 100;
-        const roomShade = document.createElement('div');
-        roomShade.className = 'rcl-bracket-room rcl-state-room';
-        roomShade.style.left = roomPctLeft + '%';
-        roomShade.style.width = roomPctWidth + '%';
-        bar.appendChild(roomShade);
-
-        const roomAmount = roomEnd - roomStart;
-        const nextBracket = brackets[bi + 1];
-        if (roomAmount > 500 && roomPctWidth > 22 && nextBracket) {
-          const gapLabel = document.createElement('div');
-          gapLabel.className = 'rcl-bracket-gap';
-          gapLabel.style.position = 'absolute';
-          gapLabel.style.left = '50%';
-          gapLabel.style.top = '45%';
-          gapLabel.style.transform = 'translate(-50%, -50%)';
-          gapLabel.style.fontSize = '0.7rem';
-          gapLabel.style.fontWeight = '700';
-          gapLabel.style.color = '#7d390d';
-          gapLabel.style.whiteSpace = 'nowrap';
-          gapLabel.textContent = '+ ' + money(roomAmount) + ' → ' + formatRate(nextBracket.rate);
-          roomShade.appendChild(gapLabel);
-        }
-      }
-
-      barInfos.push({ b, pctLeft, pctWidth });
-      cumulative += bracketWidth;
+      const barHeightPct = (b.max === Infinity ? maxX : Math.min(b.max, maxX)) / maxX * 100;
+      bars.push({ b, barHeightPct, index: bi });
+      maxBarHeightPct = Math.max(maxBarHeightPct, barHeightPct);
     }
 
     const incomePct = Math.min(100, (stateTaxableIncome / maxX) * 100);
+    const currentIdx = bars.findIndex((bd) => {
+      const b = bd.b;
+      return stateTaxableIncome >= b.min && (b.max === Infinity || stateTaxableIncome < b.max);
+    });
 
-    // ---- Row 1: bracket percents ----
-    const percentsWrap = document.createElement('div');
-    percentsWrap.style.position = 'relative';
-    percentsWrap.style.height = '20px';
-    for (const info of barInfos) {
-      const pctLabel = document.createElement('div');
-      pctLabel.style.position = 'absolute';
-      pctLabel.style.left = (info.pctLeft + info.pctWidth / 2) + '%';
-      pctLabel.style.transform = 'translateX(-50%)';
-      pctLabel.style.top = '0';
-      pctLabel.style.fontSize = '0.7rem';
-      pctLabel.style.color = '#6b7a87';
-      pctLabel.style.whiteSpace = 'nowrap';
-      pctLabel.textContent = formatRate(info.b.rate);
-      percentsWrap.appendChild(pctLabel);
-    }
-    container.appendChild(percentsWrap);
+    const labelSpacePx = 34; // two lines of text per column
+    const maxBarPx = Math.round((maxBarHeightPct / 100) * 170);
 
-    // ---- Row 2: the bar graph itself ----
-    const barsWrap = document.createElement('div');
-    barsWrap.className = 'rcl-bracket-bars';
-    barsWrap.style.display = 'flex';
-    barsWrap.style.height = '44px';
-    barsWrap.style.borderRadius = '6px';
-    barsWrap.style.overflow = 'hidden';
-    barsWrap.style.border = '1px solid var(--rl-line)';
-    for (let bi = 0; bi < barInfos.length; bi += 1) {
-      const b = barInfos[bi].b;
-      const bracketWidth = Math.min(b.max, maxX) - b.min;
-      const pctWidth = (bracketWidth / maxX) * 100;
-      const bar = document.createElement('div');
-      bar.className = 'rcl-bracket-bar';
-      bar.style.flex = `0 0 ${pctWidth}%`;
-      bar.style.position = 'relative';
+    // ---- Vertical bar chart container ----
+    const chartWrap = document.createElement('div');
+    chartWrap.style.position = 'relative';
+    chartWrap.style.display = 'flex';
+    chartWrap.style.flexDirection = 'row';
+    chartWrap.style.alignItems = 'flex-end';
+    chartWrap.style.justifyContent = 'space-between';
+    chartWrap.style.height = (maxBarPx + labelSpacePx) + 'px';
+    chartWrap.style.width = '100%';
 
-      const fill = document.createElement('div');
-      fill.className = 'rcl-bracket-bar-fill';
-      fill.style.background = STATE_BRACKET_COLORS[bi % STATE_BRACKET_COLORS.length];
-      fill.style.width = '100%';
-      bar.appendChild(fill);
+    for (let bi = 0; bi < bars.length; bi += 1) {
+      const barData = bars[bi];
+      const b = barData.b;
 
-      const roomStart = Math.max(stateTaxableIncome, b.min);
-      const roomEnd = b.max === Infinity ? maxX : Math.min(stateTaxableIncome + conversionRoom, b.max);
-      if (roomEnd > roomStart) {
-        const roomPctLeft = ((roomStart - b.min) / bracketWidth) * 100;
-        const roomPctWidth = ((roomEnd - roomStart) / bracketWidth) * 100;
-        const roomShade = document.createElement('div');
-        roomShade.className = 'rcl-bracket-room rcl-state-room';
-        roomShade.style.left = roomPctLeft + '%';
-        roomShade.style.width = roomPctWidth + '%';
-        bar.appendChild(roomShade);
+      // One column per bracket: vertical bar with text labels above it.
+      const barCol = document.createElement('div');
+      barCol.style.display = 'flex';
+      barCol.style.flexDirection = 'column';
+      barCol.style.alignItems = 'center';
+      barCol.style.justifyContent = 'flex-end';
+      barCol.style.position = 'relative';
+      barCol.style.flex = '1';
+      barCol.style.minWidth = '0';
+      barCol.style.height = '100%';
+
+      // Bar fill (grows upward from bottom, height proportional to bracket cutoff).
+      const barFill = document.createElement('div');
+      barFill.style.position = 'relative';
+      barFill.style.width = '100%';
+      barFill.style.height = Math.round((barData.barHeightPct / 100) * maxBarPx) + 'px';
+      barFill.style.background = bracketColors[bi % bracketColors.length];
+      barFill.style.borderRadius = '4px 4px 0 0';
+      barCol.appendChild(barFill);
+
+      // Shade room left in current bracket: from your income up to bracket top.
+      if (bi === currentIdx) {
+        if (b.max === Infinity) {
+          // Top bracket: shade from income up to top of visible bar.
+          const roomShade = document.createElement('div');
+          roomShade.style.position = 'absolute';
+          roomShade.style.left = '0';
+          roomShade.style.right = '0';
+          roomShade.style.bottom = incomePct + '%';
+          roomShade.style.top = '0';
+          roomShade.style.background = 'rgba(168, 75, 15, 0.35)';
+          roomShade.style.pointerEvents = 'none';
+          barFill.appendChild(roomShade);
+        } else if (stateTaxableIncome < b.max) {
+          const roomShade = document.createElement('div');
+          roomShade.style.position = 'absolute';
+          roomShade.style.left = '0';
+          roomShade.style.right = '0';
+          roomShade.style.bottom = incomePct + '%';
+          roomShade.style.top = '0';
+          roomShade.style.background = 'rgba(168, 75, 15, 0.35)';
+          roomShade.style.pointerEvents = 'none';
+          barFill.appendChild(roomShade);
+        }
       }
-      barsWrap.appendChild(bar);
+
+      // Labels stacked above bar: dollar on top, percent below.
+      const labelStack = document.createElement('div');
+      labelStack.style.display = 'flex';
+      labelStack.style.flexDirection = 'column';
+      labelStack.style.alignItems = 'center';
+      labelStack.style.marginTop = '4px';
+      labelStack.style.marginBottom = '4px';
+
+      // Dollar amount (top line).
+      const dollarWrap = document.createElement('div');
+      dollarWrap.style.whiteSpace = 'nowrap';
+      dollarWrap.style.fontSize = '0.8rem';
+      dollarWrap.style.fontWeight = '800';
+      dollarWrap.style.color = 'var(--rl-ink)';
+      dollarWrap.textContent = b.max === Infinity ? 'No limit' : money(b.max);
+      labelStack.appendChild(dollarWrap);
+
+      // Percent (bottom line).
+      const pctWrap = document.createElement('div');
+      pctWrap.style.whiteSpace = 'nowrap';
+      pctWrap.style.fontSize = '0.75rem';
+      pctWrap.style.color = '#4a5a68';
+      pctWrap.textContent = formatRate(b.rate);
+      labelStack.appendChild(pctWrap);
+
+      barCol.appendChild(labelStack);
+
+      chartWrap.appendChild(barCol);
     }
-    container.appendChild(barsWrap);
 
-    // ---- Row 3: numerical cutoffs at each bracket boundary ----
-    const cutoffsWrap = document.createElement('div');
-    cutoffsWrap.style.position = 'relative';
-    cutoffsWrap.style.height = '20px';
-    const cutoffs = [];
-    for (const info of barInfos) {
-      const b = info.b;
-      if (b.max === Infinity || b.max >= maxX) continue;
-      const boundaryPct = (b.max / maxX) * 100;
-      const cutoff = document.createElement('div');
-      cutoff.className = 'rcl-bracket-cutoff';
-      cutoff.style.position = 'absolute';
-      cutoff.style.left = boundaryPct + '%';
-      cutoff.style.transform = 'translateX(-50%)';
-      cutoff.style.top = '0';
-      cutoff.style.fontSize = '0.72rem';
-      cutoff.style.color = 'var(--rl-ink-soft)';
-      cutoff.style.fontWeight = '600';
-      cutoff.style.whiteSpace = 'nowrap';
-      cutoff.textContent = money(b.max);
-      cutoffsWrap.appendChild(cutoff);
+    container.appendChild(chartWrap);
 
-      cutoffs.push({ el: cutoff, leftPx: 0, rightPx: 0 });
-    }
-    container.appendChild(cutoffsWrap);
-
-    // ---- Row 4: state income marker triangle + label underneath the bar ----
-    const markerWrap = document.createElement('div');
-    markerWrap.style.position = 'relative';
-    markerWrap.style.height = '26px';
-    const marker = document.createElement('div');
-    marker.style.position = 'absolute';
-    marker.style.top = '0';
-    marker.style.left = incomePct + '%';
-    marker.style.transform = 'translateX(-50%)';
-    marker.style.width = '0';
-    marker.style.height = '0';
-    marker.style.borderLeft = '6px solid transparent';
-    marker.style.borderRight = '6px solid transparent';
-    marker.style.borderTop = '10px solid var(--rcl-state-accent, #b45309)';
-    markerWrap.appendChild(marker);
-    container.appendChild(markerWrap);
-
+    // Your income label below chart: room to bracket top on top (bold), income underneath.
     const incomeLabelWrap = document.createElement('div');
     incomeLabelWrap.style.position = 'relative';
-    incomeLabelWrap.style.height = '22px';
-    const incomeLabel = document.createElement('div');
-    incomeLabel.className = 'rcl-bracket-income';
-    incomeLabel.style.position = 'absolute';
-    incomeLabel.style.left = incomePct + '%';
-    incomeLabel.style.transform = 'translateX(-50%)';
-    incomeLabel.style.top = '0';
-    incomeLabel.style.fontSize = '0.78rem';
-    incomeLabel.style.fontWeight = '700';
-    incomeLabel.style.color = 'var(--rcl-state-accent, #b45309)';
-    incomeLabel.style.whiteSpace = 'nowrap';
-    incomeLabel.textContent = 'State taxable income: ' + money(stateTaxableIncome);
-    incomeLabelWrap.appendChild(incomeLabel);
+    incomeLabelWrap.style.height = 'auto';
+    const roomLine1 = document.createElement('div');
+    roomLine1.style.position = 'absolute';
+    roomLine1.style.top = '0';
+    roomLine1.style.fontSize = '0.8rem';
+    roomLine1.style.fontWeight = '700';
+    roomLine1.style.color = 'var(--rcl-state-accent, #b45309)';
+    roomLine1.style.whiteSpace = 'nowrap';
+    const roomToTop = currentIdx === -1 ? '—' : (bars[currentIdx].b.max === Infinity ? '∞' : money(Math.max(0, bars[currentIdx].b.max - stateTaxableIncome)));
+    roomLine1.textContent = 'Room to bracket top: ' + roomToTop;
+    incomeLabelWrap.appendChild(roomLine1);
+
+    const incomeLine2 = document.createElement('div');
+    incomeLine2.style.position = 'absolute';
+    incomeLine2.style.top = '16px';
+    incomeLine2.style.fontSize = '0.7rem';
+    incomeLine2.style.color = '#9aa7b1';
+    incomeLine2.style.whiteSpace = 'nowrap';
+    incomeLine2.textContent = 'State taxable income: ' + money(stateTaxableIncome);
+    incomeLabelWrap.appendChild(incomeLine2);
+
     container.appendChild(incomeLabelWrap);
+
+    // Deferred layout: clamp income labels to panel bounds.
+    const doLayout = (attempt = 0) => {
+      const cw = chartWrap.clientWidth;
+      if (cw <= 0 && attempt < 20) {
+        requestAnimationFrame(() => doLayout(attempt + 1));
+        return;
+      }
+      if (cw <= 0) return;
+      const labelRect1 = roomLine1.getBoundingClientRect();
+      const labelW1 = labelRect1.width;
+      const clampedLeft1 = Math.max(0, Math.min(cw / 2 - labelW1 / 2, Math.max(0, cw - labelW1)));
+      roomLine1.style.left = clampedLeft1 + 'px';
+      roomLine1.style.transform = 'none';
+
+      const labelRect2 = incomeLine2.getBoundingClientRect();
+      const labelW2 = labelRect2.width;
+      const clampedLeft2 = Math.max(0, Math.min(cw / 2 - labelW2 / 2, Math.max(0, cw - labelW2)));
+      incomeLine2.style.left = clampedLeft2 + 'px';
+      incomeLine2.style.transform = 'none';
+
+      incomeLabelWrap.style.height = Math.max(36, Math.ceil(labelRect1.height) + Math.ceil(labelRect2.height) + 8) + 'px';
+    };
+    doLayout();
   };
 
   const renderResult = (result, inputs) => {
@@ -808,20 +766,10 @@
     RES.effectiveRate.textContent = pct(result.effectiveRate);
     RES.firstPenaltyFree.textContent = result.firstPenaltyFree ? 'Year ' + result.firstPenaltyFree : '—';
 
-    // Bracket bars — compute a shared horizontal scale so federal and state bars
-    // span the same monetary range and can be compared side by side.
-    const fedBracket = result.currentBracket;
-    const fedMaxX = fedBracket.max === Infinity
-      ? Math.max(fedBracket.min * 1.5, result.taxableIncome * 1.1)
-      : fedBracket.max;
-
+    // Bracket bars — each chart uses its own optimal horizontal scale so
+    // brackets aren't compressed by a shared maxX.
     const stateBrackets = getStateBrackets(inputs.state, inputs.filingStatus);
     const stateBracket = findBracketIn(stateBrackets, result.taxableIncome);
-    const stateMaxX = stateBracket.max === Infinity
-      ? Math.max(stateBracket.min * 1.5, result.taxableIncome * 1.1, 1)
-      : stateBracket.max;
-
-    const sharedMaxX = Math.max(fedMaxX, stateMaxX);
 
     const stateRoom = stateBracket.max === Infinity
       ? Infinity
@@ -832,8 +780,19 @@
       (stateBracket.max === Infinity ? ' (top)' : (' ($' + stateBracket.max.toLocaleString() + ')')) : '—';
     RES.stateRoom.textContent = stateRoom === Infinity ? 'Unlimited (top bracket)' : money(stateRoom);
 
-    renderBars(result.taxableIncome, result.bracketRoom, inputs.filingStatus, sharedMaxX);
-    renderStateBars(result.taxableIncome, stateRoom, inputs.state, inputs.filingStatus, sharedMaxX);
+    resultsBox.hidden = false;
+
+    lastRender = {
+      taxableIncome: result.taxableIncome,
+      bracketRoom: result.bracketRoom,
+      filingStatus: inputs.filingStatus,
+      stateTaxableIncome: result.taxableIncome,
+      conversionRoom: stateRoom,
+      state: inputs.state,
+    };
+
+    renderBars(result.taxableIncome, result.bracketRoom, inputs.filingStatus);
+    renderStateBars(result.taxableIncome, stateRoom, inputs.state, inputs.filingStatus);
 
     // Ladder table
     const rows = result.schedule.map((s) => `
@@ -861,7 +820,6 @@
       </table>
     `;
 
-    resultsBox.hidden = false;
     resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -932,6 +890,48 @@
     });
     if (calcBtn) calcBtn.addEventListener('click', doCalculate);
     if (resetBtn) resetBtn.addEventListener('click', doReset);
+
+    // Populate state dropdown with all 50 states + DC from shared data.
+    const stateSel = form && form.elements && form.elements.namedItem ? form.elements.namedItem('state') : null;
+    if (stateSel && window.US_STATES) {
+      const savedValue = stateSel.value;
+      stateSel.innerHTML = '';
+      for (const st of window.US_STATES) {
+        const o = document.createElement('option');
+        o.value = st.code;
+        o.textContent = st.name + ' (' + st.code + ')';
+        stateSel.appendChild(o);
+      }
+      if (window.US_STATES.some((st) => st.code === savedValue)) stateSel.value = savedValue;
+      else stateSel.value = window.US_STATES[0].code;
+    }
+
+    // ---- Responsive / font-ready re-layout ----
+    // Re-run the staggered label layout when the container resizes or the
+    // Inter webfont finishes loading (which changes label widths).
+    const relayoutCharts = () => {
+      if (!lastRender) return;
+      const { taxableIncome, bracketRoom, filingStatus, stateTaxableIncome, conversionRoom, state } = lastRender;
+      renderBars(taxableIncome, bracketRoom, filingStatus);
+      renderStateBars(stateTaxableIncome, conversionRoom, state, filingStatus);
+    };
+
+    const observer = new ResizeObserver(() => {
+      requestAnimationFrame(relayoutCharts);
+    });
+    if (RES.bracketBars) observer.observe(RES.bracketBars);
+    if (RES.stateBracketBars) observer.observe(RES.stateBracketBars);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        requestAnimationFrame(relayoutCharts);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(relayoutCharts);
+    });
+
     hydrate();
   } catch (_) {}
 })();

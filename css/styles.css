@@ -367,6 +367,12 @@ button {
   text-decoration: none;
 }
 
+.nav-dropdown-menu a[aria-current="page"] {
+  color: var(--rl-primary);
+  background: var(--rl-primary-light);
+  font-weight: 600;
+}
+
 .menu-toggle {
   display: none;
   background: none;
@@ -558,6 +564,111 @@ button {
   color: var(--rl-ink-soft);
   font-size: 0.98rem;
   margin-bottom: 0;
+}
+
+/* ---------- Prose (blog-style informational pages) ---------- */
+
+.prose {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.prose h2 {
+  margin-top: 2.5rem;
+}
+
+.prose h3 {
+  margin-top: 1.75rem;
+}
+
+.prose p,
+.prose li {
+  color: var(--rl-ink-soft);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1rem 1.5rem;
+  color: var(--rl-ink-soft);
+}
+
+.placeholder-notice {
+  border: 1px dashed var(--rl-line);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  background: var(--rl-surface-hover);
+  font-size: 0.95rem;
+  color: var(--rl-ink-soft);
+  margin: 1rem 0;
+}
+
+.placeholder-notice strong {
+  color: var(--rl-primary);
+}
+
+/* ---------- Article byline ---------- */
+
+.byline {
+  color: var(--rl-ink-soft);
+  font-size: 0.9rem;
+  font-style: italic;
+  margin: 0 0 1rem;
+}
+
+.section-header .btn {
+  margin-top: 1rem;
+}
+
+/* ---------- Key quote / pull quote ---------- */
+
+.key-quote {
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--rl-ink-soft);
+  margin: 2rem 0;
+  padding: 1rem 1.5rem;
+  border-left: 4px solid var(--rl-accent);
+  background: var(--rl-surface-hover);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  line-height: 1.6;
+}
+
+/* ---------- Comparison table ---------- */
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-size: 0.95rem;
+}
+
+.comparison-table th {
+  background: var(--rl-primary);
+  color: #ffffff;
+  text-align: left;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.comparison-table td {
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--rl-line);
+  color: var(--rl-ink-soft);
+  vertical-align: top;
+}
+
+.comparison-table tr:last-child td {
+  border-bottom: none;
+}
+
+.comparison-table tr:hover {
+  background: var(--rl-surface-hover);
+}
+
+.comparison-table td strong {
+  color: var(--rl-ink);
 }
 
 /* ---------- Quick links panel ---------- */

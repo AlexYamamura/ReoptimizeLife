@@ -276,6 +276,12 @@
   background: rgba(120, 53, 15, 0.25);
 }
 
+.rcl-bracket-income {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .rcl-bracket-combo .rcl-bracket-panel {
   min-width: 0;
 }
