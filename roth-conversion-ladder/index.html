@@ -38,6 +38,19 @@
             <li><a href="index.html" aria-current="page">Roth Conversion Ladder</a></li>
           </ul>
         </div>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="articlesMenu">Articles <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="articlesMenu">
+            <li><a href="../about/articles/hysa-vs-money-market-fund/">HYSA vs. Money Market Fund</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu">About <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="aboutMenu">
+            <li><a href="../about/philosophy/">Philosophy</a></li>
+            <li><a href="../about/articles/">Collection</a></li>
+          </ul>
+        </div>
       </nav>
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -49,6 +62,9 @@
       <a href="../geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a>
       <a href="../rent-vs-buy-calculator/">Rent vs. Buy Calculator</a>
       <a href="index.html" aria-current="page">Roth Conversion Ladder</a>
+      <a href="../about/articles/">Articles</a>
+      <a href="../about/philosophy/">Philosophy</a>
+      <a href="../about/articles/">Collection</a>
     </nav>
   </header>
 
@@ -231,31 +247,41 @@
       });
     }
 
-    // Calculators dropdown (desktop)
-    const dropdownTrigger = document.querySelector('.nav-dropdown-trigger');
-    const dropdownMenu = document.getElementById('calculatorsMenu');
-    if (dropdownTrigger && dropdownMenu) {
-      dropdownTrigger.addEventListener('click', (e) => {
+    // Desktop nav dropdowns (supports multiple independent dropdowns)
+    const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
+      const trigger = root.querySelector('.nav-dropdown-trigger');
+      const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
+      return trigger && menu ? { trigger, menu } : null;
+    }).filter(Boolean);
+
+    const closeDropdown = (entry) => {
+      entry.trigger.setAttribute('aria-expanded', 'false');
+      entry.menu.classList.add('nav-dropdown-menu--closed');
+    };
+
+    dropdowns.forEach((entry) => {
+      const { trigger, menu } = entry;
+
+      trigger.addEventListener('click', (e) => {
         e.stopPropagation();
-        const expanded = dropdownTrigger.getAttribute('aria-expanded') === 'true';
-        dropdownTrigger.setAttribute('aria-expanded', String(!expanded));
-        dropdownMenu.classList.toggle('nav-dropdown-menu--closed');
+        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+        dropdowns.forEach((other) => { if (other !== entry) closeDropdown(other); });
+        trigger.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('nav-dropdown-menu--closed');
       });
 
-      dropdownMenu.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          dropdownTrigger.setAttribute('aria-expanded', 'false');
-          dropdownMenu.classList.add('nav-dropdown-menu--closed');
-        });
+      menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => closeDropdown(entry));
       });
+    });
 
-      document.addEventListener('click', (e) => {
-        if (!dropdownTrigger.contains(e.target) && !dropdownMenu.contains(e.target)) {
-          dropdownTrigger.setAttribute('aria-expanded', 'false');
-          dropdownMenu.classList.add('nav-dropdown-menu--closed');
+    document.addEventListener('click', (e) => {
+      dropdowns.forEach((entry) => {
+        if (!entry.trigger.contains(e.target) && !entry.menu.contains(e.target)) {
+          closeDropdown(entry);
         }
       });
-    }
+    });
 
     const header = document.getElementById('siteHeader');
     if (header) {
