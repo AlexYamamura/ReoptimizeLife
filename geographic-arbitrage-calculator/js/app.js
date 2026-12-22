@@ -262,7 +262,7 @@
     { key: 'gaATotalWorkDays', label: 'Total work days / year', default: 260, min: 0, max: 366 },
     { key: 'gaADaysInWorkState', label: 'Days physically in work state', default: 0, min: 0, max: 366 },
     { key: 'gaADaysInResState', label: 'Days physically in residence state', default: 260, min: 0, max: 366 },
-    { key: 'gaColModeA', label: 'COL data mode', type: 'select', default: 'estimate' },
+    { key: 'gaColModeA', label: 'COL data mode', type: 'select', default: 'combined' },
     { key: 'gaARentMortgage', label: 'Rent / Mortgage', suffix: '$', default: 0, min: 0 },
     { key: 'gaAPropertyTax', label: 'Property tax', suffix: '$', default: 0, min: 0 },
     { key: 'gaAHomeInsurance', label: 'Home / renters insurance', suffix: '$', default: 0, min: 0 },
@@ -290,7 +290,7 @@
     { key: 'gaBTotalWorkDays', label: 'Total work days / year', default: 260, min: 0, max: 366 },
     { key: 'gaBDaysInWorkState', label: 'Days physically in work state', default: 0, min: 0, max: 366 },
     { key: 'gaBDaysInResState', label: 'Days physically in residence state', default: 260, min: 0, max: 366 },
-    { key: 'gaColModeB', label: 'COL data mode', type: 'select', default: 'estimate' },
+    { key: 'gaColModeB', label: 'COL data mode', type: 'select', default: 'combined' },
     { key: 'gaBRentMortgage', label: 'Rent / Mortgage', suffix: '$', default: 0, min: 0 },
     { key: 'gaBPropertyTax', label: 'Property tax', suffix: '$', default: 0, min: 0 },
     { key: 'gaBHomeInsurance', label: 'Home / renters insurance', suffix: '$', default: 0, min: 0 },
@@ -325,12 +325,8 @@
 
   const getInput = (key) => {
     try {
-      const el = document.forms && document.forms['ga-form'] ? document.forms['ga-form'].elements.namedItem(key) : null;
-      if (!el) {
-        const el2 = document.querySelector('[name="' + key + '"]');
-        if (!el2) return '';
-        el = el2;
-      }
+      const el = document.querySelector('[name="' + key + '"]');
+      if (!el) return '';
       if (el.type === 'checkbox') return el.checked ? 'true' : 'false';
       return el.value;
     } catch (_) { return ''; }
@@ -366,6 +362,47 @@
       const num = parseFloat(raw);
       if (!Number.isFinite(num) || num < 0) return;
       el.value = num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    } catch (_) {}
+  };
+
+  // ---- Slider helpers ----
+  const getSlider = (key) => {
+    try { return document.querySelector('input[type="range"][data-slider-for="' + key + '"]'); } catch (_) { return null; }
+  };
+
+  const syncSliderFromInput = (key) => {
+    try {
+      const slider = getSlider(key);
+      if (!slider) return;
+      const field = fieldForKey(key);
+      const raw = getInput(key);
+      const trimmed = (raw || '').trim();
+      let v;
+      if (trimmed === '') {
+        v = field.default;
+      } else if (typeof field.default === 'boolean') {
+        return;
+      } else if (field.type === 'select') {
+        return;
+      } else {
+        v = parseFloat(trimmed.replace(/,/g, ''));
+        if (!Number.isFinite(v) || v < 0) return;
+      }
+      const min = parseFloat(slider.min) || 0;
+      const max = parseFloat(slider.max) || 0;
+      if (max > 0 && v > max) v = max;
+      if (v < min) v = min;
+      slider.value = String(v);
+    } catch (_) {}
+  };
+
+  const syncInputFromSlider = (key, sliderValue) => {
+    try {
+      const el = document.querySelector('[name="' + key + '"]');
+      if (!el) return;
+      el.value = String(sliderValue);
+      formatInputValue(el);
+      setInputInvalid(key, false);
     } catch (_) {}
   };
 
@@ -666,7 +703,7 @@
     const marginalCombinedRate = marginalFedRate + marginalStateRate + marginalLocalRate + marginalFicaRate;
 
     // --- Cost of living ---
-    const colMode = p.gaColMode;
+    const colMode = p.gaColMode === 'estimate' ? 'combined' : (p.gaColMode || 'combined');
     const index = COL_STATE_INDEX[p.gaResState] || { general: 100, housing: 100 };
     const housingIdx = index.housing / 100.0;
     const generalIdx = index.general / 100.0;
@@ -844,7 +881,7 @@
         gaTotalWorkDays: 'ga' + prefix.toUpperCase() + 'TotalWorkDays',
         gaDaysInWorkState: 'ga' + prefix.toUpperCase() + 'DaysInWorkState',
         gaDaysInResState: 'ga' + prefix.toUpperCase() + 'DaysInResState',
-        gaColMode: 'ga' + prefix.toUpperCase() + 'ColMode',
+        gaColMode: 'gaColMode' + prefix.toUpperCase(),
         gaManualStateRate: 'ga' + prefix.toUpperCase() + 'ManualStateRate',
         gaManualLocalRate: 'ga' + prefix.toUpperCase() + 'ManualLocalRate',
         gaManualLocalFlat: 'ga' + prefix.toUpperCase() + 'ManualLocalFlat',
@@ -865,7 +902,8 @@
         other: 'OtherCol',
       };
       for (const [short, longPart] of Object.entries(colMap)) {
-        p['ga' + short] = parsed['ga' + prefix.toUpperCase() + longPart];
+        const pascalShort = short.charAt(0).toUpperCase() + short.slice(1);
+        p['ga' + pascalShort] = parsed['ga' + prefix.toUpperCase() + longPart];
       }
       for (const [short, long] of Object.entries(map)) {
         p[short] = parsed[long];
@@ -1457,7 +1495,16 @@
           } else {
             el.value = useDefaults ? String(f.default) : String(saved[f.key] != null ? saved[f.key] : f.default);
             formatInputValue(el);
+            syncSliderFromInput(f.key);
           }
+        }
+      }
+      // Initialize slider fill tracks from synced values
+      for (const f of FIELDS) {
+        const s = getSlider(f.key);
+        if (s) {
+          const pct = s.max > s.min ? ((s.value - s.min) / (s.max - s.min) * 100) + '%' : '0%';
+          s.style.setProperty('--fill', pct);
         }
       }
       // 3. Re-populate city dropdowns and sync work-location field visibility
@@ -1522,7 +1569,7 @@
         for (const el of els) {
           if (el.type === 'checkbox') el.checked = !!f.default;
           else if (f.type === 'select') el.value = String(f.default);
-          else { el.value = String(f.default); formatInputValue(el); }
+          else { el.value = String(f.default); formatInputValue(el); syncSliderFromInput(f.key); }
         }
       }
       clearErrors();
@@ -1549,8 +1596,16 @@
     });
     form.addEventListener('input', (e) => {
       try {
-        if (e.target && e.target.matches && e.target.matches('input[name]')) {
+        if (e.target && e.target.matches && e.target.matches('input[type="range"][data-slider-for]')) {
+          const pct = e.target.max > e.target.min
+            ? ((e.target.value - e.target.min) / (e.target.max - e.target.min) * 100) + '%'
+            : '0%';
+          e.target.style.setProperty('--fill', pct);
+          syncInputFromSlider(e.target.dataset.sliderFor, e.target.value);
+          renderTotals();
+        } else if (e.target && e.target.matches && e.target.matches('input[name]')) {
           formatInputValue(e.target);
+          syncSliderFromInput(e.target.name);
           renderTotals();
         }
       } catch (_) {}
@@ -1664,6 +1719,8 @@
           if (ea.type === 'checkbox') { ea.checked = eb.checked === true ? true : false; } // handled by value swap for checkboxes via checked attr
           formatInputValue(ea);
           formatInputValue(eb);
+          syncSliderFromInput(ka);
+          syncSliderFromInput(kb);
         }
         // Swap checkboxes separately
         const cbPairs = [['gaAWorkSameAsRes', 'gaBWorkSameAsRes']];
@@ -1679,6 +1736,7 @@
     }
 
     hydrate();
+    toggleSharedComp();
     renderTotals();
   } catch (_) {}
 })();

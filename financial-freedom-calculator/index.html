@@ -98,11 +98,17 @@
             <div class="ff-grid-3">
               <div class="ff-field">
                 <label>Monthly income (W2) <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="w2Income" min="0" placeholder="0" data-key="w2Income">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="w2Income" min="0" placeholder="0" data-key="w2Income">
+                  <input type="range" class="ff-slider" data-slider-for="w2Income" min="0" max="30000" step="100" value="0" aria-label="Monthly income (W2) slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Monthly extra income <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="extraIncome" min="0" placeholder="0" data-key="extraIncome">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="extraIncome" min="0" placeholder="0" data-key="extraIncome">
+                  <input type="range" class="ff-slider" data-slider-for="extraIncome" min="0" max="30000" step="100" value="0" aria-label="Monthly extra income slider">
+                </div>
               </div>
               <div style="grid-column: 3; display:flex; align-items:center; gap:0.5rem; padding-top:1.5rem;">
                 <input type="checkbox" name="incomeInflationAdjusted" value="true" id="incomeInflationAdjusted" style="width:auto; margin:0; padding:0; border:none; background:none;">
@@ -116,39 +122,66 @@
             <div class="ff-grid-3">
               <div class="ff-field">
                 <label>Brokerage amount <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="brokerageAmount" min="0" placeholder="0" data-key="brokerageAmount">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="brokerageAmount" min="0" placeholder="0" data-key="brokerageAmount">
+                  <input type="range" class="ff-slider" data-slider-for="brokerageAmount" min="0" max="5000000" step="5000" value="100000" aria-label="Brokerage amount slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Brokerage growth %</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="brokerageGrowthPct" min="0" max="100" placeholder="6" data-key="brokerageGrowthPct">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="brokerageGrowthPct" min="0" max="100" placeholder="6" data-key="brokerageGrowthPct">
+                  <input type="range" class="ff-slider" data-slider-for="brokerageGrowthPct" min="0" max="100" step="1" value="6" aria-label="Brokerage growth % slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Monthly contribution → Brokerage <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="contributionMonthlyBrokerage" min="0" placeholder="0" data-key="contributionMonthlyBrokerage">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="contributionMonthlyBrokerage" min="0" placeholder="0" data-key="contributionMonthlyBrokerage">
+                  <input type="range" class="ff-slider" data-slider-for="contributionMonthlyBrokerage" min="0" max="15000" step="50" value="0" aria-label="Monthly contribution → Brokerage slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Traditional 401(k)/Individual amount <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalAmount" min="0" placeholder="0" data-key="traditionalAmount">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalAmount" min="0" placeholder="0" data-key="traditionalAmount">
+                  <input type="range" class="ff-slider" data-slider-for="traditionalAmount" min="0" max="5000000" step="5000" value="100000" aria-label="Traditional 401(k)/Individual amount slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Traditional growth %</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalGrowthPct" min="0" max="100" placeholder="6" data-key="traditionalGrowthPct">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalGrowthPct" min="0" max="100" placeholder="6" data-key="traditionalGrowthPct">
+                  <input type="range" class="ff-slider" data-slider-for="traditionalGrowthPct" min="0" max="100" step="1" value="6" aria-label="Traditional growth % slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Monthly contribution → Traditional <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="contributionMonthlyTraditional" min="0" placeholder="0" data-key="contributionMonthlyTraditional">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="contributionMonthlyTraditional" min="0" placeholder="0" data-key="contributionMonthlyTraditional">
+                  <input type="range" class="ff-slider" data-slider-for="contributionMonthlyTraditional" min="0" max="15000" step="50" value="0" aria-label="Monthly contribution → Traditional slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Roth / Roth IRA amount <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rothAmount" min="0" placeholder="0" data-key="rothAmount">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rothAmount" min="0" placeholder="0" data-key="rothAmount">
+                  <input type="range" class="ff-slider" data-slider-for="rothAmount" min="0" max="5000000" step="5000" value="0" aria-label="Roth / Roth IRA amount slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Roth growth %</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rothGrowthPct" min="0" max="100" placeholder="6" data-key="rothGrowthPct">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rothGrowthPct" min="0" max="100" placeholder="6" data-key="rothGrowthPct">
+                  <input type="range" class="ff-slider" data-slider-for="rothGrowthPct" min="0" max="100" step="1" value="6" aria-label="Roth growth % slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Monthly contribution → Roth <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="contributionMonthlyRoth" min="0" placeholder="0" data-key="contributionMonthlyRoth">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="contributionMonthlyRoth" min="0" placeholder="0" data-key="contributionMonthlyRoth">
+                  <input type="range" class="ff-slider" data-slider-for="contributionMonthlyRoth" min="0" max="15000" step="50" value="0" aria-label="Monthly contribution → Roth slider">
+                </div>
               </div>
             </div>
             <p class="ff-hint" style="margin-top:0.25rem;">Contributions are made each year while working and each is added to its own account at that account's rate. Brokerage and Roth contributions reduce your monthly available income; Traditional 401(k)/Individual contributions are pretax W2, so they do not reduce spendable income.</p>
@@ -160,19 +193,31 @@
             <div class="ff-grid-2">
               <div class="ff-field">
                 <label>Rent / Mortgage <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rent" min="0" placeholder="0" data-key="rent">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rent" min="0" placeholder="0" data-key="rent">
+                  <input type="range" class="ff-slider" data-slider-for="rent" min="0" max="20000" step="50" value="2000" aria-label="Rent / Mortgage slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Groceries <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="groceries" min="0" placeholder="0" data-key="groceries">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="groceries" min="0" placeholder="0" data-key="groceries">
+                  <input type="range" class="ff-slider" data-slider-for="groceries" min="0" max="5000" step="25" value="500" aria-label="Groceries slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Other bills (electricity / water / heating) <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherBills" min="0" placeholder="0" data-key="otherBills">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherBills" min="0" placeholder="0" data-key="otherBills">
+                  <input type="range" class="ff-slider" data-slider-for="otherBills" min="0" max="5000" step="25" value="500" aria-label="Other bills slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Other essential living expense <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherEssential" min="0" placeholder="0" data-key="otherEssential">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherEssential" min="0" placeholder="0" data-key="otherEssential">
+                  <input type="range" class="ff-slider" data-slider-for="otherEssential" min="0" max="10000" step="50" value="500" aria-label="Other essential living expense slider">
+                </div>
               </div>
             </div>
             <div class="ff-total-line" id="ff-essential-total">
@@ -184,15 +229,24 @@
             <div class="ff-grid-2">
               <div class="ff-field">
                 <label>Dining <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="dining" min="0" placeholder="0" data-key="dining">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="dining" min="0" placeholder="0" data-key="dining">
+                  <input type="range" class="ff-slider" data-slider-for="dining" min="0" max="5000" step="25" value="0" aria-label="Dining slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Travel <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="travel" min="0" placeholder="0" data-key="travel">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="travel" min="0" placeholder="0" data-key="travel">
+                  <input type="range" class="ff-slider" data-slider-for="travel" min="0" max="10000" step="50" value="0" aria-label="Travel slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Other lifestyle <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherLifestyle" min="0" placeholder="0" data-key="otherLifestyle">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherLifestyle" min="0" placeholder="0" data-key="otherLifestyle">
+                  <input type="range" class="ff-slider" data-slider-for="otherLifestyle" min="0" max="10000" step="50" value="0" aria-label="Other lifestyle slider">
+                </div>
               </div>
             </div>
             <div class="ff-total-line" id="ff-lifestyle-total">
@@ -206,7 +260,10 @@
             <div class="ff-grid-2">
               <div class="ff-field">
                 <label>Withdrawal rate %</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="withdrawalRatePct" min="0" max="100" placeholder="4" data-key="withdrawalRatePct">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="withdrawalRatePct" min="0" max="100" placeholder="4" data-key="withdrawalRatePct">
+                  <input type="range" class="ff-slider" data-slider-for="withdrawalRatePct" min="0" max="100" step="1" value="4" aria-label="Withdrawal rate % slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Tax filing status</label>
@@ -222,11 +279,17 @@
               <p class="ff-hint" style="margin-top:0.25rem;">2026 federal tax brackets and standard deduction applied progressively (IRS Rev. Proc. 2025-32), plus an approximate flat state tax based on your state selection. W2/extra income are post-tax; ordinary retirement income (pension, retirement income, Social Security, Traditional/IRA withdrawals) is taxed using brackets at your combined federal + state rate. States with no income tax (e.g. TX, FL, WA, NV, TN, SD, WY, AK, NH) apply 0% state tax.</p>
               <div class="ff-field">
                 <label>Current age</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="currentAge" min="0" placeholder="30" data-key="currentAge">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="currentAge" min="0" placeholder="30" data-key="currentAge">
+                  <input type="range" class="ff-slider" data-slider-for="currentAge" min="0" max="90" step="1" value="30" aria-label="Current age slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Retirement age <span class="ff-suffix">(18–75)</span></label>
-                <input type="number" name="retirementAge" min="18" max="75" step="1" style="width:100%; padding:0.6rem 0.75rem; font-size:0.98rem; font-family:inherit; border:1px solid var(--ff-line); border-radius:8px; background:#fff; color:var(--ff-ink);">
+                <div class="ff-control-row">
+                  <input type="number" name="retirementAge" min="18" max="75" step="1" data-key="retirementAge">
+                  <input type="range" class="ff-slider" data-slider-for="retirementAge" min="18" max="75" step="1" value="65" aria-label="Retirement age slider">
+                </div>
               </div>
               <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:0.5rem; padding-top:1.5rem;">
                 <input type="checkbox" name="applyEarlyWithdrawalPenalties" value="true" id="applyEarlyWithdrawalPenalties" data-key="applyEarlyWithdrawalPenalties" style="width:auto; margin:0; padding:0; border:none; background:none;">
@@ -235,7 +298,10 @@
               <p class="ff-hint" style="margin-top:0.25rem; grid-column: 1 / -1;">When enabled, Traditional withdrawals and Roth earnings withdrawn before age 59.5 incur a 10% early-withdrawal penalty. Roth principal (contributions) is withdrawn first and is penalty-free at any age. RMD age (70+) is never subject to this penalty. When unchecked, the model assumes no early-withdrawal penalties — a simplification.</p>
               <div class="ff-field">
                 <label>Inflation %</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="inflationPct" min="0" max="100" placeholder="3" data-key="inflationPct">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="inflationPct" min="0" max="100" placeholder="3" data-key="inflationPct">
+                  <input type="range" class="ff-slider" data-slider-for="inflationPct" min="0" max="100" step="1" value="3" aria-label="Inflation % slider">
+                </div>
               </div>
             </div>
           </div>
@@ -246,19 +312,31 @@
             <div class="ff-grid-2">
               <div class="ff-field">
                 <label>Social Security / Pension Monthly benefit <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="ssMonthlyBenefit" min="0" placeholder="0" data-key="ssMonthlyBenefit">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="ssMonthlyBenefit" min="0" placeholder="0" data-key="ssMonthlyBenefit">
+                  <input type="range" class="ff-slider" data-slider-for="ssMonthlyBenefit" min="0" max="10000" step="50" value="0" aria-label="Social Security / Pension Monthly benefit slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Social Security claiming age</label>
-                <input type="number" name="ssClaimAge" min="62" max="70" step="1" style="width:100%; padding:0.6rem 0.75rem; font-size:0.98rem; font-family:inherit; border:1px solid var(--ff-line); border-radius:8px; background:#fff; color:var(--ff-ink);">
+                <div class="ff-control-row">
+                  <input type="number" name="ssClaimAge" min="62" max="70" step="1" data-key="ssClaimAge">
+                  <input type="range" class="ff-slider" data-slider-for="ssClaimAge" min="62" max="70" step="1" value="67" aria-label="Social Security claiming age slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>Monthly extra income <span class="ff-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="pensionMonthly" min="0" placeholder="0" data-key="pensionMonthly">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="pensionMonthly" min="0" placeholder="0" data-key="pensionMonthly">
+                  <input type="range" class="ff-slider" data-slider-for="pensionMonthly" min="0" max="20000" step="50" value="0" aria-label="Monthly extra income slider">
+                </div>
               </div>
               <div class="ff-field">
                 <label>RMD age</label>
-                <input type="number" name="rmdAge" min="70" max="100" step="1" style="width:100%; padding:0.6rem 0.75rem; font-size:0.98rem; font-family:inherit; border:1px solid var(--ff-line); border-radius:8px; background:#fff; color:var(--ff-ink);">
+                <div class="ff-control-row">
+                  <input type="number" name="rmdAge" min="70" max="100" step="1" data-key="rmdAge">
+                  <input type="range" class="ff-slider" data-slider-for="rmdAge" min="70" max="100" step="1" value="73" aria-label="RMD age slider">
+                </div>
               </div>
             </div>
             <p class="ff-hint" style="margin-top:0.25rem;">Required Minimum Distributions (RMDs) from Traditional accounts begin at your RMD age and are taken first each year, taxed as ordinary income. The model uses a 25-year distribution period. Before RMD age, any annual shortfall is covered by drawing pro-rata (balance-weighted) across Brokerage, Traditional, and Roth — meaning Traditional withdrawals can begin at your selected retirement age (or earlier in deficit years) with no early-withdrawal penalties modeled by default. At/after RMD age, the RMD counts toward Traditional's pro-rata share: if the RMD is less than Traditional's fair share, Traditional is topped up and the remainder is drawn pro-rata from all three buckets; if the RMD equals or exceeds Traditional's fair share, only Brokerage and Roth cover the rest. Brokerage and Traditional withdrawals are grossed up for combined federal + state tax; Roth is tax-free.</p>

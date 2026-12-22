@@ -110,15 +110,24 @@
               </div>
               <div class="ga-field ga-hourly" style="display:none;">
                 <label>Hourly rate <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHourlyRate" min="0" placeholder="0" data-key="gaHourlyRate">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHourlyRate" min="0" placeholder="0" data-key="gaHourlyRate">
+                  <input type="range" class="ff-slider" data-slider-for="gaHourlyRate" min="0" max="500" step="10" value="0" aria-label="Hourly rate slider">
+                </div>
               </div>
               <div class="ga-field ga-hourly" style="display:none;">
                 <label>Hours per week</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHoursPerWeek" min="0" max="168" placeholder="40" data-key="gaHoursPerWeek">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHoursPerWeek" min="0" max="168" placeholder="40" data-key="gaHoursPerWeek">
+                  <input type="range" class="ff-slider" data-slider-for="gaHoursPerWeek" min="0" max="168" step="1" value="40" aria-label="Hours per week slider">
+                </div>
               </div>
               <div class="ga-field ga-hourly" style="display:none;">
                 <label>Weeks per year</label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaWeeksPerYear" min="0" max="52" placeholder="52" data-key="gaWeeksPerYear">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaWeeksPerYear" min="0" max="52" placeholder="52" data-key="gaWeeksPerYear">
+                  <input type="range" class="ff-slider" data-slider-for="gaWeeksPerYear" min="0" max="52" step="1" value="52" aria-label="Weeks per year slider">
+                </div>
               </div>
             </div>
 
@@ -127,27 +136,45 @@
             <div class="ga-grid-3">
               <div class="ga-field">
                 <label>Pre-tax retirement (401(k)/403(b)) <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPretaxRetirement" min="0" placeholder="0" data-key="gaPretaxRetirement">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPretaxRetirement" min="0" placeholder="0" data-key="gaPretaxRetirement">
+                  <input type="range" class="ff-slider" data-slider-for="gaPretaxRetirement" min="0" max="100000" step="1000" value="0" aria-label="Pre-tax retirement slider">
+                </div>
               </div>
               <div class="ga-field">
                 <label>HSA / other pre-tax <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHsaPretax" min="0" placeholder="0" data-key="gaHsaPretax">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaHsaPretax" min="0" placeholder="0" data-key="gaHsaPretax">
+                  <input type="range" class="ff-slider" data-slider-for="gaHsaPretax" min="0" max="20000" step="500" value="0" aria-label="HSA pre-tax slider">
+                </div>
               </div>
               <div class="ga-field">
                 <label>Pre-tax healthcare premiums (Sec. 125) <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPretaxHealthcare" min="0" placeholder="0" data-key="gaPretaxHealthcare">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPretaxHealthcare" min="0" placeholder="0" data-key="gaPretaxHealthcare">
+                  <input type="range" class="ff-slider" data-slider-for="gaPretaxHealthcare" min="0" max="20000" step="500" value="0" aria-label="Pre-tax healthcare slider">
+                </div>
               </div>
               <div class="ga-field">
                 <label>Other pre-tax deductions <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaOtherPretax" min="0" placeholder="0" data-key="gaOtherPretax">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaOtherPretax" min="0" placeholder="0" data-key="gaOtherPretax">
+                  <input type="range" class="ff-slider" data-slider-for="gaOtherPretax" min="0" max="50000" step="1000" value="0" aria-label="Other pre-tax deductions slider">
+                </div>
               </div>
               <div class="ga-field">
                 <label>Employer retirement match (annual) <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEmployerMatch" min="0" placeholder="0" data-key="gaEmployerMatch">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEmployerMatch" min="0" placeholder="0" data-key="gaEmployerMatch">
+                  <input type="range" class="ff-slider" data-slider-for="gaEmployerMatch" min="0" max="50000" step="1000" value="0" aria-label="Employer match slider">
+                </div>
               </div>
               <div class="ga-field">
                 <label>Post-tax healthcare / out-of-pocket <span class="ga-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPosttaxHealthcare" min="0" placeholder="0" data-key="gaPosttaxHealthcare">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaPosttaxHealthcare" min="0" placeholder="0" data-key="gaPosttaxHealthcare">
+                  <input type="range" class="ff-slider" data-slider-for="gaPosttaxHealthcare" min="0" max="50000" step="1000" value="0" aria-label="Post-tax healthcare slider">
+                </div>
               </div>
             </div>
 
@@ -168,7 +195,10 @@
             </div>
             <div class="ga-field ga-earner2" style="display:none;">
               <label>Earner 2 gross income <span class="ga-suffix">$</span></label>
-              <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEarner2Gross" min="0" placeholder="0" data-key="gaEarner2Gross">
+              <div class="ff-control-row">
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEarner2Gross" min="0" placeholder="0" data-key="gaEarner2Gross">
+                <input type="range" class="ff-slider" data-slider-for="gaEarner2Gross" min="0" max="500000" step="1000" value="0" aria-label="Earner 2 gross income slider">
+              </div>
             </div>
 
             <!-- Side-by-side Location A vs Location B compensation -->
@@ -179,23 +209,38 @@
                   <div class="ga-grid-3">
                     <div class="ga-field">
                       <label>Annual base salary <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBaseSalary" min="0" placeholder="0" data-key="gaBaseSalary">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBaseSalary" min="0" placeholder="0" data-key="gaBaseSalary">
+                        <input type="range" class="ff-slider" data-slider-for="gaBaseSalary" min="0" max="1000000" step="5000" value="0" aria-label="Location A base salary slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Annual bonus <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBonus" min="0" placeholder="0" data-key="gaBonus">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBonus" min="0" placeholder="0" data-key="gaBonus">
+                        <input type="range" class="ff-slider" data-slider-for="gaBonus" min="0" max="500000" step="5000" value="0" aria-label="Location A bonus slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Commissions <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaCommissions" min="0" placeholder="0" data-key="gaCommissions">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaCommissions" min="0" placeholder="0" data-key="gaCommissions">
+                        <input type="range" class="ff-slider" data-slider-for="gaCommissions" min="0" max="500000" step="5000" value="0" aria-label="Location A commissions slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Equity / RSUs (annual)* <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEquity" min="0" placeholder="0" data-key="gaEquity">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaEquity" min="0" placeholder="0" data-key="gaEquity">
+                        <input type="range" class="ff-slider" data-slider-for="gaEquity" min="0" max="1000000" step="10000" value="0" aria-label="Location A equity slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Other taxable compensation <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaOtherComp" min="0" placeholder="0" data-key="gaOtherComp">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaOtherComp" min="0" placeholder="0" data-key="gaOtherComp">
+                        <input type="range" class="ff-slider" data-slider-for="gaOtherComp" min="0" max="500000" step="5000" value="0" aria-label="Location A other comp slider">
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -206,23 +251,38 @@
                   <div class="ga-grid-3">
                     <div class="ga-field">
                       <label>Annual base salary <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBBaseSalary" min="0" placeholder="0" data-key="gaBBaseSalary">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBBaseSalary" min="0" placeholder="0" data-key="gaBBaseSalary">
+                        <input type="range" class="ff-slider" data-slider-for="gaBBaseSalary" min="0" max="1000000" step="5000" value="0" aria-label="Location B base salary slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Annual bonus <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBBonus" min="0" placeholder="0" data-key="gaBBonus">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBBonus" min="0" placeholder="0" data-key="gaBBonus">
+                        <input type="range" class="ff-slider" data-slider-for="gaBBonus" min="0" max="500000" step="5000" value="0" aria-label="Location B bonus slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Commissions <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBCommissions" min="0" placeholder="0" data-key="gaBCommissions">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBCommissions" min="0" placeholder="0" data-key="gaBCommissions">
+                        <input type="range" class="ff-slider" data-slider-for="gaBCommissions" min="0" max="500000" step="5000" value="0" aria-label="Location B commissions slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Equity / RSUs (annual)* <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEquity" min="0" placeholder="0" data-key="gaBEquity">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEquity" min="0" placeholder="0" data-key="gaBEquity">
+                        <input type="range" class="ff-slider" data-slider-for="gaBEquity" min="0" max="1000000" step="10000" value="0" aria-label="Location B equity slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Other taxable compensation <span class="ga-suffix">$</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherComp" min="0" placeholder="0" data-key="gaBOtherComp">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherComp" min="0" placeholder="0" data-key="gaBOtherComp">
+                        <input type="range" class="ff-slider" data-slider-for="gaBOtherComp" min="0" max="500000" step="5000" value="0" aria-label="Location B other comp slider">
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -282,15 +342,24 @@
                   </div>
                   <div class="ga-field ga-a-work-loc">
                     <label>Total work days / year</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaATotalWorkDays" min="0" max="366" placeholder="260" data-key="gaATotalWorkDays">
+                    <div class="ff-control-row">
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaATotalWorkDays" min="0" max="366" placeholder="260" data-key="gaATotalWorkDays">
+                      <input type="range" class="ff-slider" data-slider-for="gaATotalWorkDays" min="0" max="366" step="1" value="260" aria-label="Total work days slider">
+                    </div>
                   </div>
                   <div class="ga-field ga-a-work-loc">
                     <label>Days physically in work state</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaADaysInWorkState" min="0" max="366" placeholder="0" data-key="gaADaysInWorkState">
+                    <div class="ff-control-row">
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaADaysInWorkState" min="0" max="366" placeholder="0" data-key="gaADaysInWorkState">
+                      <input type="range" class="ff-slider" data-slider-for="gaADaysInWorkState" min="0" max="366" step="1" value="0" aria-label="Days in work state slider">
+                    </div>
                   </div>
                   <div class="ga-field ga-a-work-loc">
                     <label>Days physically in residence state</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaADaysInResState" min="0" max="366" placeholder="0" data-key="gaADaysInResState">
+                    <div class="ff-control-row">
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaADaysInResState" min="0" max="366" placeholder="0" data-key="gaADaysInResState">
+                      <input type="range" class="ff-slider" data-slider-for="gaADaysInResState" min="0" max="366" step="1" value="0" aria-label="Days in residence state slider">
+                    </div>
                   </div>
                   <div id="gaAWorkRule" style="font-size:0.86rem; color:var(--ga-ink-soft); margin-top:0.5rem;"></div>
                 </div>
@@ -342,15 +411,24 @@
                   </div>
                   <div class="ga-field ga-b-work-loc">
                     <label>Total work days / year</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBTotalWorkDays" min="0" max="366" placeholder="260" data-key="gaBTotalWorkDays">
+                    <div class="ff-control-row">
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBTotalWorkDays" min="0" max="366" placeholder="260" data-key="gaBTotalWorkDays">
+                      <input type="range" class="ff-slider" data-slider-for="gaBTotalWorkDays" min="0" max="366" step="1" value="260" aria-label="Total work days slider">
+                    </div>
                   </div>
                   <div class="ga-field ga-b-work-loc">
                     <label>Days physically in work state</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBDaysInWorkState" min="0" max="366" placeholder="0" data-key="gaBDaysInWorkState">
+                    <div class="ff-control-row">
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBDaysInWorkState" min="0" max="366" placeholder="0" data-key="gaBDaysInWorkState">
+                      <input type="range" class="ff-slider" data-slider-for="gaBDaysInWorkState" min="0" max="366" step="1" value="0" aria-label="Days in work state slider">
+                    </div>
                   </div>
                   <div class="ga-field ga-b-work-loc">
                     <label>Days physically in residence state</label>
-                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBDaysInResState" min="0" max="366" placeholder="0" data-key="gaBDaysInResState">
+                    <div class="ff-control-row">
+                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBDaysInResState" min="0" max="366" placeholder="0" data-key="gaBDaysInResState">
+                      <input type="range" class="ff-slider" data-slider-for="gaBDaysInResState" min="0" max="366" step="1" value="0" aria-label="Days in residence state slider">
+                    </div>
                   </div>
                   <div id="gaBWorkRule" style="font-size:0.86rem; color:var(--ga-ink-soft); margin-top:0.5rem;"></div>
                 </div>
@@ -387,51 +465,87 @@
                   <div class="ga-grid-3">
                     <div class="ga-field">
                       <label>Rent / Mortgage <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaARentMortgage" min="0" placeholder="0" data-key="gaARentMortgage">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaARentMortgage" min="0" placeholder="0" data-key="gaARentMortgage">
+                        <input type="range" class="ff-slider" data-slider-for="gaARentMortgage" min="0" max="10000" step="100" value="0" aria-label="Location A rent slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Property tax <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAPropertyTax" min="0" placeholder="0" data-key="gaAPropertyTax">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAPropertyTax" min="0" placeholder="0" data-key="gaAPropertyTax">
+                        <input type="range" class="ff-slider" data-slider-for="gaAPropertyTax" min="0" max="5000" step="100" value="0" aria-label="Location A property tax slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Home / renters insurance <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAHomeInsurance" min="0" placeholder="0" data-key="gaAHomeInsurance">
+                      <label>Insurance <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAHomeInsurance" min="0" placeholder="0" data-key="gaAHomeInsurance">
+                        <input type="range" class="ff-slider" data-slider-for="gaAHomeInsurance" min="0" max="2000" step="100" value="0" aria-label="Location A insurance slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Utilities <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAUtilities" min="0" placeholder="0" data-key="gaAUtilities">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAUtilities" min="0" placeholder="0" data-key="gaAUtilities">
+                        <input type="range" class="ff-slider" data-slider-for="gaAUtilities" min="0" max="1000" step="50" value="0" aria-label="Location A utilities slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Groceries <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAGroceries" min="0" placeholder="0" data-key="gaAGroceries">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAGroceries" min="0" placeholder="0" data-key="gaAGroceries">
+                        <input type="range" class="ff-slider" data-slider-for="gaAGroceries" min="0" max="3000" step="100" value="0" aria-label="Location A groceries slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Restaurants / dining <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaARestaurants" min="0" placeholder="0" data-key="gaARestaurants">
+                      <label>Dining <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaARestaurants" min="0" placeholder="0" data-key="gaARestaurants">
+                        <input type="range" class="ff-slider" data-slider-for="gaARestaurants" min="0" max="3000" step="100" value="0" aria-label="Location A dining slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Transportation <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaATransportation" min="0" placeholder="0" data-key="gaATransportation">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaATransportation" min="0" placeholder="0" data-key="gaATransportation">
+                        <input type="range" class="ff-slider" data-slider-for="gaATransportation" min="0" max="2000" step="100" value="0" aria-label="Location A transportation slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Vehicle expenses <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAVehicle" min="0" placeholder="0" data-key="gaAVehicle">
+                      <label>Vehicle <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAVehicle" min="0" placeholder="0" data-key="gaAVehicle">
+                        <input type="range" class="ff-slider" data-slider-for="gaAVehicle" min="0" max="2000" step="100" value="0" aria-label="Location A vehicle slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Healthcare <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAHealthcareCol" min="0" placeholder="0" data-key="gaAHealthcareCol">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAHealthcareCol" min="0" placeholder="0" data-key="gaAHealthcareCol">
+                        <input type="range" class="ff-slider" data-slider-for="gaAHealthcareCol" min="0" max="3000" step="100" value="0" aria-label="Location A healthcare slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Childcare <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAChildcare" min="0" placeholder="0" data-key="gaAChildcare">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAChildcare" min="0" placeholder="0" data-key="gaAChildcare">
+                        <input type="range" class="ff-slider" data-slider-for="gaAChildcare" min="0" max="5000" step="100" value="0" aria-label="Location A childcare slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Entertainment <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAEntertainment" min="0" placeholder="0" data-key="gaAEntertainment">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAEntertainment" min="0" placeholder="0" data-key="gaAEntertainment">
+                        <input type="range" class="ff-slider" data-slider-for="gaAEntertainment" min="0" max="3000" step="100" value="0" aria-label="Location A entertainment slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Other discretionary <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAOtherCol" min="0" placeholder="0" data-key="gaAOtherCol">
+                      <label>Other <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAOtherCol" min="0" placeholder="0" data-key="gaAOtherCol">
+                        <input type="range" class="ff-slider" data-slider-for="gaAOtherCol" min="0" max="5000" step="100" value="0" aria-label="Location A other discretionary slider">
+                      </div>
                     </div>
                   </div>
                   <div class="ga-total-line" id="gaATotalLine">
@@ -447,51 +561,87 @@
                   <div class="ga-grid-3">
                     <div class="ga-field">
                       <label>Rent / Mortgage <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBRentMortgage" min="0" placeholder="0" data-key="gaBRentMortgage">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBRentMortgage" min="0" placeholder="0" data-key="gaBRentMortgage">
+                        <input type="range" class="ff-slider" data-slider-for="gaBRentMortgage" min="0" max="10000" step="100" value="0" aria-label="Location B rent slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Property tax <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBPropertyTax" min="0" placeholder="0" data-key="gaBPropertyTax">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBPropertyTax" min="0" placeholder="0" data-key="gaBPropertyTax">
+                        <input type="range" class="ff-slider" data-slider-for="gaBPropertyTax" min="0" max="5000" step="100" value="0" aria-label="Location B property tax slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Home / renters insurance <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHomeInsurance" min="0" placeholder="0" data-key="gaBHomeInsurance">
+                      <label>Insurance <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHomeInsurance" min="0" placeholder="0" data-key="gaBHomeInsurance">
+                        <input type="range" class="ff-slider" data-slider-for="gaBHomeInsurance" min="0" max="2000" step="100" value="0" aria-label="Location B insurance slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Utilities <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBUtilities" min="0" placeholder="0" data-key="gaBUtilities">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBUtilities" min="0" placeholder="0" data-key="gaBUtilities">
+                        <input type="range" class="ff-slider" data-slider-for="gaBUtilities" min="0" max="1000" step="50" value="0" aria-label="Location B utilities slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Groceries <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBGroceries" min="0" placeholder="0" data-key="gaBGroceries">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBGroceries" min="0" placeholder="0" data-key="gaBGroceries">
+                        <input type="range" class="ff-slider" data-slider-for="gaBGroceries" min="0" max="3000" step="100" value="0" aria-label="Location B groceries slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Restaurants / dining <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBRestaurants" min="0" placeholder="0" data-key="gaBRestaurants">
+                      <label>Dining <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBRestaurants" min="0" placeholder="0" data-key="gaBRestaurants">
+                        <input type="range" class="ff-slider" data-slider-for="gaBRestaurants" min="0" max="3000" step="100" value="0" aria-label="Location B dining slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Transportation <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBTransportation" min="0" placeholder="0" data-key="gaBTransportation">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBTransportation" min="0" placeholder="0" data-key="gaBTransportation">
+                        <input type="range" class="ff-slider" data-slider-for="gaBTransportation" min="0" max="2000" step="100" value="0" aria-label="Location B transportation slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Vehicle expenses <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBVehicle" min="0" placeholder="0" data-key="gaBVehicle">
+                      <label>Vehicle <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBVehicle" min="0" placeholder="0" data-key="gaBVehicle">
+                        <input type="range" class="ff-slider" data-slider-for="gaBVehicle" min="0" max="2000" step="100" value="0" aria-label="Location B vehicle slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Healthcare <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHealthcareCol" min="0" placeholder="0" data-key="gaBHealthcareCol">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBHealthcareCol" min="0" placeholder="0" data-key="gaBHealthcareCol">
+                        <input type="range" class="ff-slider" data-slider-for="gaBHealthcareCol" min="0" max="3000" step="100" value="0" aria-label="Location B healthcare slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Childcare <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBChildcare" min="0" placeholder="0" data-key="gaBChildcare">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBChildcare" min="0" placeholder="0" data-key="gaBChildcare">
+                        <input type="range" class="ff-slider" data-slider-for="gaBChildcare" min="0" max="5000" step="100" value="0" aria-label="Location B childcare slider">
+                      </div>
                     </div>
                     <div class="ga-field">
                       <label>Entertainment <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEntertainment" min="0" placeholder="0" data-key="gaBEntertainment">
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBEntertainment" min="0" placeholder="0" data-key="gaBEntertainment">
+                        <input type="range" class="ff-slider" data-slider-for="gaBEntertainment" min="0" max="3000" step="100" value="0" aria-label="Location B entertainment slider">
+                      </div>
                     </div>
                     <div class="ga-field">
-                      <label>Other discretionary <span class="ga-suffix">$/mo</span></label>
-                      <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherCol" min="0" placeholder="0" data-key="gaBOtherCol">
+                      <label>Other <span class="ga-suffix">$/mo</span></label>
+                      <div class="ff-control-row">
+                        <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBOtherCol" min="0" placeholder="0" data-key="gaBOtherCol">
+                        <input type="range" class="ff-slider" data-slider-for="gaBOtherCol" min="0" max="5000" step="100" value="0" aria-label="Location B other discretionary slider">
+                      </div>
                     </div>
                   </div>
                   <div class="ga-total-line" id="gaBTotalLine">
@@ -514,31 +664,50 @@
                     <span class="ga-badge ga-badge--manual" style="font-size:0.75rem; padding:0.15rem 0.5rem; border:1px solid var(--ga-line); border-radius:4px;">Optional — overrides estimated brackets</span>
                   </label>
                   <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaManualFedRate" min="0" max="100" placeholder="e.g. 22" data-key="gaManualFedRate">
+                  <input type="range" class="ff-slider" data-slider-for="gaManualFedRate" min="0" max="100" step="1" value="0" aria-label="Manual federal rate slider">
                   <p class="ga-hint" style="margin-top:0.2rem;">Enter as a percentage (e.g. 22). Blank uses the 2026 progressive brackets.</p>
                 </div>
                 <div class="ga-field">
                   <label>Location A — manual state tax rate <span class="ga-suffix">%</span></label>
-                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualStateRate" min="0" max="100" placeholder="" data-key="gaAManualStateRate">
+                  <div class="ff-control-row">
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualStateRate" min="0" max="100" placeholder="" data-key="gaAManualStateRate">
+                    <input type="range" class="ff-slider" data-slider-for="gaAManualStateRate" min="0" max="100" step="1" value="0" aria-label="Location A state rate slider">
+                  </div>
                 </div>
                 <div class="ga-field">
                   <label>Location B — manual state tax rate <span class="ga-suffix">%</span></label>
-                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualStateRate" min="0" max="100" placeholder="" data-key="gaBManualStateRate">
+                  <div class="ff-control-row">
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualStateRate" min="0" max="100" placeholder="" data-key="gaBManualStateRate">
+                    <input type="range" class="ff-slider" data-slider-for="gaBManualStateRate" min="0" max="100" step="1" value="0" aria-label="Location B state rate slider">
+                  </div>
                 </div>
                 <div class="ga-field">
                   <label>Location A — manual local tax rate <span class="ga-suffix">%</span></label>
-                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualLocalRate" min="0" max="100" placeholder="" data-key="gaAManualLocalRate">
+                  <div class="ff-control-row">
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualLocalRate" min="0" max="100" placeholder="" data-key="gaAManualLocalRate">
+                    <input type="range" class="ff-slider" data-slider-for="gaAManualLocalRate" min="0" max="100" step="1" value="0" aria-label="Location A local rate slider">
+                  </div>
                 </div>
                 <div class="ga-field">
                   <label>Location B — manual local tax rate <span class="ga-suffix">%</span></label>
-                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualLocalRate" min="0" max="100" placeholder="" data-key="gaBManualLocalRate">
+                  <div class="ff-control-row">
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualLocalRate" min="0" max="100" placeholder="" data-key="gaBManualLocalRate">
+                    <input type="range" class="ff-slider" data-slider-for="gaBManualLocalRate" min="0" max="100" step="1" value="0" aria-label="Location B local rate slider">
+                  </div>
                 </div>
                 <div class="ga-field">
                   <label>Location A — manual local flat fee <span class="ga-suffix">$/yr</span></label>
-                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualLocalFlat" min="0" placeholder="" data-key="gaAManualLocalFlat">
+                  <div class="ff-control-row">
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaAManualLocalFlat" min="0" placeholder="" data-key="gaAManualLocalFlat">
+                    <input type="range" class="ff-slider" data-slider-for="gaAManualLocalFlat" min="0" max="10000" step="100" value="0" aria-label="Location A local flat fee slider">
+                  </div>
                 </div>
                 <div class="ga-field">
                   <label>Location B — manual local flat fee <span class="ga-suffix">$/yr</span></label>
-                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualLocalFlat" min="0" placeholder="" data-key="gaBManualLocalFlat">
+                  <div class="ff-control-row">
+                    <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaBManualLocalFlat" min="0" placeholder="" data-key="gaBManualLocalFlat">
+                    <input type="range" class="ff-slider" data-slider-for="gaBManualLocalFlat" min="0" max="10000" step="100" value="0" aria-label="Location B local flat fee slider">
+                  </div>
                 </div>
               </div>
               <div class="ga-field" style="grid-column:1/-1; display:flex; align-items:center; gap:0.5rem; padding-top:0.75rem;">
@@ -547,7 +716,10 @@
               </div>
               <div class="ga-field">
                 <label>Expected annual investment return <span class="ga-suffix">%</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaInvestmentReturn" min="-20" max="50" placeholder="7" data-key="gaInvestmentReturn">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="gaInvestmentReturn" min="-20" max="50" placeholder="7" data-key="gaInvestmentReturn">
+                  <input type="range" class="ff-slider" data-slider-for="gaInvestmentReturn" min="-20" max="50" step="1" value="7" aria-label="Expected annual investment return slider">
+                </div>
               </div>
             </div>
           </details>
