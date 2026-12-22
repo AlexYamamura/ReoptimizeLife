@@ -85,11 +85,17 @@
             <div class="rcl-grid-3">
               <div class="rcl-field">
                 <label>Current annual income <span class="rcl-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="currentIncome" min="0" placeholder="0" data-key="currentIncome">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="currentIncome" min="0" placeholder="0" data-key="currentIncome">
+                  <input type="range" class="ff-slider" data-slider-for="currentIncome" min="0" max="500000" step="1000" value="80000" aria-label="Current annual income slider">
+                </div>
               </div>
               <div class="rcl-field">
                 <label>Traditional 401(k) contribution <span class="rcl-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="k401kContribution" min="0" placeholder="0" data-key="k401kContribution">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="k401kContribution" min="0" placeholder="0" data-key="k401kContribution">
+                  <input type="range" class="ff-slider" data-slider-for="k401kContribution" min="0" max="100000" step="1000" value="7000" aria-label="Traditional 401(k) contribution slider">
+                </div>
                 <p class="rcl-hint">Reduces taxable income / MAGI</p>
               </div>
               <div class="rcl-field">
@@ -116,11 +122,17 @@
               </div>
               <div class="rcl-field">
                 <label>Traditional 401(k)/IRA balance <span class="rcl-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalBalance" min="0" placeholder="0" data-key="traditionalBalance">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="traditionalBalance" min="0" placeholder="0" data-key="traditionalBalance">
+                  <input type="range" class="ff-slider" data-slider-for="traditionalBalance" min="0" max="1000000" step="10000" value="200000" aria-label="Traditional 401(k)/IRA balance slider">
+                </div>
               </div>
               <div class="rcl-field">
                 <label>Years to ladder <span class="rcl-suffix">yr</span></label>
-                <input type="number" name="ladderYears" min="1" max="30" step="1" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rcl-line); border-radius:10px; background:#fff; color:var(--rcl-ink);">
+                <div class="ff-control-row">
+                  <input type="number" name="ladderYears" min="1" max="30" step="1" data-key="ladderYears">
+                  <input type="range" class="ff-slider" data-slider-for="ladderYears" min="1" max="30" step="1" value="5" aria-label="Years to ladder slider">
+                </div>
               </div>
             </div>
           </div>

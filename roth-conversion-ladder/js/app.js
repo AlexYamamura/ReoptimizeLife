@@ -217,6 +217,48 @@
     } catch (_) {}
   };
 
+  // ---- Slider helpers ----
+  const getSlider = (key) => {
+    try { return form.querySelector('input[type="range"][data-slider-for="' + key + '"]'); } catch (_) { return null; }
+  };
+
+  const syncSliderFromInput = (key) => {
+    try {
+      const slider = getSlider(key);
+      if (!slider) return;
+      const field = fieldForKey(key);
+      const raw = getInput(key);
+      const trimmed = (raw || '').trim();
+      let v;
+      if (trimmed === '') {
+        v = field.default;
+      } else if (typeof field.default === 'boolean') {
+        return;
+      } else if (field.type === 'select') {
+        return;
+      } else {
+        v = parseFloat(trimmed.replace(/,/g, ''));
+        if (!Number.isFinite(v) || v < 0) return;
+      }
+      const min = parseFloat(slider.min) || 0;
+      const max = parseFloat(slider.max) || 0;
+      if (max > 0 && v > max) v = max;
+      if (v < min) v = min;
+      slider.value = String(v);
+    } catch (_) {}
+  };
+
+  const syncInputFromSlider = (key, sliderValue) => {
+    try {
+      const el = form && form.elements && form.elements.namedItem ? form.elements.namedItem(key) : null;
+      if (!el) return;
+      const field = fieldForKey(key);
+      el.value = String(sliderValue);
+      formatInputValue(el);
+      setInputInvalid(key, false);
+    } catch (_) {}
+  };
+
   // ---- Federal tax computation (2026 brackets) ----
   const computeFederalTax = (taxableIncome, filingStatus) => {
     const brackets = FED_BRACKETS_2026[filingStatus] || FED_BRACKETS_2026.mfj;
@@ -841,6 +883,15 @@
         } else {
           el.value = useDefault ? String(f.default) : String(saved[f.key]);
           formatInputValue(el);
+          syncSliderFromInput(f.key);
+        }
+      }
+      // Initialize slider fill tracks from synced values
+      for (const f of FIELDS) {
+        const s = getSlider(f.key);
+        if (s) {
+          const pct = s.max > s.min ? ((s.value - s.min) / (s.max - s.min) * 100) + '%' : '0%';
+          s.style.setProperty('--fill', pct);
         }
       }
     } catch (_) {}
@@ -872,7 +923,7 @@
         if (!el) continue;
         if (el.type === 'select') el.value = String(f.default);
         else if (f.type === 'number') el.value = String(f.default);
-        else { el.value = String(f.default); formatInputValue(el); }
+        else { el.value = String(f.default); formatInputValue(el); syncSliderFromInput(f.key); }
       }
       clearErrors();
       if (resultsBox) resultsBox.hidden = true;
@@ -886,7 +937,18 @@
       try { const el = e.target; if (el && el.matches && el.matches('input[type="text"][inputmode="numeric"]')) el.select(); } catch (_) {}
     });
     form.addEventListener('input', (e) => {
-      try { if (e.target && e.target.matches && e.target.matches('input[name]')) { formatInputValue(e.target); } } catch (_) {}
+      try {
+        if (e.target && e.target.matches && e.target.matches('input[type="range"][data-slider-for]')) {
+          const pct = e.target.max > e.target.min
+            ? ((e.target.value - e.target.min) / (e.target.max - e.target.min) * 100) + '%'
+            : '0%';
+          e.target.style.setProperty('--fill', pct);
+          syncInputFromSlider(e.target.dataset.sliderFor, e.target.value);
+        } else if (e.target && e.target.matches && e.target.matches('input[name]')) {
+          formatInputValue(e.target);
+          syncSliderFromInput(e.target.name);
+        }
+      } catch (_) {}
     });
     if (calcBtn) calcBtn.addEventListener('click', doCalculate);
     if (resetBtn) resetBtn.addEventListener('click', doReset);

@@ -98,7 +98,7 @@ body {
   font-size: 0.85rem;
 }
 
-.rva-field input,
+.rva-field input:not([type="range"]),
 .rva-field select {
   width: 100%;
   padding: 0.65rem 0.8rem;
@@ -122,12 +122,12 @@ body {
   background-size: 12px;
 }
 
-.rva-field input::placeholder {
+.rva-field input:not([type="range"])::placeholder {
   color: var(--rva-ink-soft);
   text-align: left;
 }
 
-.rva-field input:focus {
+.rva-field input:not([type="range"]):focus {
   outline: none;
   border-color: var(--rva-primary);
   box-shadow: 0 0 0 4px rgba(192, 106, 78, 0.15);
@@ -139,6 +139,104 @@ body {
 
 .rva-field input.rva-invalid:focus {
   box-shadow: 0 0 0 4px rgba(176, 0, 32, 0.12);
+}
+
+/* Slider + input row: text/number box stays narrow, slider fills remaining space */
+.ff-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ff-control-row input:not([type="range"]),
+.ff-control-row input[type="number"] {
+  flex: 0 0 7.25rem;
+  width: 7.25rem;
+  max-width: none;
+  padding: 0.55rem 0.65rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ff-control-row input[type="range"].ff-slider {
+  flex: 1 1 130px;
+  min-width: 130px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--rva-primary);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  appearance: none;
+  height: 1.5rem;
+}
+
+.ff-control-row input[type="range"].ff-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--rva-primary) var(--fill, 0%), rgba(58, 38, 32, 0.18) var(--fill, 0%));
+  border-radius: 4px;
+  border: none;
+}
+
+.ff-control-row input[type="range"].ff-slider::-moz-range-track {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--rva-primary) var(--fill, 0%), rgba(58, 38, 32, 0.18) var(--fill, 0%));
+  border-radius: 4px;
+  border: none;
+}
+
+.ff-control-row input[type="range"].ff-slider::-ms-track {
+  width: 100%;
+  height: 8px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--rva-primary) var(--fill, 0%), rgba(58, 38, 32, 0.18) var(--fill, 0%));
+  border-radius: 4px;
+  border: none;
+  color: transparent;
+}
+
+.ff-control-row input[type="range"].ff-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border: 3px solid #5c3a2e;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.35),
+    0 3px 8px -2px rgba(0,0,0,0.35),
+    inset 0 2px 4px -1px rgba(255,255,255,0.5),
+    inset 0 -2px 4px -1px rgba(0,0,0,0.25);
+  margin-top: -8px;
+}
+
+.ff-control-row input[type="range"].ff-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border: 3px solid #5c3a2e;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.35),
+    0 3px 8px -2px rgba(0,0,0,0.35),
+    inset 0 2px 4px -1px rgba(255,255,255,0.5),
+    inset 0 -2px 4px -1px rgba(0,0,0,0.25);
+  margin-top: -8px;
+}
+
+.ff-control-row input[type="range"].ff-slider:focus-visible {
+  outline: 2px solid var(--rva-primary);
+  outline-offset: 2px;
 }
 
 .rva-grid-2 {
@@ -439,7 +537,7 @@ body {
     padding: 1.1rem;
   }
 
-  .rva-field input,
+  .rva-field input:not([type="range"]),
   .rva-field select {
     font-size: 16px; /* prevents zoom on iOS */
   }

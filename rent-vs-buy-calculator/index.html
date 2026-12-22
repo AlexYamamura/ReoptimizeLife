@@ -88,56 +88,95 @@
             <div class="rva-grid-3">
               <div class="rva-field">
                 <label>Purchase price <span class="rva-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="purchasePrice" min="1" placeholder="0" data-key="purchasePrice">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="purchasePrice" min="1" placeholder="0" data-key="purchasePrice">
+                  <input type="range" class="ff-slider" data-slider-for="purchasePrice" min="1" max="2000000" step="1000" value="0" aria-label="Purchase price slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Down payment <span class="rva-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="downPayment" min="0" placeholder="0" data-key="downPayment">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="downPayment" min="0" placeholder="0" data-key="downPayment">
+                  <input type="range" class="ff-slider" data-slider-for="downPayment" min="0" max="500000" step="1000" value="0" aria-label="Down payment slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Mortgage interest rate <span class="rva-suffix">%</span></label>
-                <input type="number" name="mortgageRatePct" min="0" max="20" step="0.1" placeholder="6.5">
+                <div class="ff-control-row">
+                  <input type="number" name="mortgageRatePct" min="0" max="20" step="0.1" placeholder="6.5" data-key="mortgageRatePct">
+                  <input type="range" class="ff-slider" data-slider-for="mortgageRatePct" min="0" max="20" step="0.1" value="6.5" aria-label="Mortgage interest rate slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Loan term <span class="rva-suffix">yr</span></label>
-                <input type="number" name="loanTermYears" min="1" max="40" step="1" placeholder="30">
+                <div class="ff-control-row">
+                  <input type="number" name="loanTermYears" min="1" max="40" step="1" placeholder="30" data-key="loanTermYears">
+                  <input type="range" class="ff-slider" data-slider-for="loanTermYears" min="1" max="40" step="1" value="30" aria-label="Loan term slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Closing costs <span class="rva-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="closingCosts" min="0" placeholder="0" data-key="closingCosts">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="closingCosts" min="0" placeholder="0" data-key="closingCosts">
+                  <input type="range" class="ff-slider" data-slider-for="closingCosts" min="0" max="100000" step="1000" value="0" aria-label="Closing costs slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Property taxes <span class="rva-suffix">% / yr</span></label>
-                <input type="number" name="propertyTaxPct" min="0" max="10" step="0.1" placeholder="1.2">
+                <div class="ff-control-row">
+                  <input type="number" name="propertyTaxPct" min="0" max="10" step="0.1" placeholder="1.2" data-key="propertyTaxPct">
+                  <input type="range" class="ff-slider" data-slider-for="propertyTaxPct" min="0" max="10" step="0.1" value="1.2" aria-label="Property taxes slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Homeowners insurance <span class="rva-suffix">$ / yr</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="homeInsuranceAnnual" min="0" placeholder="0" data-key="homeInsuranceAnnual">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="homeInsuranceAnnual" min="0" placeholder="0" data-key="homeInsuranceAnnual">
+                  <input type="range" class="ff-slider" data-slider-for="homeInsuranceAnnual" min="0" max="10000" step="100" value="0" aria-label="Homeowners insurance slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>HOA fees <span class="rva-suffix">$ / mo</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="hoaMonthly" min="0" placeholder="0" data-key="hoaMonthly">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="hoaMonthly" min="0" placeholder="0" data-key="hoaMonthly">
+                  <input type="range" class="ff-slider" data-slider-for="hoaMonthly" min="0" max="5000" step="100" value="0" aria-label="HOA fees slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Maintenance <span class="rva-suffix">% of value / yr</span></label>
-                <input type="number" name="maintenancePct" min="0" max="10" step="0.1" placeholder="1.0">
+                <div class="ff-control-row">
+                  <input type="number" name="maintenancePct" min="0" max="10" step="0.1" placeholder="1.0" data-key="maintenancePct">
+                  <input type="range" class="ff-slider" data-slider-for="maintenancePct" min="0" max="10" step="0.1" value="1.0" aria-label="Maintenance percent slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Maintenance $ override <span class="rva-suffix">$ / yr</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="maintenanceAnnual" min="0" placeholder="0" data-key="maintenanceAnnual">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="maintenanceAnnual" min="0" placeholder="0" data-key="maintenanceAnnual">
+                  <input type="range" class="ff-slider" data-slider-for="maintenanceAnnual" min="0" max="50000" step="1000" value="0" aria-label="Maintenance dollar override slider">
+                </div>
                 <p class="rva-hint">If set, overrides the percentage above.</p>
               </div>
               <div class="rva-field">
                 <label>Renovation expenses <span class="rva-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="renovation" min="0" placeholder="0" data-key="renovation">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="renovation" min="0" placeholder="0" data-key="renovation">
+                  <input type="range" class="ff-slider" data-slider-for="renovation" min="0" max="100000" step="1000" value="0" aria-label="Renovation expenses slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Expected home appreciation <span class="rva-suffix">% / yr</span></label>
-                <input type="number" name="appreciationPct" min="-20" max="20" step="0.1" placeholder="3">
+                <div class="ff-control-row">
+                  <input type="number" name="appreciationPct" min="-20" max="20" step="0.1" placeholder="3" data-key="appreciationPct">
+                  <input type="range" class="ff-slider" data-slider-for="appreciationPct" min="-20" max="20" step="0.1" value="3" aria-label="Home appreciation slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Selling costs <span class="rva-suffix">% of sale</span></label>
-                <input type="number" name="sellingCostPct" min="0" max="15" step="0.1" placeholder="6">
+                <div class="ff-control-row">
+                  <input type="number" name="sellingCostPct" min="0" max="15" step="0.1" placeholder="6" data-key="sellingCostPct">
+                  <input type="range" class="ff-slider" data-slider-for="sellingCostPct" min="0" max="15" step="0.1" value="6" aria-label="Selling costs slider">
+                </div>
               </div>
             </div>
           </div>
@@ -147,19 +186,31 @@
             <div class="rva-grid-3">
               <div class="rva-field">
                 <label>Monthly rent <span class="rva-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="monthlyRent" min="0" placeholder="0" data-key="monthlyRent">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="monthlyRent" min="0" placeholder="0" data-key="monthlyRent">
+                  <input type="range" class="ff-slider" data-slider-for="monthlyRent" min="0" max="10000" step="100" value="0" aria-label="Monthly rent slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Annual rent increase <span class="rva-suffix">%</span></label>
-                <input type="number" name="rentIncreasePct" min="0" max="20" step="0.1" placeholder="3">
+                <div class="ff-control-row">
+                  <input type="number" name="rentIncreasePct" min="0" max="20" step="0.1" placeholder="3" data-key="rentIncreasePct">
+                  <input type="range" class="ff-slider" data-slider-for="rentIncreasePct" min="0" max="20" step="0.1" value="3" aria-label="Rent increase slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Renters insurance <span class="rva-suffix">$ / yr</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rentersInsuranceAnnual" min="0" placeholder="0" data-key="rentersInsuranceAnnual">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="rentersInsuranceAnnual" min="0" placeholder="0" data-key="rentersInsuranceAnnual">
+                  <input type="range" class="ff-slider" data-slider-for="rentersInsuranceAnnual" min="0" max="5000" step="100" value="0" aria-label="Renters insurance slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Other rental expenses <span class="rva-suffix">$ / mo</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherRentalMonthly" min="0" placeholder="0" data-key="otherRentalMonthly">
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="otherRentalMonthly" min="0" placeholder="0" data-key="otherRentalMonthly">
+                  <input type="range" class="ff-slider" data-slider-for="otherRentalMonthly" min="0" max="5000" step="100" value="0" aria-label="Other rental expenses slider">
+                </div>
               </div>
             </div>
           </div>
@@ -169,19 +220,31 @@
             <div class="rva-grid-3">
               <div class="rva-field">
                 <label>Expected annual investment return <span class="rva-suffix">%</span></label>
-                <input type="number" name="investmentReturnPct" min="0" max="30" step="0.1" placeholder="7">
+                <div class="ff-control-row">
+                  <input type="number" name="investmentReturnPct" min="0" max="30" step="0.1" placeholder="7" data-key="investmentReturnPct">
+                  <input type="range" class="ff-slider" data-slider-for="investmentReturnPct" min="0" max="30" step="0.1" value="7" aria-label="Investment return slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Return on invested down payment <span class="rva-suffix">%</span></label>
-                <input type="number" name="downPaymentReturnPct" min="0" max="30" step="0.1" placeholder="7">
+                <div class="ff-control-row">
+                  <input type="number" name="downPaymentReturnPct" min="0" max="30" step="0.1" placeholder="7" data-key="downPaymentReturnPct">
+                  <input type="range" class="ff-slider" data-slider-for="downPaymentReturnPct" min="0" max="30" step="0.1" value="7" aria-label="Down payment return slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Return on monthly savings <span class="rva-suffix">%</span></label>
-                <input type="number" name="monthlySavingsReturnPct" min="0" max="30" step="0.1" placeholder="7">
+                <div class="ff-control-row">
+                  <input type="number" name="monthlySavingsReturnPct" min="0" max="30" step="0.1" placeholder="7" data-key="monthlySavingsReturnPct">
+                  <input type="range" class="ff-slider" data-slider-for="monthlySavingsReturnPct" min="0" max="30" step="0.1" value="7" aria-label="Monthly savings return slider">
+                </div>
               </div>
               <div class="rva-field">
                 <label>Inflation <span class="rva-suffix">% / yr</span></label>
-                <input type="number" name="inflationPct" min="0" max="10" step="0.1" placeholder="3">
+                <div class="ff-control-row">
+                  <input type="number" name="inflationPct" min="0" max="10" step="0.1" placeholder="3" data-key="inflationPct">
+                  <input type="range" class="ff-slider" data-slider-for="inflationPct" min="0" max="10" step="0.1" value="3" aria-label="Inflation slider">
+                </div>
               </div>
             </div>
             <p class="rva-hint" style="grid-column: 1 / -1;">How opportunity cost is handled: the down payment, closing costs, and renovation cash either goes into the home (buying) or stays invested (renting) — it is counted once, never on both sides. The scenario with the lower monthly housing cost invests the difference each month.</p>
