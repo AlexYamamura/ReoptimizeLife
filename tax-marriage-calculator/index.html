@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Single vs. married tax and household income calculator — see how marriage affects your taxes, take-home pay, and household finances. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#172B3A">
+  <title>Tax &amp; Marriage Calculator — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/tax-marriage-calculator/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Tax &amp; Marriage Calculator — Reoptimize Life">
+  <meta property="og:description" content="Compare filing statuses (single, two unmarried filers, married filing jointly, married filing separately) and see how marriage affects your taxes and take-home pay. Client-only; nothing is sent to a server.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/tax-marriage-calculator/">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+        <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+        <a href="index.html" aria-current="page">Tax &amp; Marriage Calculator</a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
+      <a href="index.html" aria-current="page">Tax &amp; Marriage Calculator</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--tax-marriage-calculator" aria-labelledby="tax-marriage-calculator-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Tax &amp; Marriage Calculator</span>
+          <h2 id="tax-marriage-calculator-title">How does marriage affect your taxes and take-home pay?</h2>
+          <p style="color:var(--rl-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto;">
+            Enter two incomes and compare filing statuses — single individual, two unmarried individuals filing separately,
+            married filing jointly, and married filing separately. See federal, state, and payroll taxes, deductions, credits,
+            effective and marginal tax rates, and combined household take-home pay. All figures are local estimates, not tax
+            advice. Nothing is sent to a server; your inputs stay in your browser.
+          </p>
+        </header>
+
+        <form id="tmc-form" class="tmc-form">
+          <div class="tmc-section">
+            <h3>1. Household income</h3>
+            <div class="tmc-grid-4">
+              <div class="tmc-field">
+                <label>Person A income <span class="tmc-suffix">$</span> <span class="tmc-note">(annual, gross)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAIncome" min="0" placeholder="0" data-key="personAIncome">
+              </div>
+              <div class="tmc-field">
+                <label>Person A retirement <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax 401(k)/IRA)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personARetirement" min="0" placeholder="0" data-key="personARetirement">
+                <p class="tmc-hint">Reduces taxable income.</p>
+              </div>
+              <div class="tmc-field">
+                <label>Person A HSA <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAHsa" min="0" placeholder="0" data-key="personAHsa">
+              </div>
+              <div class="tmc-field">
+                <label>Person A other pre-tax <span class="tmc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAOtherPretax" min="0" placeholder="0" data-key="personAOtherPretax">
+              </div>
+              <div class="tmc-field">
+                <label>Person B income <span class="tmc-suffix">$</span> <span class="tmc-note">(annual, gross)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBIncome" min="0" placeholder="0" data-key="personBIncome">
+              </div>
+              <div class="tmc-field">
+                <label>Person B retirement <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax 401(k)/IRA)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBRetirement" min="0" placeholder="0" data-key="personBRetirement">
+                <p class="tmc-hint">Reduces taxable income.</p>
+              </div>
+              <div class="tmc-field">
+                <label>Person B HSA <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBHsa" min="0" placeholder="0" data-key="personBHsa">
+              </div>
+              <div class="tmc-field">
+                <label>Person B other pre-tax <span class="tmc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBOtherPretax" min="0" placeholder="0" data-key="personBOtherPretax">
+              </div>
+            </div>
+          </div>
+
+          <div class="tmc-section">
+            <h3>2. Filing status, state, deductions &amp; credits</h3>
+            <div class="tmc-grid-3">
+              <div class="tmc-field">
+                <label>State of residence</label>
+                <select name="state" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rl-line); border-radius:10px; background:#fff; color:var(--rl-ink); text-align:left;">
+                  <option value="CA">California</option>
+                  <option value="TX">Texas</option>
+                  <option value="FL">Florida</option>
+                  <option value="NY">New York</option>
+                  <option value="WA">Washington</option>
+                  <option value="IL">Illinois</option>
+                  <option value="GA">Georgia</option>
+                  <option value="NC">North Carolina</option>
+                  <option value="AZ">Arizona</option>
+                  <option value="CO">Colorado</option>
+                  <option value="OR">Oregon</option>
+                  <option value="PA">Pennsylvania</option>
+                  <option value="MI">Michigan</option>
+                  <option value="NJ">New Jersey</option>
+                  <option value="VA">Virginia</option>
+                  <option value="OH">Ohio</option>
+                  <option value="MN">Minnesota</option>
+                  <option value="WI">Wisconsin</option>
+                  <option value="MO">Missouri</option>
+                  <option value="TN">Tennessee</option>
+                  <option value="MD">Maryland</option>
+                  <option value="IN">Indiana</option>
+                  <option value="SC">South Carolina</option>
+                  <option value="AL">Alabama</option>
+                  <option value="LA">Louisiana</option>
+                  <option value="KY">Kentucky</option>
+                  <option value="OK">Oklahoma</option>
+                  <option value="CT">Connecticut</option>
+                  <option value="IA">Iowa</option>
+                  <option value="MS">Mississippi</option>
+                  <option value="NV">Nevada</option>
+                  <option value="UT">Utah</option>
+                  <option value="AR">Arkansas</option>
+                  <option value="KS">Kansas</option>
+                  <option value="NM">New Mexico</option>
+                  <option value="NE">Nebraska</option>
+                  <option value="WV">West Virginia</option>
+                  <option value="ID">Idaho</option>
+                  <option value="HI">Hawaii</option>
+                  <option value="NH">New Hampshire</option>
+                  <option value="ME">Maine</option>
+                  <option value="RI">Rhode Island</option>
+                  <option value="DE">Delaware</option>
+                  <option value="SD">South Dakota</option>
+                  <option value="ND">North Dakota</option>
+                  <option value="AK">Alaska</option>
+                  <option value="MT">Montana</option>
+                  <option value="WY">Wyoming</option>
+                  <option value="VT">Vermont</option>
+                  <option value="DC">District of Columbia</option>
+                </select>
+              </div>
+              <div class="tmc-field">
+                <label>Scenario to highlight</label>
+                <select name="focusScenario" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rl-line); border-radius:10px; background:#fff; color:var(--rl-ink); text-align:left;">
+                  <option value="mfj">Married filing jointly</option>
+                  <option value="twoSingle">Two unmarried individuals (filing separately)</option>
+                  <option value="singleA">Single individual (Person A only)</option>
+                  <option value="mfs">Married filing separately</option>
+                </select>
+                <p class="tmc-hint">All four scenarios are always computed; this chooses the highlighted column. Married filing jointly and married filing separately are legally available only if you are married.</p>
+              </div>
+              <div class="tmc-field">
+                <label>Deduction method</label>
+                <select name="deductionType" style="width:100%; padding:0.65rem 0.8rem; font-size:1rem; font-family:inherit; border:1px solid var(--rl-line); border-radius:10px; background:#fff; color:var(--rl-ink); text-align:left;">
+                  <option value="standard">Standard deduction</option>
+                  <option value="itemized">Itemized deduction</option>
+                </select>
+              </div>
+              <div class="tmc-field">
+                <label>Itemized deduction amount <span class="tmc-suffix">$</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="itemizedDeduction" min="0" placeholder="0" data-key="itemizedDeduction">
+                <p class="tmc-hint">Applied in full on a joint return; split 50/50 between spouses in separate-return scenarios.</p>
+              </div>
+              <div class="tmc-field">
+                <label>Tax credits <span class="tmc-suffix">$</span> <span class="tmc-note">(household total)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="credits" min="0" placeholder="0" data-key="credits">
+                <p class="tmc-hint">Nonrefundable credits — they reduce tax but cannot take it below $0.</p>
+              </div>
+              <div class="tmc-field">
+                <label>Additional taxable income <span class="tmc-suffix">$</span> <span class="tmc-note">(household, ordinary)</span></label>
+                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="additionalIncome" min="0" placeholder="0" data-key="additionalIncome">
+                <p class="tmc-hint">Split between spouses in proportion to gross income.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tmc-actions">
+            <button type="button" id="tmc-calc-btn" class="btn btn--primary btn--lg">Compare filing statuses</button>
+            <button type="button" id="tmc-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="tmc-errors" class="tmc-errors" hidden>
+            <p style="color:var(--rl-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="tmc-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <div id="tmc-results" class="tmc-results" hidden>
+          <div class="tmc-results-card">
+            <h3>Scenario comparison</h3>
+            <p class="tmc-hint">All four filing scenarios are computed from the same inputs. Married filing jointly and married filing separately are legally available only to married couples; two unmarried individuals each file as single.</p>
+            <div class="tmc-table-wrap">
+              <table class="tmc-table">
+                <thead>
+                  <tr>
+                    <th style="width:26%;">Measure</th>
+                    <th class="tmc-numeric" style="width:18.5%;">Single individual <span class="tmc-scenario-note">(Person A only)</span></th>
+                    <th class="tmc-numeric" style="width:18.5%;">Two unmarried individuals <span class="tmc-scenario-note">(filing separately)</span></th>
+                    <th class="tmc-numeric tmc-col-focus" style="width:18.5%;">Married filing jointly <span class="tmc-scenario-note">(only if married)</span></th>
+                    <th class="tmc-numeric" style="width:18.5%;">Married filing separately <span class="tmc-scenario-note">(only if married)</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tmcScenarioTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tmc-results-card">
+            <h3>Household take-home</h3>
+            <div class="tmc-stat-grid">
+              <div class="tmc-stat">
+                <span class="tmc-stat-label">Person A take-home pay</span>
+                <span class="tmc-stat-value" id="tmc-res-takeHomeA">$0</span>
+              </div>
+              <div class="tmc-stat">
+                <span class="tmc-stat-label">Person B take-home pay</span>
+                <span class="tmc-stat-value" id="tmc-res-takeHomeB">$0</span>
+              </div>
+              <div class="tmc-stat">
+                <span class="tmc-stat-label">Combined take-home — unmarried</span>
+                <span class="tmc-stat-value" id="tmc-res-takeHomeUnmarried">$0</span>
+              </div>
+              <div class="tmc-stat tmc-stat-bold">
+                <span class="tmc-stat-label">Combined take-home — married filing jointly</span>
+                <span class="tmc-stat-value" id="tmc-res-takeHomeMfj">$0</span>
+              </div>
+              <div class="tmc-stat tmc-stat-bold">
+                <span class="tmc-stat-label">Total household tax burden (highlighted scenario)</span>
+                <span class="tmc-stat-value" id="tmc-res-totalTax">$0</span>
+              </div>
+              <div class="tmc-stat tmc-stat-bold">
+                <span class="tmc-stat-label">Marriage savings / (penalty)</span>
+                <span class="tmc-stat-value" id="tmc-res-marriageDelta">$0</span>
+              </div>
+              <div class="tmc-stat">
+                <span class="tmc-stat-label">Monthly combined take-home (MFJ)</span>
+                <span class="tmc-stat-value" id="tmc-res-monthly">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tmc-bracket-chart">
+            <div class="tmc-bracket-legend">
+              <span style="display:inline-block;width:12px;height:12px;background:#172B3A;border-radius:2px;margin-right:6px;"></span>
+              <span style="font-size:0.85rem;color:var(--rl-ink-soft);">Income fills the bracket</span>
+            </div>
+            <div class="tmc-bracket-row">
+              <span class="tmc-bracket-row-label">Single brackets (per return)</span>
+              <div class="tmc-bracket-bars" id="tmcBracketBarsSingle"></div>
+            </div>
+            <div class="tmc-bracket-row">
+              <span class="tmc-bracket-row-label">Married filing jointly brackets</span>
+              <div class="tmc-bracket-bars" id="tmcBracketBarsMfj"></div>
+            </div>
+            <div class="tmc-bracket-row">
+              <span class="tmc-bracket-row-label">Married filing separately brackets (per return)</span>
+              <div class="tmc-bracket-bars" id="tmcBracketBarsMfs"></div>
+            </div>
+            <p class="tmc-hint" style="margin-top:0.5rem;">Colored segment edges mark where each status's brackets begin and end; the dark fill shows how much income fills each bracket and how much room remains. The triangle marks the scenario's taxable-income position. Boundaries below each bar are listed in dollars.</p>
+          </div>
+
+          <div class="tmc-results-card">
+            <h3>Impact of income distribution between partners</h3>
+            <div class="tmc-table-wrap">
+              <table class="tmc-table">
+                <thead>
+                  <tr>
+                    <th class="tmc-numeric" style="width:14%;">Split (A / B)</th>
+                    <th class="tmc-numeric" style="width:16%;">Person A income</th>
+                    <th class="tmc-numeric" style="width:16%;">Person B income</th>
+                    <th class="tmc-numeric" style="width:18%;">Tax if unmarried</th>
+                    <th class="tmc-numeric" style="width:18%;">Tax if married filing jointly</th>
+                    <th class="tmc-numeric" style="width:18%;">Marriage savings / (penalty)</th>
+                  </tr>
+                </thead>
+                <tbody id="tmcDistributionTableBody"></tbody>
+              </table>
+            </div>
+            <p class="tmc-hint">Holds total household income and household deductions/credits constant; only the split between partners changes. Uneven incomes generally produce a larger marriage bonus under joint filing.</p>
+          </div>
+
+          <p class="tmc-model-note">
+            <strong>Tax year 2026 — estimates only, not tax advice.</strong> Federal tax uses 2026 progressive brackets (IRS Rev. Proc. 2025-32): Single and Married Filing Separately use a $16,100 standard deduction; Married Filing Jointly uses $32,200. MFS bracket widths are one-half of MFJ widths. State tax is an approximate flat rate applied to federal-style taxable income (rate set by your state selection; no-income-tax states apply 0%). Payroll tax: 6.2% Social Security up to the $176,100 wage base per worker plus 1.45% Medicare (no cap), computed on gross wages before pre-tax deductions; Additional Medicare 0.9% applies above $200,000 (single / MFS per filer) or $250,000 (MFJ on combined wages). Pre-tax retirement, HSA, and other deductions reduce taxable income but not payroll wages. Itemized deductions are split 50/50 between spouses in separate-return scenarios and applied in full on a joint return; credits are nonrefundable and floored at $0 of tax; additional taxable income is split between spouses in proportion to gross income. All figures are client-side local estimates, not tax or financial advice.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Tax &amp; Marriage Calculator. Compare filing statuses and see how marriage affects your taxes and take-home pay. All figures are local estimates, not tax advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+          <li><a href="index.html" aria-current="page">Tax &amp; Marriage Calculator</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
