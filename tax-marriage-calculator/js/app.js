@@ -97,6 +97,9 @@
     bracketBarsSingle: $('#tmcBracketBarsSingle'),
     bracketBarsMfj: $('#tmcBracketBarsMfj'),
     bracketBarsMfs: $('#tmcBracketBarsMfs'),
+    bracketInfoSingle: $('#tmcBracketInfoSingle'),
+    bracketInfoMfj: $('#tmcBracketInfoMfj'),
+    bracketInfoMfs: $('#tmcBracketInfoMfs'),
   };
 
   // State
@@ -151,6 +154,49 @@
     } catch (_) {}
   };
 
+  // ---- Slider helpers ----
+  const getSlider = (key) => {
+    try { return form.querySelector('input[type="range"][data-slider-for="' + key + '"]'); } catch (_) { return null; }
+  };
+
+  const syncSliderFromInput = (key) => {
+    try {
+      const slider = getSlider(key);
+      if (!slider) return;
+      const field = fieldForKey(key);
+      const raw = getInput(key);
+      const trimmed = (raw || '').trim();
+      let v;
+      if (trimmed === '') {
+        v = field.default;
+      } else if (typeof field.default === 'boolean') {
+        return; // checkboxes don't have sliders
+      } else if (field.type === 'select') {
+        return; // selects don't have sliders
+      } else {
+        v = parseFloat(trimmed.replace(/,/g, ''));
+        if (!Number.isFinite(v) || v < 0) return;
+      }
+      const min = parseFloat(slider.min) || 0;
+      const max = parseFloat(slider.max) || 0;
+      if (max > 0 && v > max) v = max;
+      if (v < min) v = min;
+      slider.value = String(v);
+      const pct = slider.max > slider.min ? ((slider.value - slider.min) / (slider.max - slider.min) * 100) + '%' : '0%';
+      slider.style.setProperty('--fill', pct);
+    } catch (_) {}
+  };
+
+  const syncInputFromSlider = (key, sliderValue) => {
+    try {
+      const el = form && form.elements && form.elements.namedItem ? form.elements.namedItem(key) : null;
+      if (!el) return;
+      el.value = String(sliderValue);
+      formatInputValue(el);
+      setInputInvalid(key, false);
+    } catch (_) {}
+  };
+
   // ---- Tax computation primitives ----
   const computeFederalTax = (taxableIncome, filingStatus) => {
     const brackets = FED_BRACKETS_2026[filingStatus] || FED_BRACKETS_2026.mfj;
@@ -170,6 +216,13 @@
       if (taxableIncome === 0) return brackets[0];
     }
     return brackets[brackets.length - 1];
+  };
+
+  // Human-readable bracket label: "22% ($50,400–$105,700)"
+  const bracketLabel = (taxableIncome, filingStatus) => {
+    const b = findBracket(taxableIncome, filingStatus);
+    const range = b.max === Infinity ? money(b.min) + '+' : money(b.min) + '–' + money(b.max);
+    return Math.round(b.rate * 100) + '% ' + range;
   };
 
   const additionalMedicare = (gross, status) => {
@@ -272,6 +325,7 @@
       takeHome: singleAFiler.takeHome,
       effectiveRate: singleAFiler.effectiveRate,
       marginalRate: singleAFiler.marginalRate,
+      deduction: singleAFiler.deduction,
       filers: [singleAFiler],
     };
 
@@ -284,6 +338,7 @@
     twoSingle.shortLabel = 'Two unmarried';
     twoSingle.legal = 'unmarried';
     twoSingle.availabilityNote = 'Unmarried couples only — each files as single';
+    twoSingle.deduction = aSingle.deduction + bSingle.deduction;
 
     // ---- Married filing jointly ----
     const deductionMfj = deductionFor(deductionType, itemized, 'mfj');
@@ -312,6 +367,7 @@
       takeHome: mfjTakeHome,
       effectiveRate: totalGross > 0 ? mfjTotalTax / totalGross : 0,
       marginalRate: mfjFiler.marginalRate,
+      deduction: deductionMfj,
       filers: [{ ...mfjFiler, payroll: mfjPayroll, totalTax: mfjTotalTax, takeHome: mfjTakeHome, creditApplied: mfjCreditApplied }],
     };
 
@@ -324,6 +380,7 @@
     mfs.shortLabel = 'MFS';
     mfs.legal = 'married';
     mfs.availabilityNote = 'Married couples only — each files separately';
+    mfs.deduction = aMfs.deduction + bMfs.deduction;
 
     return { singleA, twoSingle, mfj, mfs };
   };
@@ -374,123 +431,122 @@
     return rows;
   };
 
-  const bracketScaleMax = (taxables) => {
-    let m = 0;
-    for (const t of taxables) {
-      if (Number.isFinite(t) && t > m) m = t;
-    }
-    if (m <= 0) m = 12400;
-    const boundaries = [];
-    for (const status of ['single', 'mfj', 'mfs']) {
-      for (const b of FED_BRACKETS_2026[status]) {
-        if (Number.isFinite(b.max) && b.max > m) boundaries.push(b.max);
-      }
-    }
-    return boundaries.length > 0 ? Math.min(...boundaries) : m * 1.5;
-  };
-
   const bracketColors = {
     single: ['#dbe7f3', '#c3d6ea', '#abc4e1', '#93b3d8', '#7ba1cf', '#638fc6', '#172B3A'],
     mfj: ['#d8f3dc', '#b7e4c7', '#94d3b2', '#73c2a0', '#52b18e', '#31a07c', '#172B3A'],
     mfs: ['#fdf0d8', '#fbe3bd', '#f8d6a1', '#f5c986', '#f2bc6a', '#eeaf4e', '#b45309'],
   };
 
-  const renderBars = (status, taxableIncome, maxX, container) => {
+  const renderBars = (status, taxableIncome, container) => {
     const brackets = FED_BRACKETS_2026[status] || FED_BRACKETS_2026.mfj;
     const colors = bracketColors[status];
+
+    // Per-status maxX: use the first bracket boundary above taxable income so
+    // each chart fills its width with relevant brackets instead of a shared
+    // scale dominated by the highest-earning status.
+    let maxX = Math.max(taxableIncome * 1.1, 12400);
+    for (const b of brackets) {
+      if (Number.isFinite(b.max) && b.max > taxableIncome) {
+        maxX = b.max;
+        break;
+      }
+    }
+
     container.innerHTML = '';
     container.style.display = 'flex';
-    container.style.height = '26px';
+    container.style.flexDirection = 'column';
+    container.style.gap = '4px';
+    container.style.padding = '4px';
+    container.style.height = 'auto';
     container.style.borderRadius = '6px';
-    container.style.overflow = 'hidden';
     container.style.border = '1px solid var(--rl-line)';
-    container.style.position = 'relative';
 
     for (let bi = 0; bi < brackets.length; bi++) {
       const b = brackets[bi];
-      const segMax = Number.isFinite(b.max) ? b.max : maxX;
+      const segMax = Math.min(Number.isFinite(b.max) ? b.max : maxX, maxX);
       const segWidth = segMax - b.min;
       if (segWidth <= 0) continue;
-      const pctWidth = (segWidth / maxX) * 100;
 
-      const bar = document.createElement('div');
-      bar.className = 'tmc-bracket-bar';
-      bar.style.flex = `0 0 ${pctWidth}%`;
-      bar.style.position = 'relative';
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.alignItems = 'center';
+      row.style.gap = '10px';
 
+      // Left: percent bracket
+      const pctLabel = document.createElement('div');
+      pctLabel.style.whiteSpace = 'nowrap';
+      pctLabel.style.fontSize = '0.68rem';
+      pctLabel.style.color = '#6b7a87';
+      pctLabel.style.flexShrink = '0';
+      pctLabel.style.width = '56px';
+      pctLabel.textContent = Math.round(b.rate * 100) + '%';
+      row.appendChild(pctLabel);
+
+      // Bar area: width proportional to bracket range on the per-status maxX scale
+      const barArea = document.createElement('div');
+      barArea.style.flex = '1';
+      barArea.style.position = 'relative';
+      barArea.style.height = '16px';
+
+      // Room: full bracket range on per-status scale, all left-aligned
       const room = document.createElement('div');
       room.className = 'tmc-bracket-room';
+      room.style.position = 'absolute';
+      room.style.top = '0';
+      room.style.left = '0%';
       room.style.height = '100%';
+      room.style.width = (segWidth / maxX * 100) + '%';
       room.style.background = colors[bi % colors.length];
-      bar.appendChild(room);
+      barArea.appendChild(room);
 
+      // Fill: portion of this bracket filled by taxable income, left-aligned
       let fillAmount = 0;
       if (taxableIncome > b.min) fillAmount = Math.min(taxableIncome, segMax) - b.min;
       const fillPct = segWidth > 0 ? (fillAmount / segWidth) * 100 : 0;
       if (fillPct > 0) {
         const fill = document.createElement('div');
         fill.className = 'tmc-bracket-fill';
+        fill.style.position = 'absolute';
+        fill.style.top = '0';
+        fill.style.left = '0%';
         fill.style.height = '100%';
-        fill.style.width = fillPct + '%';
+        fill.style.width = (fillPct / 100) * (segWidth / maxX * 100) + '%';
         fill.style.background = 'rgba(23, 43, 58, 0.85)';
-        bar.appendChild(fill);
+        barArea.appendChild(fill);
       }
 
-      const label = document.createElement('div');
-      label.style.position = 'absolute';
-      label.style.top = '-22px';
-      label.style.left = '50%';
-      label.style.transform = 'translateX(-50%)';
-      label.style.fontSize = '0.68rem';
-      label.style.color = '#6b7a87';
-      label.style.whiteSpace = 'nowrap';
-      label.textContent = Math.round(b.rate * 100) + '%';
-      bar.appendChild(label);
+      // Marker at taxable income position (only within the bracket it falls in), relative to bar start
+      if (taxableIncome > b.min && taxableIncome < segMax) {
+        const markerPct = ((taxableIncome - b.min) / segWidth) * 100;
+        const marker = document.createElement('div');
+        marker.style.position = 'absolute';
+        marker.style.top = '-6px';
+        marker.style.left = ((markerPct / 100) * (segWidth / maxX * 100)) + '%';
+        marker.style.transform = 'translateX(-50%)';
+        marker.style.width = '0';
+        marker.style.height = '0';
+        marker.style.borderLeft = '4px solid transparent';
+        marker.style.borderRight = '4px solid transparent';
+        marker.style.borderBottom = '8px solid var(--rl-primary)';
+        barArea.appendChild(marker);
+      }
 
-      const t = document.createElement('title');
-      t.textContent = status.toUpperCase() + ' bracket: ' + Math.round(b.rate * 100) + '% on income from ' + money(b.min) + (b.max === Infinity ? ' and up' : ' to ' + money(b.max));
-      bar.appendChild(t);
+      row.appendChild(barArea);
 
-      container.appendChild(bar);
+      // Right: price range collar
+      const priceLabel = document.createElement('div');
+      priceLabel.style.whiteSpace = 'nowrap';
+      priceLabel.style.fontSize = '0.68rem';
+      priceLabel.style.color = '#6b7a87';
+      priceLabel.style.flexShrink = '0';
+      priceLabel.style.width = '150px';
+      priceLabel.style.textAlign = 'right';
+      const rangeText = b.max === Infinity ? money(b.min) + '+' : money(b.min) + '–' + money(b.max);
+      priceLabel.textContent = rangeText;
+      row.appendChild(priceLabel);
+
+      container.appendChild(row);
     }
-
-    // Marker at this scenario's taxable-income position.
-    const markerPct = maxX > 0 ? Math.min(100, Math.max(0, (taxableIncome / maxX) * 100)) : 0;
-    const marker = document.createElement('div');
-    marker.style.position = 'absolute';
-    marker.style.top = '-38px';
-    marker.style.left = markerPct + '%';
-    marker.style.transform = 'translateX(-50%)';
-    marker.style.width = '0';
-    marker.style.height = '0';
-    marker.style.borderLeft = '6px solid transparent';
-    marker.style.borderRight = '6px solid transparent';
-    marker.style.borderBottom = '10px solid var(--rl-primary)';
-    const mt = document.createElement('title');
-    mt.textContent = 'Taxable income: ' + money(taxableIncome);
-    marker.appendChild(mt);
-    container.appendChild(marker);
-
-    // Dollar boundaries listed beneath the row.
-    const bounds = document.createElement('div');
-    bounds.style.cssText = 'display:flex; font-size:0.65rem; color:#6b7a87; margin-top:4px;';
-    let shownZero = false;
-    for (const b of brackets) {
-      if (b.min === 0) { shownZero = true; continue; }
-      if (!Number.isFinite(b.max) && shownZero) continue;
-      const span = document.createElement('span');
-      span.style.flex = `0 0 ${((Number.isFinite(b.max) ? b.max : maxX) - b.min) / maxX * 100}%`;
-      span.style.textAlign = 'left';
-      span.textContent = money(b.min);
-      bounds.appendChild(span);
-    }
-    if (shownZero) {
-      const zero = document.createElement('span');
-      zero.style.cssText = 'flex:0 0 auto; text-align:left; font-size:0.65rem; color:#6b7a87; padding-right:6px;';
-      zero.textContent = money(0);
-      bounds.prepend(zero);
-    }
-    container.appendChild(bounds);
   };
 
   // ---- Calculation ----
@@ -510,12 +566,6 @@
     const i = parsed;
     const scenarios = buildScenarios(i);
     const distribution = distributionRows(i, scenarios);
-    const maxX = bracketScaleMax([
-      scenarios.singleA.taxable,
-      scenarios.twoSingle.taxable,
-      scenarios.mfj.taxable,
-      scenarios.mfs.taxable,
-    ]);
 
     const comparison = {
       marriageDeltaTax: scenarios.twoSingle.totalTax - scenarios.mfj.totalTax,
@@ -527,7 +577,6 @@
       focus: scenarios[i.focusScenario] || scenarios.mfj,
       comparison,
       distribution,
-      maxX,
     } };
   };
 
@@ -536,8 +585,9 @@
     const byKey = {};
     for (const k of SCENARIO_KEYS) byKey[k] = scenarios[k];
     const rows = [
-      { label: 'Gross income', fmt: (s) => money(s.gross) },
+      { label: 'Gross income', fmt: (s) => money(s.gross), color: '#16a34a' },
       { label: 'Pre-tax deductions', fmt: (s) => money(s.pretax) },
+      { label: 'Deduction applied', fmt: (s) => money(s.deduction), color: '#dc2626' },
       { label: 'Taxable income', fmt: (s) => money(s.taxable) },
       { label: 'Federal income tax', fmt: (s) => money(s.fedTax) },
       { label: 'State income tax', fmt: (s) => money(s.stateTax) },
@@ -558,7 +608,8 @@
           return `<td style="font-size:0.82rem; color:var(--rl-ink-soft);">${value}</td>`;
         }
         const tdClass = row.bold ? 'font-weight:700;' : '';
-        return `<td class="tmc-numeric" style="${tdClass}">${value}</td>`;
+        const tdStyle = row.color ? `color:${row.color};` : '';
+        return `<td class="tmc-numeric" style="${tdClass}${tdStyle}">${value}</td>`;
       }).join('');
       return `<tr><th style="text-align:left; font-weight:600; color:var(--rl-ink-soft);">${row.label}</th>${cells}</tr>`;
     }).join('');
@@ -570,7 +621,7 @@
       if (resultsBox) { resultsBox.hidden = false; resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     } catch (_) {}
 
-    const { scenarios, focus, comparison, distribution, maxX } = result;
+    const { scenarios, focus, comparison, distribution } = result;
 
     // Scenario comparison table
     RES.scenarioTable.innerHTML = scenarioRows(scenarios);
@@ -613,12 +664,28 @@
       RES.monthly.textContent = money(mfj.takeHome / 12.0);
     } catch (err) { console.error('stat render failed:', err); }
 
-    // Bracket visual: Single, MFJ, MFS rows with a shared scale so the boundaries line up.
+    // Bracket visual: per-status scale so each chart fills its width properly.
     try {
-      renderBars('single', scenarios.singleA.taxable, maxX, RES.bracketBarsSingle);
-      renderBars('mfj', scenarios.mfj.taxable, maxX, RES.bracketBarsMfj);
-      renderBars('mfs', Math.max(scenarios.mfs.filers[0].taxable, scenarios.mfs.filers[1].taxable), maxX, RES.bracketBarsMfs);
+      renderBars('single', scenarios.singleA.taxable, RES.bracketBarsSingle);
+      renderBars('mfj', scenarios.mfj.taxable, RES.bracketBarsMfj);
+      renderBars('mfs', Math.max(scenarios.mfs.filers[0].taxable, scenarios.mfs.filers[1].taxable), RES.bracketBarsMfs);
     } catch (err) { console.error('bracket render failed:', err); }
+
+    // Bracket info: effective income and the bracket each person falls into.
+    try {
+      const infoSingle = RES.bracketInfoSingle;
+      const aFiler = scenarios.singleA.filers[0];
+      infoSingle.innerHTML = `<div class="tmc-info-item"><span class="tmc-info-label">Person A income:</span> ${money(aFiler.gross)}</div><div class="tmc-info-item"><span class="tmc-info-label">Bracket:</span> ${bracketLabel(aFiler.taxable, aFiler.status)}</div>`;
+
+      const infoMfj = RES.bracketInfoMfj;
+      const mfjFiler = scenarios.mfj.filers[0];
+      infoMfj.innerHTML = `<div class="tmc-info-item"><span class="tmc-info-label">Combined income:</span> ${money(mfjFiler.gross)}</div><div class="tmc-info-item"><span class="tmc-info-label">Joint bracket:</span> ${bracketLabel(mfjFiler.taxable, mfjFiler.status)}</div>`;
+
+      const infoMfs = RES.bracketInfoMfs;
+      const fA = scenarios.mfs.filers[0];
+      const fB = scenarios.mfs.filers[1];
+      infoMfs.innerHTML = `<div class="tmc-info-item"><span class="tmc-info-label">Person A:</span> ${money(fA.gross)} — ${bracketLabel(fA.taxable, fA.status)}</div><div class="tmc-info-item"><span class="tmc-info-label">Person B:</span> ${money(fB.gross)} — ${bracketLabel(fB.taxable, fB.status)}</div>`;
+    } catch (err) { console.error('bracket info render failed:', err); }
 
     // Income distribution table
     try {
@@ -677,6 +744,7 @@
         } else {
           el.value = useDefault ? String(f.default) : String(saved[f.key]);
           formatInputValue(el);
+          syncSliderFromInput(f.key);
         }
       }
     } catch (_) {}
@@ -708,7 +776,7 @@
         const el = form && form.elements && form.elements.namedItem ? form.elements.namedItem(f.key) : null;
         if (!el) continue;
         if (el.type === 'select') el.value = String(f.default);
-        else { el.value = String(f.default); formatInputValue(el); }
+        else { el.value = String(f.default); formatInputValue(el); syncSliderFromInput(f.key); }
       }
       clearErrors();
       if (resultsBox) resultsBox.hidden = true;
@@ -723,7 +791,18 @@
       try { const el = e.target; if (el && el.matches && el.matches('input[type="text"][inputmode="numeric"]')) el.select(); } catch (_) {}
     });
     form.addEventListener('input', (e) => {
-      try { if (e.target && e.target.matches && e.target.matches('input[name]')) { formatInputValue(e.target); } } catch (_) {}
+      try {
+        if (e.target && e.target.matches && e.target.matches('input[type="range"][data-slider-for]')) {
+          const pct = e.target.max > e.target.min
+            ? ((e.target.value - e.target.min) / (e.target.max - e.target.min) * 100) + '%'
+            : '0%';
+          e.target.style.setProperty('--fill', pct);
+          syncInputFromSlider(e.target.dataset.sliderFor, e.target.value);
+        } else if (e.target && e.target.matches && e.target.matches('input[name]')) {
+          formatInputValue(e.target);
+          syncSliderFromInput(e.target.name);
+        }
+      } catch (_) {}
     });
     if (calcBtn) calcBtn.addEventListener('click', doCalculate);
     if (resetBtn) resetBtn.addEventListener('click', doReset);

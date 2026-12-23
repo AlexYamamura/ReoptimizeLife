@@ -31,9 +31,29 @@
       </a>
       <nav class="site-nav" role="navigation" aria-label="Primary">
         <a href="../index.html">Home</a>
-        <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
-        <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
-        <a href="index.html" aria-current="page">Tax &amp; Marriage Calculator</a>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="calculatorsMenu">Planning Tools <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="calculatorsMenu">
+            <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+            <li><a href="../geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a></li>
+            <li><a href="../rent-vs-buy-calculator/">Rent vs. Buy Calculator</a></li>
+            <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+            <li><a href="index.html" aria-current="page">Tax &amp; Marriage Calculator</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="articlesMenu">Articles <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="articlesMenu">
+            <li><a href="../about/articles/hysa-vs-money-market-fund/">HYSA vs. Money Market Fund</a></li>
+          </ul>
+        </div>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu">About <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="aboutMenu">
+            <li><a href="../about/philosophy/">Philosophy</a></li>
+            <li><a href="../about/articles/">Collection</a></li>
+          </ul>
+        </div>
       </nav>
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -42,8 +62,13 @@
     <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
       <a href="../index.html">Home</a>
       <a href="../financial-freedom-calculator/">Financial Freedom Calculator</a>
+      <a href="../geographic-arbitrage-calculator/">Geo Arbitrage Calculator</a>
+      <a href="../rent-vs-buy-calculator/">Rent vs. Buy Calculator</a>
       <a href="../roth-conversion-ladder/">Roth Conversion Ladder</a>
       <a href="index.html" aria-current="page">Tax &amp; Marriage Calculator</a>
+      <a href="../about/articles/">Articles</a>
+      <a href="../about/philosophy/">Philosophy</a>
+      <a href="../about/articles/">Collection</a>
     </nav>
   </header>
 
@@ -66,38 +91,60 @@
             <h3>1. Household income</h3>
             <div class="tmc-grid-4">
               <div class="tmc-field">
-                <label>Person A income <span class="tmc-suffix">$</span> <span class="tmc-note">(annual, gross)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAIncome" min="0" placeholder="0" data-key="personAIncome">
+                <label><span class="tmc-label-main">Person A income <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAIncome" min="0" placeholder="0" data-key="personAIncome">
+                  <input type="range" class="tmc-slider" data-slider-for="personAIncome" min="0" max="500000" step="1000" value="80000" aria-label="Person A income slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person A retirement <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax 401(k)/IRA)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personARetirement" min="0" placeholder="0" data-key="personARetirement">
-                <p class="tmc-hint">Reduces taxable income.</p>
+                <label><span class="tmc-label-main">Person A Retirement <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personARetirement" min="0" placeholder="0" data-key="personARetirement">
+                  <input type="range" class="tmc-slider" data-slider-for="personARetirement" min="0" max="100000" step="500" value="6000" aria-label="Person A retirement slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person A HSA <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAHsa" min="0" placeholder="0" data-key="personAHsa">
+                <label><span class="tmc-label-main">Person A HSA <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAHsa" min="0" placeholder="0" data-key="personAHsa">
+                  <input type="range" class="tmc-slider" data-slider-for="personAHsa" min="0" max="20000" step="100" value="2000" aria-label="Person A HSA slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person A other pre-tax <span class="tmc-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAOtherPretax" min="0" placeholder="0" data-key="personAOtherPretax">
+                <label><span class="tmc-label-main">Person A other pre-tax <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personAOtherPretax" min="0" placeholder="0" data-key="personAOtherPretax">
+                  <input type="range" class="tmc-slider" data-slider-for="personAOtherPretax" min="0" max="50000" step="500" value="0" aria-label="Person A other pre-tax slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person B income <span class="tmc-suffix">$</span> <span class="tmc-note">(annual, gross)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBIncome" min="0" placeholder="0" data-key="personBIncome">
+                <label><span class="tmc-label-main">Person B income <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBIncome" min="0" placeholder="0" data-key="personBIncome">
+                  <input type="range" class="tmc-slider" data-slider-for="personBIncome" min="0" max="500000" step="1000" value="50000" aria-label="Person B income slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person B retirement <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax 401(k)/IRA)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBRetirement" min="0" placeholder="0" data-key="personBRetirement">
-                <p class="tmc-hint">Reduces taxable income.</p>
+                <label><span class="tmc-label-main">Person B Retirement <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBRetirement" min="0" placeholder="0" data-key="personBRetirement">
+                  <input type="range" class="tmc-slider" data-slider-for="personBRetirement" min="0" max="100000" step="500" value="3000" aria-label="Person B retirement slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person B HSA <span class="tmc-suffix">$</span> <span class="tmc-note">(pre-tax)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBHsa" min="0" placeholder="0" data-key="personBHsa">
+                <label><span class="tmc-label-main">Person B HSA <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBHsa" min="0" placeholder="0" data-key="personBHsa">
+                  <input type="range" class="tmc-slider" data-slider-for="personBHsa" min="0" max="20000" step="100" value="0" aria-label="Person B HSA slider">
+                </div>
               </div>
               <div class="tmc-field">
-                <label>Person B other pre-tax <span class="tmc-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBOtherPretax" min="0" placeholder="0" data-key="personBOtherPretax">
+                <label><span class="tmc-label-main">Person B other pre-tax <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="personBOtherPretax" min="0" placeholder="0" data-key="personBOtherPretax">
+                  <input type="range" class="tmc-slider" data-slider-for="personBOtherPretax" min="0" max="50000" step="500" value="0" aria-label="Person B other pre-tax slider">
+                </div>
               </div>
             </div>
           </div>
@@ -178,18 +225,27 @@
                 </select>
               </div>
               <div class="tmc-field">
-                <label>Itemized deduction amount <span class="tmc-suffix">$</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="itemizedDeduction" min="0" placeholder="0" data-key="itemizedDeduction">
+                <label><span class="tmc-label-main">Itemized deduction amount <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="itemizedDeduction" min="0" placeholder="0" data-key="itemizedDeduction">
+                  <input type="range" class="tmc-slider" data-slider-for="itemizedDeduction" min="0" max="100000" step="500" value="0" aria-label="Itemized deduction slider">
+                </div>
                 <p class="tmc-hint">Applied in full on a joint return; split 50/50 between spouses in separate-return scenarios.</p>
               </div>
               <div class="tmc-field">
-                <label>Tax credits <span class="tmc-suffix">$</span> <span class="tmc-note">(household total)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="credits" min="0" placeholder="0" data-key="credits">
+                <label><span class="tmc-label-main">Tax credits <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="credits" min="0" placeholder="0" data-key="credits">
+                  <input type="range" class="tmc-slider" data-slider-for="credits" min="0" max="50000" step="500" value="0" aria-label="Tax credits slider">
+                </div>
                 <p class="tmc-hint">Nonrefundable credits — they reduce tax but cannot take it below $0.</p>
               </div>
               <div class="tmc-field">
-                <label>Additional taxable income <span class="tmc-suffix">$</span> <span class="tmc-note">(household, ordinary)</span></label>
-                <input type="text" inputmode="numeric" pattern="[0-9,]*" name="additionalIncome" min="0" placeholder="0" data-key="additionalIncome">
+                <label><span class="tmc-label-main">Additional taxable income <span class="tmc-suffix">$</span></span></label>
+                <div class="tmc-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="additionalIncome" min="0" placeholder="0" data-key="additionalIncome">
+                  <input type="range" class="tmc-slider" data-slider-for="additionalIncome" min="0" max="100000" step="1000" value="0" aria-label="Additional taxable income slider">
+                </div>
                 <p class="tmc-hint">Split between spouses in proportion to gross income.</p>
               </div>
             </div>
@@ -268,14 +324,17 @@
             <div class="tmc-bracket-row">
               <span class="tmc-bracket-row-label">Single brackets (per return)</span>
               <div class="tmc-bracket-bars" id="tmcBracketBarsSingle"></div>
+              <div class="tmc-bracket-info" id="tmcBracketInfoSingle"></div>
             </div>
             <div class="tmc-bracket-row">
               <span class="tmc-bracket-row-label">Married filing jointly brackets</span>
               <div class="tmc-bracket-bars" id="tmcBracketBarsMfj"></div>
+              <div class="tmc-bracket-info" id="tmcBracketInfoMfj"></div>
             </div>
             <div class="tmc-bracket-row">
               <span class="tmc-bracket-row-label">Married filing separately brackets (per return)</span>
               <div class="tmc-bracket-bars" id="tmcBracketBarsMfs"></div>
+              <div class="tmc-bracket-info" id="tmcBracketInfoMfs"></div>
             </div>
             <p class="tmc-hint" style="margin-top:0.5rem;">Colored segment edges mark where each status's brackets begin and end; the dark fill shows how much income fills each bracket and how much room remains. The triangle marks the scenario's taxable-income position. Boundaries below each bar are listed in dollars.</p>
           </div>
@@ -348,6 +407,43 @@
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
     }
+
+    // Desktop nav dropdowns (supports multiple independent dropdowns)
+    const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
+      const trigger = root.querySelector('.nav-dropdown-trigger');
+      const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
+      return trigger && menu ? { trigger, menu } : null;
+    }).filter(Boolean);
+
+    const closeDropdown = (entry) => {
+      entry.trigger.setAttribute('aria-expanded', 'false');
+      entry.menu.classList.add('nav-dropdown-menu--closed');
+    };
+
+    dropdowns.forEach((entry) => {
+      const { trigger, menu } = entry;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+        // close any other open dropdown so only one menu is open at a time
+        dropdowns.forEach((other) => { if (other !== entry) closeDropdown(other); });
+        trigger.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('nav-dropdown-menu--closed');
+      });
+
+      menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => closeDropdown(entry));
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      dropdowns.forEach((entry) => {
+        if (!entry.trigger.contains(e.target) && !entry.menu.contains(e.target)) {
+          closeDropdown(entry);
+        }
+      });
+    });
 
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
