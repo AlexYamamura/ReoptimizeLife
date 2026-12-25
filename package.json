@@ -1,0 +1,14 @@
+{
+  "name": "reoptimize-life",
+  "private": true,
+  "description": "Static site generator for Reoptimize Life articles",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "marked": "^15.0.0"
+  }
+}
