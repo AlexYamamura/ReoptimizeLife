@@ -8,7 +8,6 @@ import { marked } from 'marked';
 // ---------------------------------------------------------------------------
 
 const ROOT = process.cwd();
-const CONTENT_DIR = path.join(ROOT, 'content', 'articles');
 const TEMPLATES_DIR = path.join(ROOT, 'templates');
 const OUTPUT_DIR = path.join(ROOT, 'about', 'articles');
 
@@ -280,9 +279,9 @@ function renderFooter(rootPrefix, activeRoute, opts = {}) {
     }
     let out = footerCalcTpl;
     if (footerNav) {
-      out = out.replace('      {{footerNav}}\n', `      ${footerNav}\n`);
+      out = out.replace(/      {{footerNav}}\r?\n/, `      ${footerNav}\n`);
     } else {
-      out = out.replace('      {{footerNav}}\n', '');
+      out = out.replace(/      {{footerNav}}\r?\n/, '');
     }
     return out
       .replace(/{{rootPrefix}}/g, rootPrefix)
@@ -309,30 +308,53 @@ function main() {
   const articleTpl = readTemplate('article.html');
   const indexTpl = readTemplate('articles-index.html');
 
-  // Discover and parse all articles
-  const articleDirs = fs.readdirSync(CONTENT_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
+  // Discover and parse all markdown content under content/
+  const contentRoot = path.join(ROOT, 'content');
 
+  function findMarkdownFiles(dir) {
+    const results = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        results.push(...findMarkdownFiles(full));
+      } else if (entry.name === 'index.md') {
+        results.push(full);
+      }
+    }
+    return results;
+  }
+
+  const mdFiles = findMarkdownFiles(contentRoot);
   const articles = [];
 
-  for (const slug of articleDirs) {
-    const mdPath = path.join(CONTENT_DIR, slug, 'index.md');
-    if (!fs.existsSync(mdPath)) continue;
+  for (const mdPath of mdFiles) {
+    // Relative path from content root, e.g. "articles/slug/index.md" or "about/philosophy/index.md"
+    const relPath = path.relative(contentRoot, mdPath).replace(/\\/g, '/');
+
+    // Map content path to output path:
+    //   content/articles/slug/index.md      -> about/articles/slug/index.html
+    //   content/about/philosophy/index.md   -> about/philosophy/index.html
+    let outputRelPath = 'about/' + relPath.replace(/index\.md$/, 'index.html');
+    if (outputRelPath.startsWith('about/about/')) {
+      outputRelPath = outputRelPath.replace('about/about/', 'about/');
+    }
+
+    const outputAbsPath = path.join(ROOT, outputRelPath);
+    const rootPrefix = computeRootPrefix(outputRelPath);
+
+    // Active route matches the nav href, e.g. "about/articles/slug/" or "about/philosophy/"
+    const activeRoute = outputRelPath.replace(/index\.html$/, '');
+
+    // Derive section and slug from rel path
+    const parts = relPath.split('/');
+    const section = parts[0];
+    const slug = parts.slice(1, -1).join('/') || section;
 
     const mdSource = fs.readFileSync(mdPath, 'utf8');
     const { data, content } = matter(mdSource);
 
     // Convert markdown to HTML and post-process for CSS class mapping
     const bodyHtml = postProcessHtml(marked.parse(content));
-
-    // Determine output path and rootPrefix
-    const outputRelPath = `about/articles/${slug}/index.html`;
-    const outputAbsPath = path.join(ROOT, outputRelPath);
-    const rootPrefix = computeRootPrefix(outputRelPath);
-
-    // Build active route for this article
-    const activeRoute = `about/articles/${slug}/`;
 
     // Format date
     const formattedDate = data.date ? formatDate(data.date) : '';
@@ -341,6 +363,13 @@ function main() {
     const disclaimerHtml = data.disclaimer
       ? '<p style="color:var(--rl-ink-soft); font-size:0.9rem; max-width:46rem; margin-inline:auto; margin-top:1.5rem;">This is educational content, not financial advice. All figures are estimates; speak with a qualified professional before making investment decisions.</p>'
       : '';
+
+    // Set active flags based on route
+    const philosophyActive = activeRoute === 'about/philosophy/' ? ' aria-current="page"' : '';
+    const articlesActive = activeRoute === 'about/articles/' ? ' aria-current="page"' : '';
+
+    // Only articles appear in the articles dropdown/grid; about pages live in the About menu
+    const navArticles = section === 'articles' ? [{ slug, data }] : [];
 
     // Render article template
     let articleHtml = articleTpl
@@ -353,12 +382,26 @@ function main() {
       .replace(/{{body}}/g, bodyHtml)
       .replace(/{{disclaimerHtml}}/g, disclaimerHtml);
 
+    // Conditionally hide byline and/or back button per frontmatter flags
+    if (data.hideByline) {
+      articleHtml = articleHtml.replace(
+        /<p class="byline">Written by [^<]*&bull; [^<]*<\/p>\n?/,
+        ''
+      );
+    }
+    if (data.hideBackButton) {
+      articleHtml = articleHtml.replace(
+        /<a href="[^"]*about\/articles\/" class="btn btn--ghost">&larr; Back to Articles<\/a>\n?/,
+        ''
+      );
+    }
+
     // Render base template
     const pageTitle = `${escapeHtml(data.title || slug)} — ${SITE_TITLE}`;
     const pageDescription = escapeHtml(data.description || '');
     const ogTitle = `${escapeHtml(data.title || slug)} — ${SITE_TITLE}`;
     const ogDescription = escapeHtml(data.description || '');
-    const pageCanonical = `/about/articles/${slug}/`;
+    const pageCanonical = `/${outputRelPath.replace('index.html', '')}`;
 
     let html = baseTpl
       .replace(/{{pageTitle}}/g, pageTitle)
@@ -370,13 +413,13 @@ function main() {
       .replace(/{{rootPrefix}}/g, rootPrefix)
       .replace(/{{homeActive}}/g, '')
       .replace(/{{calculatorsList}}/g, buildCalculatorsList(rootPrefix, activeRoute))
-      .replace(/{{articlesList}}/g, buildArticlesList([{ slug, data }], rootPrefix, activeRoute))
-      .replace(/{{philosophyActive}}/g, '')
-      .replace(/{{articlesActive}}/g, '')
-      .replace(/{{mobileNavList}}/g, buildMobileNavList(rootPrefix, [{ slug, data }], activeRoute))
+      .replace(/{{articlesList}}/g, buildArticlesList(navArticles, rootPrefix, activeRoute))
+      .replace(/{{philosophyActive}}/g, philosophyActive)
+      .replace(/{{articlesActive}}/g, articlesActive)
+      .replace(/{{mobileNavList}}/g, buildMobileNavList(rootPrefix, navArticles, activeRoute))
       .replace(/{{footer}}/g, renderFooter(rootPrefix, activeRoute))
       .replace(/{{content}}/g, articleHtml)
-      .replace(/{{nav}}/g, renderNav([{ slug, data }], rootPrefix, activeRoute, { mobileLi: true }))
+      .replace(/{{nav}}/g, renderNav(navArticles, rootPrefix, activeRoute, { mobileLi: true }))
       .replace(/{{navScript}}/g, navScriptHtml);
 
     fs.mkdirSync(path.dirname(outputAbsPath), { recursive: true });
@@ -384,7 +427,7 @@ function main() {
     console.log(`Generated: ${outputRelPath}`);
 
     // Copy non-md assets (images, etc.) from content dir to output dir
-    const contentDirAbs = path.join(CONTENT_DIR, slug);
+    const contentDirAbs = path.dirname(mdPath);
     const outputDirAbs = path.dirname(outputAbsPath);
     for (const entry of fs.readdirSync(contentDirAbs)) {
       const src = path.join(contentDirAbs, entry);
@@ -396,7 +439,9 @@ function main() {
       }
     }
 
-    articles.push({ slug, data });
+    if (section === 'articles') {
+      articles.push({ slug, data });
+    }
   }
 
   // Generate articles collection index page
@@ -440,7 +485,6 @@ function main() {
 
   const MANUAL_PAGES = [
     { relPath: 'index.html', activeRoute: 'index.html', rootPrefix: '', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'standard', footerExclude: ['about/philosophy/', 'about/articles/'], footerActiveRoute: '' },
-    { relPath: 'about/philosophy/index.html', activeRoute: 'about/philosophy/', rootPrefix: '../../', aboutStyle: 'pageRelative', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: ' aria-current="page"', articlesActive: '', mobileLi: false, footerVariant: 'standard', footerExclude: ['tax-marriage-calculator/'], footerActiveRoute: 'about/philosophy/', footerLabelOverrides: { 'about/articles/': 'Collection' } },
     { relPath: 'financial-freedom-calculator/index.html', activeRoute: 'financial-freedom-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'geographic-arbitrage-calculator/index.html', activeRoute: 'geographic-arbitrage-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'rent-vs-buy-calculator/index.html', activeRoute: 'rent-vs-buy-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
