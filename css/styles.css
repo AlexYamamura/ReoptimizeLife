@@ -111,6 +111,36 @@ a:hover {
   color: var(--rl-accent);
 }
 
+.steps a {
+  text-decoration: underline;
+  font-weight: 600;
+  color: var(--rl-accent);
+}
+
+.steps a:hover {
+  color: var(--rl-primary);
+}
+
+.steps strong {
+  color: var(--rl-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.steps p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.prose a {
+  text-decoration: underline;
+  color: var(--rl-accent);
+}
+
+.prose a:hover {
+  color: var(--rl-primary);
+}
+
 img {
   max-width: 100%;
   height: auto;
