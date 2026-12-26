@@ -11,7 +11,7 @@ draft: false
 disclaimer: true
 ---
 
-# How to Choose HYSA vs. Money Market Fund
+## How to Choose HYSA vs. Money Market Fund
 
 The simple truth is that choosing between a high-yield savings account (HYSA) and a Money Market Fund (MMF) depends very little on your financial goals and risk tolerance, but actually on the state you live in.
 

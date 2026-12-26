@@ -1,1 +1,4 @@
 node_modules/
+
+# Local development watcher — not part of the deployed site
+scripts/watch.cjs
