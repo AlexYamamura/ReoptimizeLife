@@ -633,6 +633,10 @@ button {
   line-height: 1.6;
 }
 
+.key-quote > p {
+  margin: 0;
+}
+
 /* ---------- Comparison table ---------- */
 
 .comparison-table {

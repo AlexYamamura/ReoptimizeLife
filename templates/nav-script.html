@@ -1,0 +1,60 @@
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
+      const trigger = root.querySelector('.nav-dropdown-trigger');
+      const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
+      return trigger && menu ? { trigger, menu } : null;
+    }).filter(Boolean);
+
+    const closeDropdown = (entry) => {
+      entry.trigger.setAttribute('aria-expanded', 'false');
+      entry.menu.classList.add('nav-dropdown-menu--closed');
+    };
+
+    dropdowns.forEach((entry) => {
+      const { trigger, menu } = entry;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+        dropdowns.forEach((other) => { if (other !== entry) closeDropdown(other); });
+        trigger.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('nav-dropdown-menu--closed');
+      });
+
+      menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => closeDropdown(entry));
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      dropdowns.forEach((entry) => {
+        if (!entry.trigger.contains(e.target) && !entry.menu.contains(e.target)) {
+          closeDropdown(entry);
+        }
+      });
+    });
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+  </script>
