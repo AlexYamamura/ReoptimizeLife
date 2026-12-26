@@ -10,7 +10,6 @@ import { marked } from 'marked';
 const ROOT = process.cwd();
 const CONTENT_DIR = path.join(ROOT, 'content', 'articles');
 const TEMPLATES_DIR = path.join(ROOT, 'templates');
-const SCRIPTS_DIR = path.join(ROOT, 'scripts');
 const OUTPUT_DIR = path.join(ROOT, 'about', 'articles');
 
 const SITE_TITLE = 'Reoptimize Life';
@@ -43,6 +42,31 @@ const FOOTER_LINKS = [
   ['about/philosophy/', 'Philosophy'],
   ['about/articles/', 'Articles'],
 ];
+
+// Calculator footer metadata (Pattern B): unique description + link subset per calculator.
+// Descriptions stored unescaped; renderFooter escapes them on insert.
+const CALCULATOR_FOOTERS = {
+  'financial-freedom-calculator/': {
+    description: 'Financial Freedom Calculator. Project whether your income and investable assets can sustain your expenses, now and at retirement. All figures are local estimates, not financial advice.',
+    links: [],
+  },
+  'geographic-arbitrage-calculator/': {
+    description: 'Geographic Arbitrage & Remote Work Calculator. Compare take-home pay, taxes, cost of living, and long-term wealth across locations. All figures are local estimates, not tax or financial advice.',
+    links: ['index.html', 'financial-freedom-calculator/', 'geographic-arbitrage-calculator/', 'roth-conversion-ladder/'],
+  },
+  'rent-vs-buy-calculator/': {
+    description: 'Rent vs. Buy Calculator. Compare total wealth from renting versus purchasing a home. All figures are local estimates, not financial advice. Nothing is sent to a server; your inputs stay in your browser.',
+    links: ['index.html', 'financial-freedom-calculator/', 'rent-vs-buy-calculator/', 'roth-conversion-ladder/'],
+  },
+  'roth-conversion-ladder/': {
+    description: 'Traditional \u2192 Roth IRA Conversion Ladder. Plan penalty-free early access to Traditional retirement dollars. All figures are local estimates, not tax or financial advice.',
+    links: ['index.html', 'financial-freedom-calculator/', 'geographic-arbitrage-calculator/', 'roth-conversion-ladder/', 'tax-marriage-calculator/'],
+  },
+  'tax-marriage-calculator/': {
+    description: 'Tax & Marriage Calculator. Compare filing statuses and see how marriage affects your taxes and take-home pay. All figures are local estimates, not tax advice.',
+    links: ['index.html', 'financial-freedom-calculator/', 'roth-conversion-ladder/', 'tax-marriage-calculator/'],
+  },
+};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -96,14 +120,19 @@ function postProcessHtml(html) {
 // Navigation HTML builders
 // ---------------------------------------------------------------------------
 
-function buildLink(href, label, rootPrefix, activeRoute) {
-  const isActive = activeRoute && href === activeRoute;
+function buildLink(href, label, rootPrefix, activeRoute, opts = {}) {
+  const isActive = opts.selfLink || (activeRoute && href === activeRoute);
   const activeAttr = isActive ? ' aria-current="page"' : '';
-  return `<li><a href="${rootPrefix}${href}"${activeAttr}>${escapeHtml(label)}</a></li>`;
+  const finalHref = opts.selfLink ? 'index.html' : `${rootPrefix}${href}`;
+  const anchor = `<a href="${finalHref}"${activeAttr}>${escapeHtml(label)}</a>`;
+  return opts.mobile ? anchor : `<li>${anchor}</li>`;
 }
 
-function buildCalculatorsList(rootPrefix, activeRoute) {
-  return CALCULATORS.map(([, href, label]) => buildLink(href, label, rootPrefix, activeRoute)).join('\n            ');
+function buildCalculatorsList(rootPrefix, activeRoute, opts = {}) {
+  const { exclude = [] } = opts;
+  return CALCULATORS.filter(([, href]) => !exclude.includes(href))
+    .map(([, href, label]) => buildLink(href, label, rootPrefix, activeRoute, { selfLink: href === activeRoute }))
+    .join('\n            ');
 }
 
 function buildArticlesList(articles, rootPrefix, activeRoute) {
@@ -118,22 +147,54 @@ function buildAboutList(rootPrefix, activeRoute) {
   return ABOUT_LINKS.map(([href, label]) => buildLink(href, label, rootPrefix, activeRoute)).join('\n            ');
 }
 
-function buildMobileNavList(rootPrefix, articles, activeRoute) {
-  const items = [];
-  items.push(buildLink('index.html', 'Home', rootPrefix, activeRoute));
-  CALCULATORS.forEach(([, href, label]) => items.push(buildLink(href, label, rootPrefix, activeRoute)));
-  items.push(buildLink('about/articles/', 'Articles', rootPrefix, activeRoute));
-  items.push(buildLink('about/philosophy/', 'Philosophy', rootPrefix, activeRoute));
-  items.push(buildLink('about/articles/', 'Collection', rootPrefix, activeRoute));
+function buildMobileNavList(rootPrefix, articles, activeRoute, opts = {}) {
+  const { li = true, exclude = [], aboutStyle = 'rootPrefix' } = opts;
+  // (route, label) — route is site-root-relative and drives active-state matching.
+  const entries = [
+    ['index.html', 'Home'],
+    ...CALCULATORS.filter(([, href]) => !exclude.includes(href)).map(([, href, label]) => [href, label]),
+    ['about/articles/', 'Articles'],
+    ['about/philosophy/', 'Philosophy'],
+    ['about/articles/', 'Collection'],
+  ];
+  const items = entries.map(([route, label]) => {
+    const active = activeRoute && route === activeRoute ? ' aria-current="page"' : '';
+    let href;
+    if (route === 'index.html') {
+      href = `${rootPrefix}index.html`;
+    } else if (route === activeRoute && CALCULATORS.some(([, calcHref]) => calcHref === route)) {
+      // Calculator's own page: link to itself as index.html (no prefix).
+      href = 'index.html';
+    } else if (aboutStyle === 'pageRelative' && route.startsWith('about/')) {
+      href = `../${route.slice('about/'.length)}`;
+    } else {
+      href = `${rootPrefix}${route}`;
+    }
+    const anchor = `<a href="${href}"${active}>${escapeHtml(label)}</a>`;
+    return li ? `<li>${anchor}</li>` : anchor;
+  });
   return items.join('\n      ');
 }
 
-function buildFooterList(rootPrefix, activeRoute) {
-  return FOOTER_LINKS.map(([href, label]) => buildLink(href, label, rootPrefix, activeRoute)).join('\n          ');
+function buildFooterList(rootPrefix, activeRoute, opts = {}) {
+  const { links = FOOTER_LINKS, exclude = [], aboutStyle = 'rootPrefix', labelOverrides = {} } = opts;
+  const filtered = links.filter(([href]) => !exclude.includes(href));
+  return filtered.map(([href, label]) => {
+    const finalLabel = labelOverrides[href] || label;
+    let finalHref;
+    if (aboutStyle === 'pageRelative' && href.startsWith('about/')) {
+      finalHref = `../${href.slice('about/'.length)}`;
+    } else {
+      finalHref = `${rootPrefix}${href}`;
+    }
+    const isActive = activeRoute && href === activeRoute;
+    const activeAttr = isActive ? ' aria-current="page"' : '';
+    const anchor = `<a href="${finalHref}"${activeAttr}>${escapeHtml(finalLabel)}</a>`;
+    return `<li>${anchor}</li>`;
+  }).join('\n          ');
 }
 
 function buildArticlesGrid(articles, rootPrefix) {
-  const published = articles.filter((a) => !a.draft).sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
   return published.map((a) => {
     const data = a.data;
     const slug = a.slug;
@@ -151,6 +212,88 @@ function buildArticlesGrid(articles, rootPrefix) {
           </a>
     `;
   }).join('\n');
+}
+
+const navTpl = readTemplate('nav.html');
+const navScriptHtml = readTemplate('nav-script.html');
+const footerTpl = readTemplate('footer.html');
+const footerCalcTpl = readTemplate('footer-calculator.html');
+
+// ---------------------------------------------------------------------------
+// Shared nav fragment rendering
+// ---------------------------------------------------------------------------
+
+function renderNav(articles, rootPrefix, activeRoute, opts = {}) {
+  const {
+    aboutStyle = 'rootPrefix',
+    excludeCalcs = [],
+    philosophyActive = '',
+    articlesActive = '',
+    homeActive = '',
+    mobileLi = true,
+  } = opts;
+
+  const aboutPhilosophyHref = aboutStyle === 'pageRelative'
+    ? '../philosophy/'
+    : `${rootPrefix}about/philosophy/`;
+  const aboutArticlesHref = aboutStyle === 'pageRelative'
+    ? '../articles/'
+    : `${rootPrefix}about/articles/`;
+
+  return navTpl
+    .replace(/{{rootPrefix}}/g, rootPrefix)
+    .replace(/{{homeActive}}/g, homeActive)
+    .replace(/{{calculatorsList}}/g, buildCalculatorsList(rootPrefix, activeRoute, { exclude: excludeCalcs }))
+    .replace(/{{articlesList}}/g, buildArticlesList(articles, rootPrefix, activeRoute))
+    .replace(/{{aboutPhilosophyHref}}/g, aboutPhilosophyHref)
+    .replace(/{{philosophyActive}}/g, philosophyActive)
+    .replace(/{{aboutArticlesHref}}/g, aboutArticlesHref)
+    .replace(/{{articlesActive}}/g, articlesActive)
+      .replace(/{{mobileNavList}}/g, buildMobileNavList(rootPrefix, articles, activeRoute, {
+        li: mobileLi,
+        exclude: excludeCalcs,
+        aboutStyle,
+      }));
+}
+
+// ---------------------------------------------------------------------------
+// Shared footer fragment rendering
+// ---------------------------------------------------------------------------
+
+function renderFooter(rootPrefix, activeRoute, opts = {}) {
+  const { footerVariant = 'standard', links, footerExclude = [], aboutStyle = 'rootPrefix', footerActiveRoute, footerLabelOverrides = {} } = opts;
+  const effActiveRoute = footerActiveRoute ?? activeRoute;
+
+  if (footerVariant === 'calculator') {
+    const meta = CALCULATOR_FOOTERS[activeRoute];
+    if (!meta) throw new Error(`No calculator footer metadata for ${activeRoute}`);
+    let footerNav = '';
+    if (meta.links.length) {
+      const items = meta.links.map((route) => {
+        const isSelf = route === activeRoute;
+        const href = isSelf ? 'index.html' : `${rootPrefix}${route}`;
+        const active = isSelf ? ' aria-current="page"' : '';
+        const label = FOOTER_LINKS.find(([r]) => r === route)?.[1] || route;
+        return `<li><a href="${href}"${active}>${escapeHtml(label)}</a></li>`;
+      }).join('\n          ');
+      footerNav = `<nav aria-label="Footer links">\n        <ul>\n          ${items}\n        </ul>\n      </nav>`;
+    }
+    let out = footerCalcTpl;
+    if (footerNav) {
+      out = out.replace('      {{footerNav}}\n', `      ${footerNav}\n`);
+    } else {
+      out = out.replace('      {{footerNav}}\n', '');
+    }
+    return out
+      .replace(/{{rootPrefix}}/g, rootPrefix)
+      .replace(/{{footerDescription}}/g, escapeHtml(meta.description));
+  }
+
+  // Standard footer (Pattern A)
+  const footerList = buildFooterList(rootPrefix, effActiveRoute, { links, exclude: footerExclude, aboutStyle, labelOverrides: footerLabelOverrides });
+  return footerTpl
+    .replace(/{{rootPrefix}}/g, rootPrefix)
+    .replace(/{{footerList}}/g, footerList);
 }
 
 // ---------------------------------------------------------------------------
@@ -231,8 +374,10 @@ function main() {
       .replace(/{{philosophyActive}}/g, '')
       .replace(/{{articlesActive}}/g, '')
       .replace(/{{mobileNavList}}/g, buildMobileNavList(rootPrefix, [{ slug, data }], activeRoute))
-      .replace(/{{footerList}}/g, buildFooterList(rootPrefix, activeRoute))
-      .replace(/{{content}}/g, articleHtml);
+      .replace(/{{footer}}/g, renderFooter(rootPrefix, activeRoute))
+      .replace(/{{content}}/g, articleHtml)
+      .replace(/{{nav}}/g, renderNav([{ slug, data }], rootPrefix, activeRoute, { mobileLi: true }))
+      .replace(/{{navScript}}/g, navScriptHtml);
 
     fs.mkdirSync(path.dirname(outputAbsPath), { recursive: true });
     fs.writeFileSync(outputAbsPath, html);
@@ -262,10 +407,10 @@ function main() {
 
   const published = articles.filter((a) => !a.draft).sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 
-  let indexHtml = indexTpl
+  let indexSectionHtml = indexTpl
     .replace(/{{articlesGrid}}/g, buildArticlesGridPublished(published, indexRootPrefix));
 
-  indexHtml = baseTpl
+  let indexHtml = baseTpl
     .replace(/{{pageTitle}}/g, `Articles — ${SITE_TITLE}`)
     .replace(/{{pageDescription}}/g, 'Thoughts on money, time, and the trade-offs between them.')
     .replace(/{{themeColor}}/g, THEME_COLOR)
@@ -279,12 +424,65 @@ function main() {
     .replace(/{{philosophyActive}}/g, '')
     .replace(/{{articlesActive}}/g, ' aria-current="page"')
     .replace(/{{mobileNavList}}/g, buildMobileNavList(indexRootPrefix, articles, indexActiveRoute))
-    .replace(/{{footerList}}/g, buildFooterList(indexRootPrefix, indexActiveRoute))
-    .replace(/{{content}}/g, indexHtml);
+    .replace(/{{footer}}/g, renderFooter(indexRootPrefix, indexActiveRoute))
+    .replace(/{{content}}/g, indexSectionHtml)
+    .replace(/{{nav}}/g, renderNav(articles, indexRootPrefix, indexActiveRoute, { mobileLi: true, articlesActive: ' aria-current="page"' }))
+    .replace(/{{navScript}}/g, navScriptHtml);
 
   fs.mkdirSync(path.dirname(indexOutputAbs), { recursive: true });
   fs.writeFileSync(indexOutputAbs, indexHtml);
   console.log(`Generated: ${indexOutputRel}`);
+
+  // ---------------------------------------------------------------------------
+  // Static pages phase: splice the shared nav fragment into the pages that still
+  // hand-copy it, in place. Idempotent — re-running produces no diff.
+  // ---------------------------------------------------------------------------
+
+  const MANUAL_PAGES = [
+    { relPath: 'index.html', activeRoute: 'index.html', rootPrefix: '', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'standard', footerExclude: ['about/philosophy/', 'about/articles/'], footerActiveRoute: '' },
+    { relPath: 'about/philosophy/index.html', activeRoute: 'about/philosophy/', rootPrefix: '../../', aboutStyle: 'pageRelative', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: ' aria-current="page"', articlesActive: '', mobileLi: false, footerVariant: 'standard', footerExclude: ['tax-marriage-calculator/'], footerActiveRoute: 'about/philosophy/', footerLabelOverrides: { 'about/articles/': 'Collection' } },
+    { relPath: 'financial-freedom-calculator/index.html', activeRoute: 'financial-freedom-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+    { relPath: 'geographic-arbitrage-calculator/index.html', activeRoute: 'geographic-arbitrage-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+    { relPath: 'rent-vs-buy-calculator/index.html', activeRoute: 'rent-vs-buy-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+    { relPath: 'roth-conversion-ladder/index.html', activeRoute: 'roth-conversion-ladder/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+    { relPath: 'tax-marriage-calculator/index.html', activeRoute: 'tax-marriage-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+  ];
+
+  function spliceLayoutIntoPage(fileHtml, rootPrefix, activeRoute, opts) {
+    const nav = renderNav(articles, rootPrefix, activeRoute, opts);
+    const footer = renderFooter(rootPrefix, activeRoute, opts);
+
+    const headerRegex = /[ \t]*<header class="site-header" id="siteHeader" role="banner">[\s\S]*?<\/header>/;
+    if (!headerRegex.test(fileHtml)) {
+      throw new Error(`site-header block not found in ${opts.relPath}`);
+    }
+    let out = fileHtml.replace(headerRegex, nav);
+
+    const footerRegex = /[ \t]*<footer\b[^>]*role="contentinfo"[^>]*>[\s\S]*?<\/footer>/;
+    if (!footerRegex.test(out)) {
+      throw new Error(`footer block not found in ${opts.relPath}`);
+    }
+    out = out.replace(footerRegex, footer);
+
+    const scriptRegex = /[ \t]*<script>(?:(?!<script)[\s\S])*?document\.querySelector\('\.menu-toggle'\)[\s\S]*?<\/script>/;
+    if (!scriptRegex.test(out)) {
+      throw new Error(`nav script block not found in ${opts.relPath}`);
+    }
+    out = out.replace(scriptRegex, navScriptHtml);
+
+    return out;
+  }
+
+  for (const page of MANUAL_PAGES) {
+    const absPath = path.join(ROOT, page.relPath);
+    const fileHtml = fs.readFileSync(absPath, 'utf8');
+    const out = spliceLayoutIntoPage(fileHtml, page.rootPrefix, page.activeRoute, {
+      ...page,
+      relPath: page.relPath,
+    });
+    fs.writeFileSync(absPath, out);
+    console.log(`Rewrote layout: ${page.relPath}`);
+  }
 
   console.log(`\nBuild complete. ${articles.length} article(s) processed.`);
 }

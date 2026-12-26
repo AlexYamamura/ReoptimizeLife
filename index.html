@@ -25,7 +25,7 @@
         <span class="brand-name">Reoptimize Life</span>
       </a>
       <nav class="site-nav" role="navigation" aria-label="Primary">
-        <a href="index.html" aria-current="page">Home</a>
+        <a href="index.html">Home</a>
         <div class="nav-dropdown" role="none">
           <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="calculatorsMenu">Planning Tools <span class="nav-dropdown-caret">▾</span></button>
           <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="calculatorsMenu">
@@ -211,7 +211,6 @@
       });
     }
 
-    // Desktop nav dropdowns (supports multiple independent dropdowns)
     const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
       const trigger = root.querySelector('.nav-dropdown-trigger');
       const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
@@ -229,7 +228,6 @@
       trigger.addEventListener('click', (e) => {
         e.stopPropagation();
         const expanded = trigger.getAttribute('aria-expanded') === 'true';
-        // close any other open dropdown so only one menu is open at a time
         dropdowns.forEach((other) => { if (other !== entry) closeDropdown(other); });
         trigger.setAttribute('aria-expanded', String(!expanded));
         menu.classList.toggle('nav-dropdown-menu--closed');

@@ -860,7 +860,6 @@
       });
     }
 
-    // Desktop nav dropdowns (supports multiple independent dropdowns)
     const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
       const trigger = root.querySelector('.nav-dropdown-trigger');
       const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
@@ -906,7 +905,9 @@
     }
 
     const yearEl = document.getElementById('year');
-    if (yearEl) yearEl.textContent = new Date().getFullYear();
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
   </script>
   <script src="../js/us-states.js"></script>
   <script src="js/app.js"></script>

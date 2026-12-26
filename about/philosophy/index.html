@@ -40,7 +40,7 @@
         <div class="nav-dropdown" role="none">
           <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="articlesMenu">Articles <span class="nav-dropdown-caret">▾</span></button>
           <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="articlesMenu">
-            <li><a href="../articles/hysa-vs-money-market-fund/">HYSA vs. Money Market Fund</a></li>
+            <li><a href="../../about/articles/hysa-vs-money-market-fund/">HYSA vs. Money Market Fund</a></li>
           </ul>
         </div>
         <div class="nav-dropdown" role="none">
@@ -92,8 +92,7 @@
             <li>Advice should be clear, honest, and free of hidden incentives.</li>
             <li>Calculators are estimates, not promises; they inform decisions, they don't make them.</li>
           </ul>
-
-          <p class="placeholder-notice"><strong>Placeholder:</strong> This page is a starting point. Replace or expand these sections with your own philosophy, in your own words.</p>
+          
         </div>
       </div>
     </section>
@@ -116,7 +115,7 @@
           <li><a href="../../rent-vs-buy-calculator/">Rent vs. Buy Calculator</a></li>
           <li><a href="../../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
           <li><a href="../philosophy/" aria-current="page">Philosophy</a></li>
-          <li><a href="../articles/">Articles</a></li>
+          <li><a href="../articles/">Collection</a></li>
         </ul>
       </nav>
       <p class="footer-bottom">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
@@ -134,7 +133,6 @@
       });
     }
 
-    // Desktop nav dropdowns (supports multiple independent dropdowns)
     const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
       const trigger = root.querySelector('.nav-dropdown-trigger');
       const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
