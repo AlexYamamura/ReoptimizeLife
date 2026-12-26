@@ -27,6 +27,7 @@ const CALCULATORS = [
 // About links (href, label)
 const ABOUT_LINKS = [
   ['about/philosophy/', 'Philosophy'],
+  ['about/getting-started/', 'Getting Started'],
   ['about/articles/', 'Collection'],
 ];
 
@@ -244,6 +245,7 @@ function renderNav(articles, rootPrefix, activeRoute, opts = {}) {
     .replace(/{{homeActive}}/g, homeActive)
     .replace(/{{calculatorsList}}/g, buildCalculatorsList(rootPrefix, activeRoute, { exclude: excludeCalcs }))
     .replace(/{{articlesList}}/g, buildArticlesList(articles, rootPrefix, activeRoute))
+    .replace(/{{aboutList}}/g, buildAboutList(rootPrefix, activeRoute))
     .replace(/{{aboutPhilosophyHref}}/g, aboutPhilosophyHref)
     .replace(/{{philosophyActive}}/g, philosophyActive)
     .replace(/{{aboutArticlesHref}}/g, aboutArticlesHref)
@@ -326,6 +328,7 @@ function main() {
 
   const mdFiles = findMarkdownFiles(contentRoot);
   const articles = [];
+  const pages = [];
 
   for (const mdPath of mdFiles) {
     // Relative path from content root, e.g. "articles/slug/index.md" or "about/philosophy/index.md"
@@ -368,9 +371,50 @@ function main() {
     const philosophyActive = activeRoute === 'about/philosophy/' ? ' aria-current="page"' : '';
     const articlesActive = activeRoute === 'about/articles/' ? ' aria-current="page"' : '';
 
-    // Only articles appear in the articles dropdown/grid; about pages live in the About menu
-    const navArticles = section === 'articles' ? [{ slug, data }] : [];
+    // Collect this parsed page into pages; rendering happens in Pass 2 so every
+    // page sees the complete, final articles list in its Articles navbar dropdown.
+    pages.push({
+      mdPath,
+      relPath,
+      outputRelPath,
+      outputAbsPath,
+      rootPrefix,
+      activeRoute,
+      section,
+      slug,
+      data,
+      bodyHtml,
+      formattedDate,
+      disclaimerHtml,
+      philosophyActive,
+      articlesActive,
+    });
+    if (section === 'articles') {
+      articles.push({ slug, data });
+    }
+  }
 
+  // ---------------------------------------------------------------------------
+  // Pass 2: render every page with the complete articles list so the Articles
+  // navbar dropdown shows all published articles on every page (not just on
+  // article pages).
+  // ---------------------------------------------------------------------------
+  for (const {
+    mdPath,
+    relPath,
+    outputRelPath,
+    outputAbsPath,
+    rootPrefix,
+    activeRoute,
+    section,
+    slug,
+    data,
+    bodyHtml,
+    formattedDate,
+    disclaimerHtml,
+    philosophyActive,
+    articlesActive,
+  } of pages) {
     // Render article template
     let articleHtml = articleTpl
       .replace(/{{sectionId}}/g, slug)
@@ -413,13 +457,13 @@ function main() {
       .replace(/{{rootPrefix}}/g, rootPrefix)
       .replace(/{{homeActive}}/g, '')
       .replace(/{{calculatorsList}}/g, buildCalculatorsList(rootPrefix, activeRoute))
-      .replace(/{{articlesList}}/g, buildArticlesList(navArticles, rootPrefix, activeRoute))
+      .replace(/{{articlesList}}/g, buildArticlesList(articles, rootPrefix, activeRoute))
       .replace(/{{philosophyActive}}/g, philosophyActive)
       .replace(/{{articlesActive}}/g, articlesActive)
-      .replace(/{{mobileNavList}}/g, buildMobileNavList(rootPrefix, navArticles, activeRoute))
+      .replace(/{{mobileNavList}}/g, buildMobileNavList(rootPrefix, articles, activeRoute))
       .replace(/{{footer}}/g, renderFooter(rootPrefix, activeRoute))
       .replace(/{{content}}/g, articleHtml)
-      .replace(/{{nav}}/g, renderNav(navArticles, rootPrefix, activeRoute, { mobileLi: true }))
+      .replace(/{{nav}}/g, renderNav(articles, rootPrefix, activeRoute, { mobileLi: true }))
       .replace(/{{navScript}}/g, navScriptHtml);
 
     fs.mkdirSync(path.dirname(outputAbsPath), { recursive: true });
@@ -438,12 +482,9 @@ function main() {
         console.log(`Copied asset: ${entry}`);
       }
     }
-
-    if (section === 'articles') {
-      articles.push({ slug, data });
-    }
   }
 
+  // ---------------------------------------------------------------------------
   // Generate articles collection index page
   const indexOutputRel = 'about/articles/index.html';
   const indexOutputAbs = path.join(ROOT, indexOutputRel);
