@@ -1168,7 +1168,7 @@
       // Grid + Y labels
       const gridCount = 5;
       let lastYLabelBottom = -Infinity;
-      for (let i = 0; i <= gridCount; i++) {
+      for (let i = gridCount; i >= 0; i--) {
         const frac = i / gridCount;
         const y = margin.top + chartH - frac * chartH;
         const val = yMinVal + frac * yRange;
