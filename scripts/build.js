@@ -28,7 +28,6 @@ const CALCULATORS = [
 const ABOUT_LINKS = [
   ['about/philosophy/', 'Philosophy'],
   ['about/getting-started/', 'Getting Started'],
-  ['about/articles/', 'Collection'],
 ];
 
 // Footer links (href, label) — mirrors desktop nav + calculators
@@ -152,10 +151,10 @@ function buildMobileNavList(rootPrefix, articles, activeRoute, opts = {}) {
   // (route, label) — route is site-root-relative and drives active-state matching.
   const entries = [
     ['index.html', 'Home'],
-    ...CALCULATORS.filter(([, href]) => !exclude.includes(href)).map(([, href, label]) => [href, label]),
+    ['planning-tools/', 'Planning Tools'],
     ['about/articles/', 'Articles'],
     ['about/philosophy/', 'Philosophy'],
-    ['about/articles/', 'Collection'],
+    ['about/getting-started/', 'Getting Started'],
   ];
   const items = entries.map(([route, label]) => {
     const active = activeRoute && route === activeRoute ? ' aria-current="page"' : '';
@@ -233,6 +232,8 @@ function renderNav(articles, rootPrefix, activeRoute, opts = {}) {
     mobileLi = true,
   } = opts;
 
+  const planningToolsActive = activeRoute === 'planning-tools/' ? ' aria-current="page"' : '';
+
   const aboutPhilosophyHref = aboutStyle === 'pageRelative'
     ? '../philosophy/'
     : `${rootPrefix}about/philosophy/`;
@@ -243,6 +244,7 @@ function renderNav(articles, rootPrefix, activeRoute, opts = {}) {
   return navTpl
     .replace(/{{rootPrefix}}/g, rootPrefix)
     .replace(/{{homeActive}}/g, homeActive)
+    .replace(/{{planningToolsActive}}/g, planningToolsActive)
     .replace(/{{calculatorsList}}/g, buildCalculatorsList(rootPrefix, activeRoute, { exclude: excludeCalcs }))
     .replace(/{{articlesList}}/g, buildArticlesList(articles, rootPrefix, activeRoute))
     .replace(/{{aboutList}}/g, buildAboutList(rootPrefix, activeRoute))
@@ -531,6 +533,7 @@ function main() {
     { relPath: 'rent-vs-buy-calculator/index.html', activeRoute: 'rent-vs-buy-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'roth-conversion-ladder/index.html', activeRoute: 'roth-conversion-ladder/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'tax-marriage-calculator/index.html', activeRoute: 'tax-marriage-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+    { relPath: 'planning-tools/index.html', activeRoute: 'planning-tools/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'standard', footerExclude: [], footerActiveRoute: '' },
   ];
 
   function spliceLayoutIntoPage(fileHtml, rootPrefix, activeRoute, opts) {
