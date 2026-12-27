@@ -88,6 +88,10 @@ h1 {
   letter-spacing: -0.03em;
 }
 
+.article-title {
+  white-space: pre-line;
+}
+
 h2 {
   font-size: clamp(2rem, 5vw, 3rem);
   letter-spacing: -0.02em;
