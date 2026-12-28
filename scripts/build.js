@@ -116,6 +116,75 @@ function postProcessHtml(html) {
 }
 
 // ---------------------------------------------------------------------------
+// Shortcode pre-processing: convert {{timeline ...}}...{{/timeline}} blocks
+// into reusable timeline diagram HTML before marked parses the article.
+// ---------------------------------------------------------------------------
+
+function preprocessShortcodes(markdown) {
+  return markdown.replace(
+    /\{\{timeline\b([^}]*)\}\}([\s\S]*?)\{\{\/timeline\}\}/g,
+    (match, attrsStr, body) => {
+      // Parse key="value" attributes from the opening tag
+      const attrs = {};
+      for (const [, key, value] of attrsStr.matchAll(/(\w+)="([^"]*)"/g)) {
+        attrs[key] = value;
+      }
+
+      // Validate / default CSS attribute values before inline injection
+      const colorOk = /^(#[\da-fA-F]{3,8}|var\(--[\w-]+\)|[a-z]+)$/.test(attrs.lineColor || '');
+      const widthOk = /^[\d.]+(px|rem|em|%)$/i.test(attrs.lineWidth || '');
+      const styleOk = ['solid', 'dashed', 'dotted'].includes(attrs.lineStyle || '');
+      const gapOk = /^[\d.]+(px|rem|em|%)$/i.test(attrs.gap || '');
+
+      const lineColor = colorOk ? attrs.lineColor : 'var(--rl-accent)';
+      const lineWidth = widthOk ? attrs.lineWidth : '6px';
+      const lineStyle = styleOk ? attrs.lineStyle : 'solid';
+      const gap = gapOk ? attrs.gap : '2rem';
+      const caption = attrs.caption || '';
+
+      const styleAttr = `style="--tl-color: ${lineColor}; --tl-width: ${lineWidth}; --tl-style: ${lineStyle}; --tl-gap: ${gap};"`;
+
+      // Split body into panels on ### headings; run marked on each panel body
+      // so links, bold, italics, and multiple paragraphs render correctly.
+      const panels = [];
+      const parts = body.split(/\n###\s+/);
+      for (let i = 1; i < parts.length; i++) {
+        const section = parts[i];
+        const newlineIdx = section.indexOf('\n');
+        const title = newlineIdx === -1 ? section.trim() : section.slice(0, newlineIdx).trim();
+        const bodyText = newlineIdx === -1 ? '' : section.slice(newlineIdx + 1).trimStart();
+        const bodyHtml = postProcessHtml(marked.parse(bodyText)).replace(/\n{2,}/g, '\n').trim();
+        panels.push({ title, bodyHtml });
+      }
+
+      // Build the timeline figure HTML with NO blank lines (marked v15 treats
+      // blank lines inside raw HTML blocks as terminators and would emit raw text).
+      let html = `<figure class="timeline" ${styleAttr}>`;
+      html += `<div class="timeline-track">`;
+      html += `<div class="timeline-line"></div>`;
+      html += `<div class="timeline-items">`;
+      for (const panel of panels) {
+        html += `<div class="timeline-item">`;
+        html += `<div class="timeline-dot"></div>`;
+        html += `<div class="timeline-connector"></div>`;
+        html += `<div class="timeline-panel">`;
+        html += `<h4>${escapeHtml(panel.title)}</h4>`;
+        html += panel.bodyHtml;
+        html += `</div>`;
+        html += `</div>`;
+      }
+      html += `</div>`;
+      html += `</div>`;
+      if (caption) {
+        html += `<figcaption class="timeline-caption">${escapeHtml(caption)}</figcaption>`;
+      }
+      html += `</figure>`;
+      return html;
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Navigation HTML builders
 // ---------------------------------------------------------------------------
 
@@ -359,7 +428,7 @@ function main() {
     const { data, content } = matter(mdSource);
 
     // Convert markdown to HTML and post-process for CSS class mapping
-    const bodyHtml = postProcessHtml(marked.parse(content));
+    const bodyHtml = postProcessHtml(marked.parse(preprocessShortcodes(content)));
 
     // Format date
     const formattedDate = data.date ? formatDate(data.date) : '';
