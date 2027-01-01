@@ -685,17 +685,10 @@ button {
 
 .timeline-track {
   position: relative;
-  padding-left: 88px; /* line + dot + connector + small gutter */
 }
 
 .timeline-line {
-  position: absolute;
-  left: 9px;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  border-left: var(--tl-width) var(--tl-style) var(--tl-color);
-  border-radius: 3px;
+  display: none;
 }
 
 .timeline-items {
@@ -705,19 +698,51 @@ button {
 }
 
 .timeline-item {
+  position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.75rem;
 }
 
+/* Line segments run between dot centers (18px dot → 9px center on desktop). */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(9px - var(--tl-width) / 2);
+  width: 0;
+  border-left: var(--tl-width) var(--tl-style) var(--tl-color);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.timeline-item:first-child::before {
+  top: 50%;
+  bottom: calc(-1 * var(--tl-gap));
+}
+
+.timeline-item:not(:first-child):not(:last-child)::before {
+  top: 0;
+  bottom: calc(-1 * var(--tl-gap));
+}
+
+.timeline-item:last-child::before {
+  top: 0;
+  bottom: 50%;
+}
+
+.timeline-item:only-child::before {
+  display: none;
+}
+
 .timeline-dot {
+  position: relative;
+  z-index: 1;
   width: 18px;
   height: 18px;
   background: var(--rl-surface);
   border: 5px solid var(--tl-color);
   border-radius: 50%;
   flex: none;
-  margin-top: 2px;
 }
 
 .timeline-connector {
@@ -725,10 +750,11 @@ button {
   height: 4px;
   background: var(--tl-color);
   flex: none;
-  margin-top: 8px;
 }
 
 .timeline-panel {
+  flex: 1;
+  min-width: 0;
   background: var(--rl-surface);
   border: 1px solid var(--rl-line);
   border-radius: var(--radius);
@@ -761,25 +787,64 @@ button {
 }
 
 @media (max-width: 600px) {
-  .timeline-track {
-    padding-left: 70px;
-  }
-  .timeline-line {
-    left: 25px;
+  .timeline-item::before {
+    left: calc(7px - var(--tl-width) / 2);
   }
   .timeline-dot {
     width: 14px;
     height: 14px;
     border-width: 4px;
-    margin-top: 1px;
   }
   .timeline-connector {
     width: 10px;
-    margin-top: 6px;
   }
   .timeline-panel {
     padding: 1rem;
   }
+}
+
+/* ---------- Reusable article figures and dividers ---------- */
+
+.article-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 2.5rem 0;
+}
+
+.article-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--rl-line);
+}
+
+.article-divider-diamond {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--rl-accent);
+  transform: rotate(45deg);
+}
+
+.chart-figure {
+  margin: 2rem auto;
+  max-width: 46rem;
+  text-align: center;
+}
+
+.chart-figure svg {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  height: auto;
+}
+
+.chart-figure figcaption {
+  font-size: 0.85rem;
+  color: var(--rl-muted);
+  margin-top: 0.75rem;
+  font-style: italic;
 }
 
 /* ---------- Comparison table ---------- */
