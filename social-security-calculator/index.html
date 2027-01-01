@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compare claiming Social Security at 62, full retirement age, or 70. See reduced and delayed monthly benefits plus cumulative lifetime totals for your life expectancy. Client-only; no data leaves your browser.">
+  <meta name="theme-color" content="#172B3A">
+  <title>Social Security Claiming Calculator — Reoptimize Life</title>
+  <link rel="canonical" href="https://reoptimizelife.com/social-security-calculator/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta property="og:title" content="Social Security Claiming Calculator — Reoptimize Life">
+  <meta property="og:description" content="Compare reduced, full, and delayed Social Security benefits across different lifespans. Client-only; no data leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reoptimizelife.com/social-security-calculator/">
+  <meta property="og:site_name" content="Reoptimize Life">
+  <meta property="og:locale" content="en_US">
+</head>
+<body>
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="container">
+      <a href="../index.html" class="brand" aria-label="Reoptimize Life home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Reoptimize Life</span>
+      </a>
+      <nav class="site-nav" role="navigation" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../planning-tools/">Planning Tools</a>
+        <a href="../about/articles/">Articles</a>
+        <div class="nav-dropdown" role="none">
+          <button class="nav-dropdown-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu">About <span class="nav-dropdown-caret">▾</span></button>
+          <ul class="nav-dropdown-menu nav-dropdown-menu--closed" id="aboutMenu">
+            <li><a href="../about/philosophy/">Philosophy</a></li>
+            <li><a href="../about/getting-started/">Getting Started</a></li>
+          </ul>
+        </div>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobile navigation" hidden>
+      <a href="../index.html">Home</a>
+      <a href="../planning-tools/">Planning Tools</a>
+      <a href="../about/articles/">Articles</a>
+      <a href="../about/philosophy/">Philosophy</a>
+      <a href="../about/getting-started/">Getting Started</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section section--social-security" aria-labelledby="social-security-title">
+      <div class="container">
+        <header class="section-header section-header--center" style="margin-bottom: 2rem;">
+          <span class="eyebrow">Social Security Calculator</span>
+          <h2 id="social-security-title">When should you claim Social Security?</h2>
+          <p class="ss-intro" style="color:var(--rl-ink-soft); font-size:1.02rem; max-width: 46rem; margin-inline: auto; line-height:1.7;">
+            Claiming at 62 permanently reduces your monthly benefit; waiting until full retirement age (FRA) pays 100% of your benefit, and delaying up to 70 adds 8% per year. Because the smaller checks start sooner and the larger checks start later, the best claiming age depends on how long you live. Enter your current age and life expectancy below to compare every claiming age still available to you, see the monthly benefit versus FRA, and find the claiming age that pays the most over your lifetime. If you are already past some claiming ages, the calculator continues from your current age up to full retirement age or age 70.
+          </p>
+          <a href="../planning-tools/" class="btn btn--ghost">&larr; Back to Planning Tools</a>
+        </header>
+
+        <form id="ss-form" class="ss-form">
+          <div class="ss-section">
+            <h3>1. Your benefit &amp; timeline</h3>
+            <div class="ss-grid-3">
+              <div class="ss-field">
+                <label>Monthly benefit at full retirement age <span class="ss-suffix">$</span></label>
+                <div class="ff-control-row">
+                  <input type="text" inputmode="numeric" pattern="[0-9,]*" name="pia" min="0" placeholder="0" data-key="pia">
+                  <input type="range" class="ff-slider" data-slider-for="pia" min="0" max="5000" step="50" value="2500" aria-label="Monthly benefit at full retirement age slider">
+                </div>
+                <p class="ss-hint">Your estimated monthly benefit at FRA (your &ldquo;PIA&rdquo;).</p>
+              </div>
+              <div class="ss-field">
+                <label>Current age</label>
+                <div class="ff-control-row">
+                  <input type="number" name="currentAge" min="18" max="70" step="1" data-key="currentAge">
+                  <input type="range" class="ff-slider" data-slider-for="currentAge" min="18" max="70" step="1" value="45" aria-label="Current age slider">
+                </div>
+                <p class="ss-hint" id="ss-fra-live">Full Retirement Age: 67 yrs</p>
+              </div>
+              <div class="ss-field">
+                <label>Life expectancy (age at death)</label>
+                <div class="ff-control-row">
+                  <input type="number" name="deathAge" min="62" max="110" step="1" data-key="deathAge">
+                  <input type="range" class="ff-slider" data-slider-for="deathAge" min="62" max="105" step="1" value="85" aria-label="Life expectancy slider">
+                </div>
+                <p class="ss-hint">Totals count monthly payments from your claiming age up to this age.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ss-section">
+            <h3>2. Compare &amp; assumptions</h3>
+            <div class="ss-grid-3">
+              <div class="ss-field">
+                <label>Claiming age to compare</label>
+                <div class="ff-control-row">
+                  <input type="number" name="compareAge" min="62" max="70" step="1" data-key="compareAge">
+                  <input type="range" class="ff-slider" data-slider-for="compareAge" min="62" max="70" step="1" value="62" aria-label="Claiming age to compare slider">
+                </div>
+                <p class="ss-hint">Ages before your current age are excluded. Age 70 adds the maximum delayed credits.</p>
+              </div>
+              <div class="ss-field">
+                <label>Discount rate (annual, real) <span class="ss-suffix">%</span></label>
+                <div class="ff-control-row">
+                  <input type="number" name="discountRate" min="0" max="15" step="0.25" data-key="discountRate">
+                  <input type="range" class="ff-slider" data-slider-for="discountRate" min="0" max="10" step="0.25" value="0" aria-label="Discount rate slider">
+                </div>
+                <p class="ss-hint">0% compares raw dollars. Higher rates value money received sooner.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ss-actions">
+            <button type="button" id="ss-calc-btn" class="btn btn--primary btn--lg">Calculate optimal age</button>
+            <button type="button" id="ss-reset-btn" class="btn btn--ghost">Reset</button>
+          </div>
+
+          <div id="ss-errors" class="ss-errors" hidden>
+            <p style="color:var(--ss-error); font-weight:600; margin-bottom:0.75rem;">Please fix the highlighted fields.</p>
+            <ul id="ss-error-list" style="margin:0; padding-left:1.25rem;"></ul>
+          </div>
+        </form>
+
+        <div id="ss-results" class="ss-results" hidden>
+          <div class="ss-results-card">
+            <h3>Your optimal claiming age</h3>
+            <div class="ss-stat-grid">
+              <div class="ss-stat">
+                <span class="ss-stat-label">Full Retirement Age (FRA)</span>
+                <span class="ss-stat-value" id="ss-res-fra">—</span>
+              </div>
+              <div class="ss-stat">
+                <span class="ss-stat-label">Optimal claiming age</span>
+                <span class="ss-stat-value" id="ss-res-optimalAge">—</span>
+              </div>
+              <div class="ss-stat">
+                <span class="ss-stat-label">Monthly benefit at optimal age</span>
+                <span class="ss-stat-value" id="ss-res-optimalMonthly">—</span>
+              </div>
+              <div class="ss-stat">
+                <span class="ss-stat-label" id="ss-res-optimalTotalLabel">Lifetime benefits at optimal age</span>
+                <span class="ss-stat-value" id="ss-res-optimalTotal">—</span>
+              </div>
+              <div class="ss-stat">
+                <span class="ss-stat-label" id="ss-res-compareMonthlyLabel">Monthly benefit at age 62</span>
+                <span class="ss-stat-value" id="ss-res-compareMonthly">—</span>
+              </div>
+              <div class="ss-stat">
+                <span class="ss-stat-label">Selected age vs. Full Retirement Age</span>
+                <span class="ss-stat-value" id="ss-res-compareVsFra">—</span>
+              </div>
+            </div>
+
+            <div class="ss-note-card" id="ss-past-note" style="margin-top:1rem;" hidden></div>
+
+            <div class="ss-note-card" style="margin-top:1rem;">
+              <strong>How totals are counted.</strong> Benefits are summed month by month from your claiming age until your life expectancy, in today&rsquo;s dollars. For example, dying at age 70 after claiming at 62 counts 8 years of reduced checks, while claiming at 70 and dying at 70 counts nothing. If a discount rate is set, each payment is discounted back to the earliest available claiming age.
+            </div>
+          </div>
+
+          <div class="ss-results-card">
+            <h3>Cumulative lifetime benefits by age</h3>
+            <div class="ss-legend" id="ssLegend"></div>
+            <div id="ssChart" class="ss-chart"></div>
+          </div>
+
+          <div class="ss-results-card">
+            <h3>Claiming age comparison</h3>
+            <div id="ssTable" class="ss-table-wrap"></div>
+            <p class="ss-model-note">
+              Model: Full Retirement Age is derived from your current age (estimated birth year) under SSA rules (66&ndash;67), and claiming ages already in your past are excluded. Claiming early reduces your benefit by 5/9 of 1% per month for the first 36 months before FRA and 5/12 of 1% per month beyond that. Delaying past FRA adds 8% per year (2/3 of 1% per month) up to age 70. Totals assume benefits are paid monthly from the claiming age to your life expectancy, with no cost-of-living adjustments modeled (figures are in today&rsquo;s dollars). Spousal, survivor, and earnings-test rules are not modeled. All figures are local estimates, not financial advice; nothing is sent to a server, and your inputs stay in your browser.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div style="min-width: 220px;">
+        <a href="../index.html" class="brand" style="display:inline-flex;margin-bottom:0.75rem;" aria-label="Reoptimize Life home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span class="brand-name">Reoptimize Life</span>
+        </a>
+        <p style="color:rgba(243,239,230,.65);font-size:.95rem;line-height:1.6;margin:0;">Social Security Claiming Calculator. Compare reduced, full, and delayed retirement benefits across lifespans. All figures are local estimates, not financial advice.</p>
+      </div>
+      <nav aria-label="Footer links">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../financial-freedom-calculator/">Financial Freedom Calculator</a></li>
+          <li><a href="../roth-conversion-ladder/">Roth Conversion Ladder</a></li>
+          <li><a href="../tax-marriage-calculator/">Tax &amp; Marriage Calculator</a></li>
+          <li><a href="index.html" aria-current="page">Social Security Calculator</a></li>
+        </ul>
+      </nav>
+      <p class="footer-bottom" style="text-align:center; margin-top:1rem;">&copy; <span id="year"></span> Reoptimize Life. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (toggle && mobileNav) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.hidden = expanded;
+      });
+    }
+
+    const dropdowns = Array.from(document.querySelectorAll('.nav-dropdown')).map((root) => {
+      const trigger = root.querySelector('.nav-dropdown-trigger');
+      const menu = trigger ? document.getElementById(trigger.getAttribute('aria-controls')) : null;
+      return trigger && menu ? { trigger, menu } : null;
+    }).filter(Boolean);
+
+    const closeDropdown = (entry) => {
+      entry.trigger.setAttribute('aria-expanded', 'false');
+      entry.menu.classList.add('nav-dropdown-menu--closed');
+    };
+
+    dropdowns.forEach((entry) => {
+      const { trigger, menu } = entry;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+        dropdowns.forEach((other) => { if (other !== entry) closeDropdown(other); });
+        trigger.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('nav-dropdown-menu--closed');
+      });
+
+      menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => closeDropdown(entry));
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      dropdowns.forEach((entry) => {
+        if (!entry.trigger.contains(e.target) && !entry.menu.contains(e.target)) {
+          closeDropdown(entry);
+        }
+      });
+    });
+
+    const header = document.getElementById('siteHeader');
+    if (header) {
+      const onScroll = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 8);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    const yearEl = document.getElementById('year');
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
