@@ -23,6 +23,7 @@ const CALCULATORS = [
   ['Rent vs. Buy Calculator', 'rent-vs-buy-calculator/', 'Rent vs. Buy Calculator'],
   ['Roth Conversion Ladder', 'roth-conversion-ladder/', 'Roth Conversion Ladder'],
   ['Tax & Marriage Calculator', 'tax-marriage-calculator/', 'Tax & Marriage Calculator'],
+  ['Social Security Calculator', 'social-security-calculator/', 'Social Security Calculator'],
 ];
 
 // About links (href, label)
@@ -39,6 +40,7 @@ const FOOTER_LINKS = [
   ['rent-vs-buy-calculator/', 'Rent vs. Buy Calculator'],
   ['roth-conversion-ladder/', 'Roth Conversion Ladder'],
   ['tax-marriage-calculator/', 'Tax & Marriage Calculator'],
+  ['social-security-calculator/', 'Social Security Calculator'],
   ['about/philosophy/', 'Philosophy'],
   ['about/articles/', 'Articles'],
 ];
@@ -65,6 +67,10 @@ const CALCULATOR_FOOTERS = {
   'tax-marriage-calculator/': {
     description: 'Tax & Marriage Calculator. Compare filing statuses and see how marriage affects your taxes and take-home pay. All figures are local estimates, not tax advice.',
     links: ['index.html', 'financial-freedom-calculator/', 'roth-conversion-ladder/', 'tax-marriage-calculator/'],
+  },
+  'social-security-calculator/': {
+    description: 'Social Security Claiming Calculator. Compare reduced, full, and delayed retirement benefits across lifespans. All figures are local estimates, not financial advice.',
+    links: ['index.html', 'financial-freedom-calculator/', 'roth-conversion-ladder/', 'tax-marriage-calculator/', 'social-security-calculator/'],
   },
 };
 
@@ -534,6 +540,7 @@ function main() {
     { relPath: 'rent-vs-buy-calculator/index.html', activeRoute: 'rent-vs-buy-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: ['tax-marriage-calculator/'], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'roth-conversion-ladder/index.html', activeRoute: 'roth-conversion-ladder/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'tax-marriage-calculator/index.html', activeRoute: 'tax-marriage-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
+    { relPath: 'social-security-calculator/index.html', activeRoute: 'social-security-calculator/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'calculator' },
     { relPath: 'planning-tools/index.html', activeRoute: 'planning-tools/', rootPrefix: '../', aboutStyle: 'rootPrefix', excludeCalcs: [], philosophyActive: '', articlesActive: '', mobileLi: false, footerVariant: 'standard', footerExclude: [], footerActiveRoute: '' },
   ];
 

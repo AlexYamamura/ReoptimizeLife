@@ -54,6 +54,7 @@ Don't try to optimize everything at once. Choose one lever — your savings rate
 | Weigh renting vs. buying | [Rent vs. Buy Calculator](../rent-vs-buy-calculator/) |
 | Plan early retirement account access | [Roth Conversion Ladder](../roth-conversion-ladder/) |
 | See how marriage affects your taxes | [Tax & Marriage Calculator](../tax-marriage-calculator/) |
+| Pick the best age to claim Social Security | [Social Security Calculator](../social-security-calculator/) |
 | Understand the thinking behind it all | [Philosophy](../philosophy/) |
 | Learn what investing actually is | [0 -> 1 What ACTUALLY is Investing?](../articles/what-actually-is-investing/) |
 
