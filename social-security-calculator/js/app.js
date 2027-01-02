@@ -73,6 +73,15 @@
     return (Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)) + '%';
   };
 
+  // Signed percentage difference vs FRA, e.g. (-30%) red, (+8%) green.
+  const pctDeltaBadge = (multiplier) => {
+    const delta = Math.round((multiplier - 1) * 1000) / 10;
+    if (delta === 0) return '';
+    const text = (delta > 0 ? '+' : '') + delta.toFixed(1).replace(/\.0$/, '');
+    const cls = delta < 0 ? 'ss-pct-reduction' : 'ss-pct-increase';
+    return `<span class="${cls}">(${text}%) </span>`;
+  };
+
   const formatAgeTotal = (months) => {
     const y = Math.floor(months / 12);
     const m = months % 12;
@@ -771,7 +780,7 @@
         <tr class="${c.isOptimal ? 'ss-row-optimal' : ''}">
           <td>${claimAgeLabel(c.claimMonths)}${badges}</td>
           <td class="ss-numeric">${money(c.monthly)}</td>
-          <td class="ss-numeric">${pctOfFra(c.multiplier)}</td>
+          <td class="ss-numeric">${pctDeltaBadge(c.multiplier)}${pctOfFra(c.multiplier)}</td>
           <td class="ss-numeric">${money(c.annual)}</td>
           <td class="ss-numeric">${money(c.cumulative)}</td>
           <td class="ss-numeric">${breakEven}</td>
@@ -875,8 +884,11 @@
       saveInputs(out.inputs);
       renderResult(out.result);
       hasCalculated = true;
-      if (opts.scroll && resultsBox) {
-        try { resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+      if (opts.scroll) {
+        const scrollTarget = $('#ss-graph-card') || resultsBox;
+        if (scrollTarget) {
+          try { scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+        }
       }
     } catch (err) {
       console.error('doCalculate failed:', err);
