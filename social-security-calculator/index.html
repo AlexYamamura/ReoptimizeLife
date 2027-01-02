@@ -112,7 +112,7 @@
                   <input type="number" name="discountRate" min="0" max="15" step="0.25" data-key="discountRate">
                   <input type="range" class="ff-slider" data-slider-for="discountRate" min="0" max="10" step="0.25" value="0" aria-label="Discount rate slider">
                 </div>
-                <p class="ss-hint">0% compares raw dollars. Higher rates value money received sooner.</p>
+                <p class="ss-hint">The annual return you would earn if you invested the money instead. At 0%, every dollar is counted at face value (raw dollars).</p>
               </div>
             </div>
           </div>
@@ -129,6 +129,12 @@
         </form>
 
         <div id="ss-results" class="ss-results" hidden>
+          <div class="ss-results-card" id="ss-graph-card">
+            <h3>Cumulative lifetime benefits by age</h3>
+            <div class="ss-legend" id="ssLegend"></div>
+            <div id="ssChart" class="ss-chart"></div>
+          </div>
+
           <div class="ss-results-card">
             <h3>Your optimal claiming age</h3>
             <div class="ss-stat-grid">
@@ -163,12 +169,6 @@
             <div class="ss-note-card" style="margin-top:1rem;">
               <strong>How totals are counted.</strong> Benefits are summed month by month from your claiming age until your life expectancy, in today&rsquo;s dollars. For example, dying at age 70 after claiming at 62 counts 8 years of reduced checks, while claiming at 70 and dying at 70 counts nothing. If a discount rate is set, each payment is discounted back to the earliest available claiming age.
             </div>
-          </div>
-
-          <div class="ss-results-card">
-            <h3>Cumulative lifetime benefits by age</h3>
-            <div class="ss-legend" id="ssLegend"></div>
-            <div id="ssChart" class="ss-chart"></div>
           </div>
 
           <div class="ss-results-card">

@@ -438,6 +438,20 @@ table.ss-table th.ss-numeric {
   font-variant-numeric: tabular-nums;
 }
 
+.ss-pct-reduction,
+.ss-pct-increase {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ss-pct-reduction {
+  color: var(--ss-error);
+}
+
+.ss-pct-increase {
+  color: #0f7b3f;
+}
+
 table.ss-table tr td:last-child,
 table.ss-table th:last-child {
   border-right: none;
