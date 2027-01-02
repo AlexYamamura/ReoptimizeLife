@@ -112,7 +112,7 @@
                   <input type="number" name="discountRate" min="0" max="15" step="0.25" data-key="discountRate">
                   <input type="range" class="ff-slider" data-slider-for="discountRate" min="0" max="10" step="0.25" value="0" aria-label="Discount rate slider">
                 </div>
-                <p class="ss-hint">The annual return you would earn if you invested the money instead. At 0%, every dollar is counted at face value (raw dollars).</p>
+                <p class="ss-hint">The annual <strong>real (after-inflation)</strong> return you would earn if you invested the money instead. All figures are in today&rsquo;s dollars with no separate inflation adjustment.</p>
               </div>
             </div>
           </div>
@@ -177,6 +177,10 @@
             <p class="ss-model-note">
               Model: Full Retirement Age is derived from your current age (estimated birth year) under SSA rules (66&ndash;67), and claiming ages already in your past are excluded. Claiming early reduces your benefit by 5/9 of 1% per month for the first 36 months before FRA and 5/12 of 1% per month beyond that. Delaying past FRA adds 8% per year (2/3 of 1% per month) up to age 70. Totals assume benefits are paid monthly from the claiming age to your life expectancy, with no cost-of-living adjustments modeled (figures are in today&rsquo;s dollars). Spousal, survivor, and earnings-test rules are not modeled. All figures are local estimates, not financial advice; nothing is sent to a server, and your inputs stay in your browser.
             </p>
+          </div>
+
+          <div class="ss-caveat-card" role="note">
+            <strong>Important caveat &mdash; taxes and survivor benefits.</strong> This calculator does not model taxes, Medicare IRMAA surcharges, or survivor benefits for married couples. A higher Social Security check at age 70 can push more of your benefits into taxable brackets or trigger Medicare IRMAA surcharges. Conversely, if you are the higher earner in a married couple, delaying locks in a larger survivor benefit for your spouse, which acts as longevity insurance regardless of market returns.
           </div>
         </div>
       </div>
